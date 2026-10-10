@@ -1,40 +1,243 @@
 /*
  * Cards Inspiration
- * The inspiration cards of one room on colour inspiration listing pages, filtered by the
- * colorinspirationlisting block above them (cards-nilaya pattern).
+ * The inspiration cards of one room on colour inspiration listing pages (cards-nilaya pattern),
+ * paged by the colorinspirationlisting block above them. Self-contained: it needs only
+ * scripts/aem.js.
  *
  * Authoring: block "Cards Inspiration (<room>)", e.g. "Cards Inspiration (Bedroom)", which
- * renders as the classes `cards-inspiration bedroom`. One row per card:
- *   | room image (desktop, then optional mobile) | badge, linked title, labelled values |
- * (the card format is described in scripts/inspiration.js). The room option is the room of the
- * cards that have no "Room Type:" line.
+ * renders as the classes `cards-inspiration bedroom`. One row per card, in two cells:
+ *   | room image (desktop picture, then optional mobile picture) | text |
+ * The text cell holds, in this order (all but the title optional):
+ *   *Trending*                                 badge (italic paragraph)
+ *   ### [Inspiration title](/inspiration/...)  title, linking to the detail page
+ *   Room Type: Bedroom                         labelled values (not shown on the card);
+ *   Style: Modern                              several values with commas
+ * Without a Room Type, a card has its block's room (the block option).
  *
- * The cards are the authored ones on first load; the listing block adds cards of other rooms
- * from the JSON sheet when needed. Each render is announced with CARDS_EVENT on the document.
+ * More cards: the cards are the authored ones on first load. When the listing has shown them
+ * all, it sends MORE_EVENT; the block then adds the cards of its room's sheet (page metadata
+ * inspiration-api, default /eds/inspirations.json?sheet=cards-{range}; columns image,
+ * mobile-image, title, link, badge, room-type, style), once, skipping cards already shown.
+ * Each render is announced with CARDS_EVENT on the document.
  */
-import {
-  blockOptions, buildCard, CARDS_EVENT, readCardRow,
-} from '../../scripts/inspiration.js';
-import { moveInstrumentation } from '../../scripts/scripts.js';
+import { createOptimizedPicture, getMetadata, toClassName } from '../../scripts/aem.js';
 
 const NAME = 'cards-inspiration';
+const CARDS_EVENT = 'inspiration-cards:loaded';
+const MORE_EVENT = 'inspiration-cards:more';
+const DEFAULT_API = '/eds/inspirations.json?sheet=cards-{range}';
+const DESKTOP_MEDIA = '(min-width: 768px)';
+const TIMEOUT = 4000;
+
+const LABELS = { 'room type': 'rooms', room: 'rooms', style: 'styles' };
+
+const splitList = (text) => String(text || '').split(',').map((part) => part.trim()).filter(Boolean);
 
 // "living-room" -> "Living Room"
 const label = (key) => key.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 
+/** The path of a link, for de-duplicating cards. */
+function cardKey(href) {
+  try {
+    const { pathname } = new URL(href, window.location.href);
+    return pathname.replace(/\.html$/, '').replace(/\/$/, '').toLowerCase();
+  } catch (e) {
+    return '';
+  }
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+const isSameOrigin = (src) => {
+  try {
+    return new URL(src, window.location.href).origin === window.location.origin;
+  } catch (e) {
+    return false;
+  }
+};
+
+/** The mobile image below 768px, the desktop image from 768px; other hosts' images as they are. */
+function buildPicture(desktopSrc, mobileSrc, alt = '') {
+  const small = mobileSrc || desktopSrc;
+  if (isSameOrigin(small) && isSameOrigin(desktopSrc)) {
+    const picture = createOptimizedPicture(small, alt, false, [{ width: '750' }]);
+    if (mobileSrc && mobileSrc !== desktopSrc) {
+      const wide = createOptimizedPicture(desktopSrc, '', false, [{ media: DESKTOP_MEDIA, width: '750' }, { width: '750' }]);
+      picture.prepend(...wide.querySelectorAll(`source[media="${DESKTOP_MEDIA}"]`));
+    }
+    return picture;
+  }
+  const picture = document.createElement('picture');
+  if (mobileSrc && mobileSrc !== desktopSrc) {
+    const source = document.createElement('source');
+    source.media = DESKTOP_MEDIA;
+    source.srcset = desktopSrc;
+    picture.append(source);
+  }
+  const img = document.createElement('img');
+  img.src = small;
+  img.alt = alt;
+  img.loading = 'lazy';
+  picture.append(img);
+  return picture;
+}
+
+/** A card, the same markup for authored rows and sheet rows. */
+function buildCard({
+  title, link, badge, picture, rooms = [], styles = [],
+}) {
+  const item = el('li', `${NAME}-item`);
+  const card = el('div', `${NAME}-card`);
+  card.dataset.roomType = rooms.map(toClassName).join(',');
+  card.dataset.style = styles.map(toClassName).join(',');
+  if (link) card.dataset.key = cardKey(link);
+  if (picture) {
+    const image = el(link ? 'a' : 'div', `${NAME}-image`);
+    if (link) {
+      // the title is the card's link for assistive technology; the image is a mouse shortcut
+      image.href = link;
+      image.tabIndex = -1;
+      image.setAttribute('aria-hidden', 'true');
+    }
+    image.append(picture);
+    card.append(image);
+  }
+  const body = el('div', `${NAME}-body`);
+  if (badge) {
+    const p = el('p', `${NAME}-badge`);
+    p.append(el('em', '', badge));
+    body.append(p);
+  }
+  const heading = el('h3', `${NAME}-title`);
+  if (link) {
+    const a = el('a', '', title);
+    a.href = link;
+    heading.append(a);
+  } else {
+    heading.textContent = title;
+  }
+  body.append(heading);
+  [['room-tag', rooms], ['style-tag', styles]].forEach(([cls, values]) => {
+    if (!values.length) return;
+    const tag = el('p', cls, values.join(', '));
+    tag.hidden = true;
+    body.append(tag);
+  });
+  card.append(body);
+  item.append(card);
+  return item;
+}
+
+/** A labelled line of a card ("Style: Modern"), or null. */
+function labelOf(node) {
+  const text = node.textContent.trim();
+  const index = text.indexOf(':');
+  if (index < 1) return null;
+  const key = LABELS[text.slice(0, index).trim().toLowerCase()];
+  return key ? { key, value: text.slice(index + 1) } : null;
+}
+
+/** Reads an authored row; null for an empty row. */
+function readRow(row, defaultRooms) {
+  const cells = [...row.children];
+  const imageCell = cells.find((cell) => cell.querySelector('picture, img'));
+  const nodes = cells.filter((cell) => cell !== imageCell).flatMap((cell) => [...cell.children]);
+  const images = imageCell ? [...imageCell.querySelectorAll('img')] : [];
+  if (!images.length && !nodes.length) return null;
+  const data = {
+    title: '', link: '', badge: '', rooms: [], styles: [],
+  };
+  // the title is the first heading; without one, the first paragraph with a link
+  const titleNode = nodes.find((node) => node.matches('h1, h2, h3, h4, h5, h6'))
+    || nodes.find((node) => node.matches('p') && node.querySelector('a[href]') && !labelOf(node));
+  if (titleNode) {
+    data.title = titleNode.textContent.trim();
+    data.link = titleNode.querySelector('a[href]')?.getAttribute('href') || '';
+  }
+  let beforeTitle = Boolean(titleNode);
+  nodes.forEach((node) => {
+    if (node === titleNode) {
+      beforeTitle = false;
+      return;
+    }
+    const labelled = labelOf(node);
+    if (labelled) data[labelled.key] = splitList(labelled.value);
+    // text above the title is the badge, e.g. *Trending*
+    else if (beforeTitle && !data.badge) data.badge = node.textContent.trim();
+  });
+  if (!data.rooms.length) data.rooms = defaultRooms;
+  const [desktop, mobile] = images;
+  if (desktop) data.picture = buildPicture(desktop.src, mobile?.src, desktop.alt || data.title);
+  return data.title || data.picture ? data : null;
+}
+
+/** Reads a sheet row; slugs in the link column are under detailBase. */
+function readRecord(record, defaultRooms, detailBase) {
+  const value = (key) => String(record[key] ?? '').trim();
+  let link = value('link');
+  if (link && !/^(https?:)?\//.test(link) && detailBase) link = `${detailBase.replace(/\/$/, '')}/${link}`;
+  const image = value('image');
+  const rooms = splitList(value('room-type'));
+  return {
+    title: value('title'),
+    link,
+    badge: value('badge'),
+    picture: image ? buildPicture(image, value('mobile-image'), value('title')) : null,
+    rooms: rooms.length ? rooms : defaultRooms,
+    styles: splitList(value('style')),
+  };
+}
+
+async function loadRecords(room) {
+  const api = getMetadata('inspiration-api') || DEFAULT_API;
+  const url = api.replace(/\{(range|roomType)\}/g, encodeURIComponent(room));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) return [];
+    const json = await response.json();
+    return [json, json.data].find(Array.isArray) || [];
+  } catch (e) {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default function decorate(block) {
-  const rooms = blockOptions(block, NAME);
-  const list = document.createElement('ul');
-  list.className = `${NAME}-list`;
+  const [room] = [...block.classList].filter((cls) => cls !== 'block' && cls !== NAME);
+  const rooms = room ? [label(room)] : [];
+  const list = el('ul', `${NAME}-list`);
   [...block.children].forEach((row) => {
-    const data = readCardRow(row, rooms.map(label));
-    if (!data) return;
-    const item = buildCard(data, NAME);
-    moveInstrumentation(row, item);
-    list.append(item);
+    const data = readRow(row, rooms);
+    if (data) list.append(buildCard(data));
   });
   block.replaceChildren(list);
-  const [room] = rooms;
   if (room) block.dataset.room = room;
-  document.dispatchEvent(new CustomEvent(CARDS_EVENT, { detail: { block } }));
+  const announce = () => {
+    document.dispatchEvent(new CustomEvent(CARDS_EVENT, { detail: { block } }));
+  };
+
+  // the listing has shown every card: add the room's sheet cards, once
+  let topped = false;
+  document.addEventListener(MORE_EVENT, async (e) => {
+    const { listing, detailBase = '' } = e.detail || {};
+    if (topped || !room || !listing?.contains(block)) return;
+    topped = true;
+    const known = new Set([...document.querySelectorAll(`.${NAME}-card[data-key]`)]
+      .map((card) => card.dataset.key));
+    const records = await loadRecords(room);
+    const fresh = records.map((record) => readRecord(record, rooms, detailBase))
+      .filter((data) => data.title && data.link && !known.has(cardKey(data.link)));
+    fresh.forEach((data) => list.append(buildCard(data)));
+    if (fresh.length) announce();
+  });
+
+  announce();
 }

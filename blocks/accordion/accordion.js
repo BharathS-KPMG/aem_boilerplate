@@ -11,7 +11,15 @@
  * project and are left out.
  */
 
-import { moveInstrumentation } from '../../scripts/scripts.js';
+// moves Universal Editor instrumentation (data-aue-*, data-richtext-*) to the decorated element
+function moveInstrumentation(from, to) {
+  [...from.attributes]
+    .filter(({ name }) => name.startsWith('data-aue-') || name.startsWith('data-richtext-'))
+    .forEach(({ name, value }) => {
+      to.setAttribute(name, value);
+      from.removeAttribute(name);
+    });
+}
 
 function prefersReducedMotion() {
   return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

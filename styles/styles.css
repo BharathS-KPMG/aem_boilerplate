@@ -354,28 +354,3 @@ main .section.sectionpadding > div {
 main .section.pt-0 {
   padding-top: 0;
 }
-
-/* inspiration listing (colorinspirationlisting + cards-inspiration): the
-   listing sections line up with the filter block, 4% in as on the source */
-main .section.inspiration-listing,
-main .section.popular-inspirations {
-  margin: 0;
-  padding: 0 18px;
-}
-
-main .section.inspiration-listing > div,
-main .section.popular-inspirations > div {
-  max-width: none;
-  padding: 0;
-}
-
-main .section.popular-inspirations {
-  margin: 40px 0;
-}
-
-@media (width >= 768px) {
-  main .section.inspiration-listing,
-  main .section.popular-inspirations {
-    padding: 0 4%;
-  }
-}

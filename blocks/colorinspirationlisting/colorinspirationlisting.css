@@ -15,6 +15,17 @@
   line-height: 22px;
 }
 
+/* its section: full width (the block keeps its own 18px / 4% sides) */
+main .section.colorinspirationlisting-container {
+  margin: 0;
+}
+
+main .section.colorinspirationlisting-container > div {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
 .colorinspirationlisting *,
 .colorinspirationlisting *::before,
 .colorinspirationlisting *::after {

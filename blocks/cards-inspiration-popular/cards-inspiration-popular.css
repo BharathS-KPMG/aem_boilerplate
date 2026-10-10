@@ -7,6 +7,24 @@
   font-family: manrope, manrope-fallback, sans-serif;
 }
 
+/* its section, 18px / 4% in to line up with colorinspirationlisting */
+main .section.cards-inspiration-popular-container {
+  margin: 40px 0;
+  padding: 0 18px;
+}
+
+main .section.cards-inspiration-popular-container > div {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (width >= 768px) {
+  main .section.cards-inspiration-popular-container {
+    padding: 0 4%;
+  }
+}
+
 .cards-inspiration-popular *,
 .cards-inspiration-popular *::before,
 .cards-inspiration-popular *::after {

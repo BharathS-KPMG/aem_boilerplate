@@ -8,11 +8,12 @@
  *     the room (a page in the colour sheet) the room's tab; a bold label marks a tab by hand.
  *   - Filters: a button that opens the "Filter by Colours" pop-up. Like the legacy filter it is
  *     a redirection: the room's colours and the page each goes to are the inspiration-{range}
- *     sheet (colour | redirectionLink, see loadColourLinks in scripts/inspiration.js). Apply
+ *     sheet (colour | redirectionLink, see loadColourLinks below). Apply
  *     goes to the chosen colour's page; on a colour page its colour is the one chosen. Clear All
  *     goes to the "Clear all URL" (default: the room tab's page).
  *   - Load More: the first 12 cards show, each Load More shows the next 12. When the authored
- *     cards run out, the room's cards sheet (page metadata inspiration-api) adds more.
+ *     cards run out, the cards blocks are asked (MORE_EVENT) to add their room's sheet cards.
+ * Self-contained: it needs only scripts/aem.js.
  *
  * Authoring: every row is | label | value |, all optional. The labels:
  *   Title                        heading above the tabs (default "Inspiration by spaces")
@@ -32,17 +33,16 @@
  * Any other row with a link is a room tab: | Bedroom | /inspiration/bedroom-colour-combination |
  * (the earlier labels "Consultation CTA label" / "Consultation popup trigger" still work)
  */
-import {
-  blockOptions, buildCard, CARDS_EVENT, cardKey, filterKey, loadColourLinks, loadRoomRecords,
-  readCardRecord,
-} from '../../scripts/inspiration.js';
-import { getMetadata, loadCSS } from '../../scripts/aem.js';
-import { moveInstrumentation } from '../../scripts/scripts.js';
+import { getMetadata, toClassName } from '../../scripts/aem.js';
 
 const NAME = 'colorinspirationlisting';
 const CARDS = 'cards-inspiration';
+// sent by the cards-inspiration blocks when they render; sent to them for more cards
+const CARDS_EVENT = 'inspiration-cards:loaded';
+const MORE_EVENT = 'inspiration-cards:more';
 const CONSULTATION_EVENT = 'inspiration:consultation';
 const DEFAULT_FILTERS_API = '/eds/inspirations.json?sheet=inspiration-{range}';
+const TIMEOUT = 4000;
 
 const CONFIG = {
   title: 'title',
@@ -95,7 +95,37 @@ const pathOf = (href) => {
 
 const herePath = () => normalisePath(window.location.pathname);
 
-const titleCase = (key) => key.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+/**
+ * The colours of a room and the page each one redirects to: the inspiration-{range} sheet,
+ * columns colour | redirectionLink (optional label). A whole workbook (multi-sheet) works too:
+ * its tab named in the URL (?sheet=) is read.
+ * @param {string} url The sheet, with {range} already replaced
+ * @returns {Promise<{key: string, label: string, link: string}[]>}
+ */
+async function loadColourLinks(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT);
+  let json;
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    json = response.ok ? await response.json() : null;
+  } catch (e) {
+    json = null;
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!json) return [];
+  if (json[':type'] === 'multi-sheet') {
+    const sheet = new URL(url, window.location.href).searchParams.get('sheet');
+    json = json[sheet] || {};
+  }
+  const rows = [json, json.data].find(Array.isArray) || [];
+  return rows.map((row) => {
+    const colour = String(row.colour ?? row.color ?? row.value ?? '').trim();
+    const link = String(row.redirectionLink ?? row['redirection-link'] ?? row.link ?? '').trim();
+    return { key: toClassName(colour), label: String(row.label || colour).trim(), link };
+  }).filter(({ key, link }) => key && link);
+}
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -143,7 +173,6 @@ function buildTabs(tabs) {
   const list = el('ul', `${NAME}-tabs-list`);
   tabs.forEach((tab) => {
     const li = el('li');
-    moveInstrumentation(tab.row, li);
     const a = el('a', `${NAME}-tab`, tab.label);
     a.href = tab.href;
     tab.link = a;
@@ -201,9 +230,9 @@ function openPopup(cta, selector, block) {
 
 /** The room ({range}): the Room row, else the option of the first cards block after the block. */
 function findRange(config, listing) {
-  if (config.range) return filterKey(config.range);
+  if (config.range) return toClassName(config.range);
   const cards = listing.map((part) => part.querySelector(`.${CARDS}`)).find(Boolean);
-  return cards ? blockOptions(cards, CARDS)[0] || '' : '';
+  return cards ? [...cards.classList].find((cls) => cls !== 'block' && cls !== CARDS) || '' : '';
 }
 
 export default function decorate(block) {
@@ -211,7 +240,6 @@ export default function decorate(block) {
   const id = `${NAME}-${instances}`;
   const { config, tabs } = readConfig(block);
   let visible = config.batch;
-  const tried = new Set();
 
   /* ---- header: title, room tabs and the Filters button with its pop-up ---- */
   const header = el('div', `${NAME}-header`);
@@ -274,8 +302,6 @@ export default function decorate(block) {
 
   /* ---- cards and Load More ---- */
   const items = () => [...results.querySelectorAll(`.${CARDS}-item`)];
-  const pageRooms = () => [...new Set([...results.querySelectorAll(`.${CARDS}`)]
-    .map((cards) => cards.dataset.room).filter(Boolean))];
 
   function addCta(item) {
     if (!config.ctaLabel || item.querySelector(`.${CARDS}-cta`)) return;
@@ -303,46 +329,6 @@ export default function decorate(block) {
     more.hidden = all.length <= shown.size;
     status.textContent = all.length ? `Showing ${shown.size} of ${all.length} inspirations` : '';
     return { all, shown };
-  }
-
-  /**
-   * Adds the cards sheet's cards of the rooms not read yet (skipping cards already on the page),
-   * in the room's cards block.
-   */
-  async function loadRooms(rooms) {
-    const pending = rooms.filter((room) => !tried.has(room));
-    if (!pending.length) return;
-    pending.forEach((room) => tried.add(room));
-    const responses = await Promise.all(pending.map(loadRoomRecords));
-    const known = new Set(items().map((item) => item.firstElementChild.dataset.key));
-    let added = 0;
-    responses.forEach((records, r) => {
-      const room = pending[r];
-      const fresh = records.map((record) => readCardRecord(record, config.detailBase))
-        .filter((data) => data.title && data.link && !known.has(cardKey(data.link)));
-      if (!fresh.length) return;
-      // the page may have no cards block of its own (only cards from the sheet)
-      loadCSS(`${window.hlx.codeBasePath}/blocks/${CARDS}/${CARDS}.css`);
-      let list = results.querySelector(`.${CARDS}[data-room="${room}"] .${CARDS}-list`);
-      if (!list) {
-        const feed = el('div', `${NAME}-feed`);
-        const cards = el('div', `${CARDS} ${room} block`);
-        cards.dataset.room = room;
-        list = el('ul', `${CARDS}-list`);
-        cards.append(list);
-        feed.append(cards);
-        results.insertBefore(feed, more);
-      }
-      fresh.forEach((data) => {
-        if (!data.rooms.length) data.rooms = [titleCase(room)];
-        known.add(cardKey(data.link));
-        const item = buildCard(data, CARDS);
-        addCta(item);
-        list.append(item);
-        added += 1;
-      });
-    });
-    if (added) render();
   }
 
   /* ---- the colour filter: a redirection ---- */
@@ -447,7 +433,12 @@ export default function decorate(block) {
     const { all, shown } = render();
     // keyboard users continue at the first new card
     all.filter((item) => shown.has(item))[before]?.querySelector('a[href]:not([tabindex="-1"])')?.focus();
-    if (shown.size >= all.length) loadRooms(pageRooms());
+    // every card shown: the cards blocks add their room's sheet cards (once)
+    if (shown.size >= all.length) {
+      document.dispatchEvent(new CustomEvent(MORE_EVENT, {
+        detail: { listing: results, detailBase: config.detailBase },
+      }));
+    }
   });
 
   // cards blocks render after this block, section by section

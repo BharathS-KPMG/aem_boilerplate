@@ -12,6 +12,25 @@
   container-type: inline-size;
 }
 
+/* its section, 18px / 4% in to line up with colorinspirationlisting (when the section is not
+   moved into that block's results) */
+main > .section.cards-inspiration-container {
+  margin: 0;
+  padding: 0 18px;
+}
+
+main .section.cards-inspiration-container > div {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (width >= 768px) {
+  main > .section.cards-inspiration-container {
+    padding: 0 4%;
+  }
+}
+
 .cards-inspiration *,
 .cards-inspiration *::before,
 .cards-inspiration *::after {

@@ -1,0 +1,4 @@
+/* Section Metadata is configuration only: never shown */
+.section-metadata {
+  display: none;
+}

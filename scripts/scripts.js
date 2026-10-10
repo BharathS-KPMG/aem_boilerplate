@@ -10,9 +10,6 @@ import {
   loadSections,
   loadCSS,
   buildBlock,
-  readBlockConfig,
-  toCamelCase,
-  toClassName,
 } from './aem.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
@@ -146,72 +143,13 @@ function decorateButtons(main) {
 }
 
 /**
- * Moves the given attributes from one element to another.
- * @param {Element} from The element to move attributes from
- * @param {Element} to The element to move attributes to
- * @param {string[]} [attrs] Attribute names (default: all)
- */
-export function moveAttributes(
-  from,
-  to,
-  attrs = [...from.attributes].map(({ nodeName }) => nodeName),
-) {
-  attrs.forEach((attr) => {
-    const value = from.getAttribute(attr);
-    if (value) {
-      to.setAttribute(attr, value);
-      from.removeAttribute(attr);
-    }
-  });
-}
-
-/**
- * Moves Universal Editor instrumentation (data-aue-*, data-richtext-*) from an
- * authored element to the element that replaces it, so in-context editing keeps working.
- * @param {Element} from The authored element
- * @param {Element} to The decorated element
- */
-export function moveInstrumentation(from, to) {
-  if (!from || !to) return;
-  moveAttributes(
-    from,
-    to,
-    [...from.attributes]
-      .map(({ nodeName }) => nodeName)
-      .filter((attr) => attr.startsWith('data-aue-') || attr.startsWith('data-richtext-')),
-  );
-}
-
-/**
- * Applies authored Section Metadata tables: Style values become section classes, other keys
- * data attributes. The AEM pipeline usually resolves these before the page reaches the browser;
- * this is the fallback for when the table is still in the markup (e.g. local HTML previews).
- * @param {Element} main The main element
- */
-function decorateSectionMetadata(main) {
-  main.querySelectorAll(':scope > div > div.section-metadata').forEach((sectionMeta) => {
-    const section = sectionMeta.parentElement;
-    const meta = readBlockConfig(sectionMeta);
-    Object.entries(meta).forEach(([key, value]) => {
-      if (key === 'style') {
-        String(value).split(',').map((style) => toClassName(style.trim())).filter(Boolean)
-          .forEach((style) => section.classList.add(style));
-      } else {
-        section.dataset[toCamelCase(key)] = value;
-      }
-    });
-    sectionMeta.remove();
-  });
-}
-
-/**
  * Decorates the main element.
  * @param {Element} main The main element
  */
+// eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
-  decorateSectionMetadata(main);
   decorateSections(main);
   decorateBlocks(main);
   decorateButtons(main);
