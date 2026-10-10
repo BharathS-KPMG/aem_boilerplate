@@ -1,0 +1,114 @@
+{
+  "templates": [
+    {
+      "name": "inspiration-listing",
+      "description": "Colour inspiration listing pages by room (legacy colorinspirationlisting): room tabs, filters and inspiration cards, popular ideas, SEO text and FAQ",
+      "urls": [
+        "https://www.asianpaints.com/inspiration/bedroom-colour-combination.html"
+      ],
+      "blocks": [
+        {
+          "name": "colorinspirationlisting",
+          "instances": [
+            ".colorinspirationlisting .ci-interior-design"
+          ],
+          "section": "full-width"
+        },
+        {
+          "name": "cards-inspiration",
+          "instances": [
+            ".colorinspirationlisting .ci-image-row"
+          ],
+          "section": "inspiration-listing"
+        },
+        {
+          "name": "cards-inspiration-popular",
+          "instances": [
+            ".mixedheightgrid"
+          ],
+          "section": "popular-inspirations"
+        },
+        {
+          "name": "seo-content",
+          "instances": [
+            ".rte.text:has(> h2 ~ p)"
+          ],
+          "section": "sectionpadding, pt-0"
+        },
+        {
+          "name": "accordion-faq",
+          "instances": [
+            ".faq .q-and-a"
+          ],
+          "section": "sectionpadding"
+        }
+      ],
+      "sections": [
+        {
+          "id": "section-1",
+          "name": "Filter panel",
+          "selector": [
+            ".colorinspirationlisting .ci-interior-design"
+          ],
+          "style": "full-width",
+          "blocks": [
+            "colorinspirationlisting"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "section-2",
+          "name": "Inspiration cards",
+          "selector": [
+            ".colorinspirationlisting .ci-image-row"
+          ],
+          "style": "inspiration-listing",
+          "blocks": [
+            "cards-inspiration"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "section-3",
+          "name": "Popular inspirations",
+          "selector": [
+            ".mixedheightgrid"
+          ],
+          "style": "popular-inspirations",
+          "blocks": [
+            "cards-inspiration-popular"
+          ],
+          "defaultContent": [
+            "h2"
+          ]
+        },
+        {
+          "id": "section-4",
+          "name": "SEO content",
+          "selector": [
+            ".rte.text:has(> h2 ~ p)"
+          ],
+          "style": "sectionpadding, pt-0",
+          "blocks": [
+            "seo-content"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "section-5",
+          "name": "FAQ",
+          "selector": [
+            ".faq .q-and-a"
+          ],
+          "style": "sectionpadding",
+          "blocks": [
+            "accordion-faq"
+          ],
+          "defaultContent": [
+            "h2"
+          ]
+        }
+      ]
+    }
+  ]
+}

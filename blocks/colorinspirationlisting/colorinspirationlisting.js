@@ -1,0 +1,473 @@
+/*
+ * Colour Inspiration Listing (colorinspirationlisting)
+ * The listing of colour inspiration pages (legacy component colorinspirationlisting on
+ * /inspiration/bedroom-colour-combination): the room tabs, the Filters pop-up and Load More for
+ * the cards-inspiration blocks in the sections after it.
+ *   - Room tabs: links to the room listing pages. The tab whose link is this page is
+ *     highlighted (paths compared without host, .html or trailing slash); on a colour page of
+ *     the room (a page in the colour sheet) the room's tab; a bold label marks a tab by hand.
+ *   - Filters: a button that opens the "Filter by Colours" pop-up. Like the legacy filter it is
+ *     a redirection: the room's colours and the page each goes to are the inspiration-{range}
+ *     sheet (colour | redirectionLink, see loadColourLinks in scripts/inspiration.js). Apply
+ *     goes to the chosen colour's page; on a colour page its colour is the one chosen. Clear All
+ *     goes to the "Clear all URL" (default: the room tab's page).
+ *   - Load More: the first 12 cards show, each Load More shows the next 12. When the authored
+ *     cards run out, the room's cards sheet (page metadata inspiration-api) adds more.
+ *
+ * Authoring: every row is | label | value |, all optional. The labels:
+ *   Title                        heading above the tabs (default "Inspiration by spaces")
+ *   Inspiration detail page      detail page path that slugs in the cards sheet are under
+ *   CTA Text                     the button on every card, as written (e.g. "Book Colour
+ *                                Consultation", "Book a Visit"); empty or no row: no button
+ *   CTA Popup Trigger            CSS selector of the element that opens the site's pop-up for
+ *                                the CTA, e.g. .trigger-book-colour-consultation-modal (openPopup)
+ *   Room                         the {range} of the sheets (default: the cards block option,
+ *                                e.g. "Cards Inspiration (Bedroom)" -> bedroom)
+ *   Filters API                  the colour sheet (default: page metadata inspiration-filters-api,
+ *                                else /eds/inspirations.json?sheet=inspiration-{range})
+ *   Filter title                 the pop-up heading (default "Filter by Colours")
+ *   Clear all URL                where Clear All goes (default: the room tab's page)
+ *   Cards per load               cards per batch (default 12)
+ *   Filters label | Apply label | Clear all label | Load more label   button texts
+ * Any other row with a link is a room tab: | Bedroom | /inspiration/bedroom-colour-combination |
+ * (the earlier labels "Consultation CTA label" / "Consultation popup trigger" still work)
+ */
+import {
+  blockOptions, buildCard, CARDS_EVENT, cardKey, filterKey, loadColourLinks, loadRoomRecords,
+  readCardRecord,
+} from '../../scripts/inspiration.js';
+import { getMetadata, loadCSS } from '../../scripts/aem.js';
+import { moveInstrumentation } from '../../scripts/scripts.js';
+
+const NAME = 'colorinspirationlisting';
+const CARDS = 'cards-inspiration';
+const CONSULTATION_EVENT = 'inspiration:consultation';
+const DEFAULT_FILTERS_API = '/eds/inspirations.json?sheet=inspiration-{range}';
+
+const CONFIG = {
+  title: 'title',
+  'inspiration detail page': 'detailBase',
+  'cta text': 'ctaLabel',
+  'cta popup trigger': 'ctaSelector',
+  room: 'range',
+  'filters api': 'filtersApi',
+  'filter title': 'filterTitle',
+  'clear all url': 'clearUrl',
+  'cards per load': 'batch',
+  'filters label': 'filtersLabel',
+  'apply label': 'applyLabel',
+  'clear all label': 'clearLabel',
+  'load more label': 'loadMoreLabel',
+  // earlier names of the CTA rows, still read
+  'consultation cta label': 'ctaLabel',
+  'consultation popup trigger': 'ctaSelector',
+};
+const LINK_FIELDS = ['detailBase', 'clearUrl', 'filtersApi'];
+
+const DEFAULTS = {
+  title: 'Inspiration by spaces',
+  detailBase: '',
+  ctaLabel: '',
+  ctaSelector: '',
+  range: '',
+  filtersApi: '',
+  filterTitle: 'Filter by Colours',
+  clearUrl: '',
+  batch: 12,
+  filtersLabel: 'Filters',
+  applyLabel: 'Apply',
+  clearLabel: 'Clear All',
+  loadMoreLabel: 'Load more',
+};
+
+let instances = 0;
+
+/** A page path to compare: no host, no .html, no trailing slash, lower case. */
+const normalisePath = (path) => (path.replace(/\.html$/, '').replace(/\/$/, '') || '/').toLowerCase();
+
+const pathOf = (href) => {
+  try {
+    return normalisePath(new URL(href, window.location.href).pathname);
+  } catch (e) {
+    return '';
+  }
+};
+
+const herePath = () => normalisePath(window.location.pathname);
+
+const titleCase = (key) => key.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function button(className, text) {
+  const node = el('button', className, text);
+  node.type = 'button';
+  return node;
+}
+
+/** Reads the authored rows: the configuration and the room tabs. */
+function readConfig(block) {
+  const config = { ...DEFAULTS };
+  const tabs = [];
+  [...block.children].forEach((row) => {
+    const [labelCell, valueCell] = row.children;
+    if (!labelCell) return;
+    const label = labelCell.textContent.trim();
+    const field = CONFIG[label.toLowerCase()];
+    const link = (valueCell || labelCell).querySelector('a[href]');
+    const value = valueCell?.textContent.trim() || '';
+    if (field === 'batch') {
+      config.batch = Number.parseInt(value, 10) || DEFAULTS.batch;
+    } else if (field) {
+      config[field] = (LINK_FIELDS.includes(field) && link?.getAttribute('href')) || value;
+    } else if (link) {
+      tabs.push({
+        row,
+        label: label || link.textContent.trim(),
+        href: link.getAttribute('href'),
+        bold: Boolean(labelCell.querySelector('strong, b')),
+      });
+    }
+  });
+  return { config, tabs };
+}
+
+function buildTabs(tabs) {
+  const nav = el('nav', `${NAME}-tabs`);
+  nav.setAttribute('aria-label', 'Inspiration by room');
+  const list = el('ul', `${NAME}-tabs-list`);
+  tabs.forEach((tab) => {
+    const li = el('li');
+    moveInstrumentation(tab.row, li);
+    const a = el('a', `${NAME}-tab`, tab.label);
+    a.href = tab.href;
+    tab.link = a;
+    li.append(a);
+    list.append(li);
+  });
+  nav.append(list);
+  return nav;
+}
+
+/**
+ * The room tab of this page: the tab whose link is this page; on a colour page of the room, the
+ * room's tab (its link's last part starts with the room, e.g. bedroom-colour-combination); else
+ * a tab with a bold label.
+ */
+function findCurrentTab(tabs, colours, range) {
+  const here = herePath();
+  const exact = tabs.find((tab) => pathOf(tab.href) === here);
+  if (exact) return exact;
+  const onColourPage = colours.some((colour) => pathOf(colour.link) === here);
+  const roomTab = onColourPage && range
+    && tabs.find((tab) => pathOf(tab.href).split('/').pop().startsWith(`${range}-`));
+  return roomTab || tabs.find((tab) => tab.bold) || null;
+}
+
+function markTab(tabs, current) {
+  tabs.forEach((tab) => {
+    if (tab === current) tab.link.setAttribute('aria-current', 'page');
+    else tab.link.removeAttribute('aria-current');
+  });
+}
+
+/**
+ * The card CTA (CTA Text row) placeholder. The pop-up itself belongs to the site: the CTA
+ *   - announces itself with the `inspiration:consultation` event on the document (detail: the
+ *     card's title, link and element), for code that opens the pop-up from the event, and
+ *   - clicks the first element outside this block that matches the authored "CTA Popup
+ *     Trigger" selector, so a pop-up bound to that element (or to clicks on its class) opens.
+ */
+function openPopup(cta, selector, block) {
+  const card = cta.closest(`.${CARDS}-card`);
+  const link = card?.querySelector(`.${CARDS}-title a`);
+  const detail = { title: link?.textContent.trim() || '', link: link?.href || '', card };
+  document.dispatchEvent(new CustomEvent(CONSULTATION_EVENT, { detail }));
+  if (!selector) return;
+  try {
+    const trigger = [...document.querySelectorAll(selector)]
+      .find((candidate) => !block.contains(candidate));
+    trigger?.click();
+  } catch (e) {
+    // eslint-disable-next-line no-console
+    console.warn(`${NAME}: invalid CTA Popup Trigger "${selector}"`);
+  }
+}
+
+/** The room ({range}): the Room row, else the option of the first cards block after the block. */
+function findRange(config, listing) {
+  if (config.range) return filterKey(config.range);
+  const cards = listing.map((part) => part.querySelector(`.${CARDS}`)).find(Boolean);
+  return cards ? blockOptions(cards, CARDS)[0] || '' : '';
+}
+
+export default function decorate(block) {
+  instances += 1;
+  const id = `${NAME}-${instances}`;
+  const { config, tabs } = readConfig(block);
+  let visible = config.batch;
+  const tried = new Set();
+
+  /* ---- header: title, room tabs and the Filters button with its pop-up ---- */
+  const header = el('div', `${NAME}-header`);
+  if (config.title) {
+    // the page heading when the page has none
+    const heading = el(document.querySelector('main h1') ? 'h2' : 'h1', `${NAME}-title`, config.title);
+    header.append(heading);
+  }
+  if (tabs.length) header.append(buildTabs(tabs));
+
+  const filter = el('div', `${NAME}-filter`);
+  filter.hidden = true;
+  const toggle = button(`${NAME}-toggle`, config.filtersLabel);
+  const badge = el('span', `${NAME}-badge`);
+  badge.hidden = true;
+  toggle.append(badge, el('span', `${NAME}-toggle-icon`));
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', `${id}-panel`);
+  const panel = el('div', `${NAME}-panel`);
+  panel.id = `${id}-panel`;
+  panel.hidden = true;
+  panel.setAttribute('role', 'region');
+  panel.setAttribute('aria-label', config.filtersLabel);
+  const fieldset = el('fieldset', `${NAME}-group`);
+  fieldset.append(el('legend', `${NAME}-group-title`, config.filterTitle));
+  const options = el('ul', `${NAME}-options`);
+  fieldset.append(options);
+  const actions = el('div', `${NAME}-actions`);
+  const apply = button(`${NAME}-apply`, config.applyLabel);
+  const clear = button(`${NAME}-clear`, config.clearLabel);
+  actions.append(apply, clear);
+  panel.append(fieldset, actions);
+  filter.append(toggle, panel);
+  header.append(filter);
+
+  /* ---- results: the listing sections after this block and Load More ---- */
+  const results = el('div', `${NAME}-results`);
+  const status = el('p', `${NAME}-status`);
+  status.setAttribute('aria-live', 'polite');
+  const more = el('div', `${NAME}-more`);
+  const loadMore = button(`${NAME}-load-more`, config.loadMoreLabel);
+  more.append(loadMore);
+  more.hidden = true;
+
+  // the cards-inspiration sections that follow this block's section are its listing
+  const section = block.closest('.section');
+  const listing = [];
+  let next = section?.nextElementSibling;
+  while (next?.classList.contains('section') && next.querySelector(`.${CARDS}`)) {
+    listing.push(next);
+    next = next.nextElementSibling;
+  }
+  results.append(status, ...listing, more);
+  block.replaceChildren(header, results);
+
+  const range = findRange(config, listing);
+  let colours = [];
+  let currentColour = null;
+  markTab(tabs, findCurrentTab(tabs, colours, range));
+
+  /* ---- cards and Load More ---- */
+  const items = () => [...results.querySelectorAll(`.${CARDS}-item`)];
+  const pageRooms = () => [...new Set([...results.querySelectorAll(`.${CARDS}`)]
+    .map((cards) => cards.dataset.room).filter(Boolean))];
+
+  function addCta(item) {
+    if (!config.ctaLabel || item.querySelector(`.${CARDS}-cta`)) return;
+    const cta = button(`${CARDS}-cta`, config.ctaLabel);
+    cta.setAttribute('aria-haspopup', 'dialog');
+    const link = item.querySelector(`.${CARDS}-title a`);
+    if (link) {
+      cta.dataset.inspirationTitle = link.textContent.trim();
+      cta.dataset.inspirationLink = link.href;
+    }
+    cta.addEventListener('click', () => openPopup(cta, config.ctaSelector, block));
+    item.querySelector(`.${CARDS}-body`)?.append(cta);
+  }
+
+  function render() {
+    const all = items();
+    const shown = new Set(all.slice(0, visible));
+    all.forEach((item) => { item.hidden = !shown.has(item); });
+    // a listing section (heading included) shows while it has cards to show
+    results.querySelectorAll(`:scope > .section, :scope > .${NAME}-feed`).forEach((part) => {
+      const cards = part.querySelectorAll(`.${CARDS}-item`);
+      if (!cards.length) return;
+      part.hidden = ![...cards].some((item) => !item.hidden);
+    });
+    more.hidden = all.length <= shown.size;
+    status.textContent = all.length ? `Showing ${shown.size} of ${all.length} inspirations` : '';
+    return { all, shown };
+  }
+
+  /**
+   * Adds the cards sheet's cards of the rooms not read yet (skipping cards already on the page),
+   * in the room's cards block.
+   */
+  async function loadRooms(rooms) {
+    const pending = rooms.filter((room) => !tried.has(room));
+    if (!pending.length) return;
+    pending.forEach((room) => tried.add(room));
+    const responses = await Promise.all(pending.map(loadRoomRecords));
+    const known = new Set(items().map((item) => item.firstElementChild.dataset.key));
+    let added = 0;
+    responses.forEach((records, r) => {
+      const room = pending[r];
+      const fresh = records.map((record) => readCardRecord(record, config.detailBase))
+        .filter((data) => data.title && data.link && !known.has(cardKey(data.link)));
+      if (!fresh.length) return;
+      // the page may have no cards block of its own (only cards from the sheet)
+      loadCSS(`${window.hlx.codeBasePath}/blocks/${CARDS}/${CARDS}.css`);
+      let list = results.querySelector(`.${CARDS}[data-room="${room}"] .${CARDS}-list`);
+      if (!list) {
+        const feed = el('div', `${NAME}-feed`);
+        const cards = el('div', `${CARDS} ${room} block`);
+        cards.dataset.room = room;
+        list = el('ul', `${CARDS}-list`);
+        cards.append(list);
+        feed.append(cards);
+        results.insertBefore(feed, more);
+      }
+      fresh.forEach((data) => {
+        if (!data.rooms.length) data.rooms = [titleCase(room)];
+        known.add(cardKey(data.link));
+        const item = buildCard(data, CARDS);
+        addCta(item);
+        list.append(item);
+        added += 1;
+      });
+    });
+    if (added) render();
+  }
+
+  /* ---- the colour filter: a redirection ---- */
+  const inputs = () => [...options.querySelectorAll('input')];
+
+  // the pop-up shows this page's colour; a choice not applied is dropped when it closes
+  function syncInputs() {
+    inputs().forEach((input) => { input.checked = input.value === currentColour?.key; });
+  }
+
+  /**
+   * Opens or closes the pop-up. Opening moves focus to the chosen option (or the first), with the
+   * focus ring only when opened from the keyboard, as the source shows none for the mouse.
+   */
+  function openPanel(open, restoreFocus = false, keyboard = false) {
+    if (open) syncInputs();
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      (options.querySelector('input:checked') || options.querySelector('input'))
+        ?.focus({ preventScroll: true, focusVisible: keyboard });
+    } else if (restoreFocus) {
+      toggle.focus({ preventScroll: true });
+    }
+  }
+
+  // goes to a page, unless it is this one (then the pop-up just closes)
+  function go(href) {
+    if (href && pathOf(href) !== herePath()) {
+      window.location.href = href;
+      return;
+    }
+    openPanel(false, true);
+  }
+
+  /** The colour sheet is in: the options, this page's colour and the room tab. */
+  function initColours(loaded) {
+    colours = loaded;
+    const here = herePath();
+    currentColour = colours.find((colour) => pathOf(colour.link) === here) || null;
+    options.replaceChildren(...colours.map(({ key, label, link }) => {
+      const li = el('li');
+      const option = el('label', `${NAME}-option`);
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = `${id}-colour`;
+      input.value = key;
+      input.dataset.link = link;
+      option.append(input, el('span', `${NAME}-option-name`, label));
+      li.append(option);
+      return li;
+    }));
+    // without colours (no sheet) the listing works on, without the Filters button
+    filter.hidden = !colours.length;
+    badge.textContent = currentColour ? '1' : '';
+    badge.hidden = !currentColour;
+    toggle.setAttribute('aria-label', currentColour ? `${config.filtersLabel}, ${currentColour.label} applied` : config.filtersLabel);
+    markTab(tabs, findCurrentTab(tabs, colours, range));
+    syncInputs();
+  }
+
+  // the colour sheet of the room: {range} (or {roomType}) is the room, e.g. inspiration-bedroom
+  const api = config.filtersApi || getMetadata('inspiration-filters-api') || DEFAULT_FILTERS_API;
+  if (range || !/\{(range|roomType)\}/.test(api)) {
+    loadColourLinks(api.replace(/\{(range|roomType)\}/g, encodeURIComponent(range)))
+      .then(initColours);
+  }
+
+  /* ---- events ---- */
+  // a click with no pointer (detail 0) comes from Enter or Space
+  toggle.addEventListener('click', (e) => openPanel(panel.hidden, false, e.detail === 0));
+
+  apply.addEventListener('click', () => {
+    const chosen = options.querySelector('input:checked');
+    if (chosen) go(chosen.dataset.link);
+    else openPanel(false, true);
+  });
+
+  // Clear All: the Clear all URL, else the room tab's page (this page's room without a colour)
+  clear.addEventListener('click', () => {
+    const target = config.clearUrl || findCurrentTab(tabs, colours, range)?.href || '';
+    if (!target || pathOf(target) === herePath()) {
+      inputs().forEach((input) => { input.checked = false; });
+    }
+    go(target);
+  });
+
+  // Escape, a click elsewhere or tabbing out closes the pop-up without applying
+  block.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) openPanel(false, true);
+  });
+  filter.addEventListener('focusout', (e) => {
+    if (!panel.hidden && e.relatedTarget && !filter.contains(e.relatedTarget)) openPanel(false);
+  });
+  document.addEventListener('click', (e) => {
+    if (!panel.hidden && !filter.contains(e.target)) openPanel(false);
+  });
+
+  loadMore.addEventListener('click', () => {
+    const before = render().shown.size;
+    visible += config.batch;
+    const { all, shown } = render();
+    // keyboard users continue at the first new card
+    all.filter((item) => shown.has(item))[before]?.querySelector('a[href]:not([tabindex="-1"])')?.focus();
+    if (shown.size >= all.length) loadRooms(pageRooms());
+  });
+
+  // cards blocks render after this block, section by section
+  document.addEventListener(CARDS_EVENT, (e) => {
+    const { block: cards } = e.detail || {};
+    if (!results.contains(cards)) return;
+    cards.querySelectorAll(`.${CARDS}-item`).forEach(addCta);
+    render();
+  });
+
+  render();
+  // the current tab in view in the scrolling tab row (narrow screens), once it is laid out
+  const tabList = header.querySelector(`.${NAME}-tabs-list`);
+  if (tabList) {
+    new ResizeObserver((entries, observer) => {
+      const currentTab = tabList.querySelector('[aria-current="page"]');
+      if (!tabList.clientWidth || !currentTab) return;
+      observer.disconnect();
+      const left = currentTab.offsetLeft - (tabList.clientWidth - currentTab.offsetWidth) / 2;
+      if (tabList.scrollWidth > tabList.clientWidth) tabList.scrollLeft = Math.max(0, left);
+    }).observe(tabList);
+  }
+}

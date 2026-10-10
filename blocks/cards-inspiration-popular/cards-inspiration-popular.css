@@ -1,0 +1,114 @@
+/* Cards Inspiration Popular: popular / trending inspirations. Mobile: one row that scrolls
+   sideways; from 768px a grid of four. The card look matches cards-inspiration. */
+.cards-inspiration-popular {
+  --cip-card-radius: 8px;
+  --cip-card-shadow: 0 8px 12px 0 rgb(0 0 0 / 6%);
+
+  font-family: manrope, manrope-fallback, sans-serif;
+}
+
+.cards-inspiration-popular *,
+.cards-inspiration-popular *::before,
+.cards-inspiration-popular *::after {
+  box-sizing: border-box;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-list {
+  display: flex;
+  gap: 16px;
+  margin: 0 -18px;
+  padding: 4px 18px 16px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 18px;
+  scrollbar-width: none;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-list::-webkit-scrollbar {
+  display: none;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-item {
+  display: flex;
+  flex: 0 0 72%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: var(--cip-card-radius);
+  background-color: #fff;
+  box-shadow: var(--cip-card-shadow);
+  overflow: hidden;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-image {
+  display: block;
+  aspect-ratio: 313 / 218;
+  background-color: #f5f5f5;
+  overflow: hidden;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-image picture,
+.cards-inspiration-popular .cards-inspiration-popular-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-image img {
+  object-fit: cover;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  border-radius: 4px;
+  padding: 2px 8px;
+  background-color: #fff7e8;
+  color: #232426;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-badge em {
+  font-style: normal;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-title {
+  margin: 0;
+  padding: 16px;
+  color: #000;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21px;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-title a:any-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cards-inspiration-popular .cards-inspiration-popular-title a:hover {
+  text-decoration: underline;
+}
+
+@media (width >= 768px) {
+  .cards-inspiration-popular .cards-inspiration-popular-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 30px 20px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}

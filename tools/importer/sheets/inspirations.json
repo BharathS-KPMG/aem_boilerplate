@@ -1,0 +1,130 @@
+{
+  ":names": [
+    "inspiration-bedroom",
+    "inspiration-living-room"
+  ],
+  ":version": 3,
+  ":type": "multi-sheet",
+  "inspiration-bedroom": {
+    "total": 12,
+    "offset": 0,
+    "limit": 12,
+    "columns": [
+      "colour",
+      "redirectionLink"
+    ],
+    "data": [
+      {
+        "colour": "blue",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-blue-colour-combination.html"
+      },
+      {
+        "colour": "brown",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-brown-colour-combination.html"
+      },
+      {
+        "colour": "green",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-green-colour-combination.html"
+      },
+      {
+        "colour": "grey",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-grey-colour-combination.html"
+      },
+      {
+        "colour": "off-white",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-off-white-colour-combination.html"
+      },
+      {
+        "colour": "orange",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-orange-colour-combination.html"
+      },
+      {
+        "colour": "pink",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-pink-colour-combination.html"
+      },
+      {
+        "colour": "purple",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-purple-colour-combination.html"
+      },
+      {
+        "colour": "red",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-red-colour-combination.html"
+      },
+      {
+        "colour": "violet",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-violet-colour-combination.html"
+      },
+      {
+        "colour": "white",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-white-colour-combination.html"
+      },
+      {
+        "colour": "yellow",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/bedroom-yellow-colour-combination.html"
+      }
+    ]
+  },
+  "inspiration-living-room": {
+    "total": 13,
+    "offset": 0,
+    "limit": 13,
+    "columns": [
+      "colour",
+      "redirectionLink"
+    ],
+    "data": [
+      {
+        "colour": "beige",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-beige-colour-combination.html"
+      },
+      {
+        "colour": "blue",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-blue-colour-combination.html"
+      },
+      {
+        "colour": "brown",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-brown-colour-combination.html"
+      },
+      {
+        "colour": "cream",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-cream-colour-combination.html"
+      },
+      {
+        "colour": "green",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-green-colour-combination.html"
+      },
+      {
+        "colour": "grey",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-grey-colour-combination.html"
+      },
+      {
+        "colour": "off-white",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-off-white-colour-combination.html"
+      },
+      {
+        "colour": "orange",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-orange-colour-combination.html"
+      },
+      {
+        "colour": "pink",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-pink-colour-combination.html"
+      },
+      {
+        "colour": "purple",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-purple-colour-combination.html"
+      },
+      {
+        "colour": "red",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-red-colour-combination.html"
+      },
+      {
+        "colour": "white",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-white-colour-combination.html"
+      },
+      {
+        "colour": "yellow",
+        "redirectionLink": "https://www.asianpaints.com/inspiration/living-room-yellow-colour-combination.html"
+      }
+    ]
+  }
+}

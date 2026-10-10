@@ -19,9 +19,9 @@
   --link-color: #3b63fb;
   --link-hover-color: #1d3ecf;
 
-  /* fonts */
-  --body-font-family: roboto, roboto-fallback, sans-serif;
-  --heading-font-family: roboto-condensed, roboto-condensed-fallback, sans-serif;
+  /* fonts - Asian Paints brand (Manrope, see fonts.css) */
+  --body-font-family: manrope, manrope-fallback, sans-serif;
+  --heading-font-family: manrope, manrope-fallback, sans-serif;
 
   /* body sizes */
   --body-font-size-m: 22px;
@@ -51,6 +51,17 @@
   font-family: roboto-fallback;
   size-adjust: 99.529%;
   src: local('Arial');
+}
+
+/* metric-matched stand-in for Manrope (as on edspoc-stg), so the font swap
+   does not re-wrap text */
+@font-face {
+  font-family: manrope-fallback;
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 102.13%;
+  ascent-override: 104.38%;
+  descent-override: 29.37%;
+  line-gap-override: 0%;
 }
 
 @media (width >= 900px) {
@@ -322,4 +333,49 @@ main .section.highlight {
   background-color: var(--light-color);
   margin: 0;
   padding: 40px 0;
+}
+
+/* section styles used across the site (section-metadata "Style") */
+main .section.full-width > div {
+  max-width: none;
+  padding: 0;
+}
+
+main .section.sectionpadding {
+  padding-right: 4%;
+  padding-left: 4%;
+}
+
+main .section.sectionpadding > div {
+  max-width: none;
+  padding: 0;
+}
+
+main .section.pt-0 {
+  padding-top: 0;
+}
+
+/* inspiration listing (colorinspirationlisting + cards-inspiration): the
+   listing sections line up with the filter block, 4% in as on the source */
+main .section.inspiration-listing,
+main .section.popular-inspirations {
+  margin: 0;
+  padding: 0 18px;
+}
+
+main .section.inspiration-listing > div,
+main .section.popular-inspirations > div {
+  max-width: none;
+  padding: 0;
+}
+
+main .section.popular-inspirations {
+  margin: 40px 0;
+}
+
+@media (width >= 768px) {
+  main .section.inspiration-listing,
+  main .section.popular-inspirations {
+    padding: 0 4%;
+  }
 }

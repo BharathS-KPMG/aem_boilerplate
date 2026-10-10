@@ -1,0 +1,172 @@
+/* Cards Inspiration: the room's inspiration cards, as on the legacy listing (.image-card):
+   313 x 218 image, bold title, Book Colour Consultation pill; 4 columns at 1440px */
+.cards-inspiration {
+  --ci-card-radius: 8px;
+  --ci-card-shadow: 0 8px 12px 0 rgb(0 0 0 / 6%);
+  --ci-title-color: #000;
+  --ci-text-color: #232426;
+
+  font-family: manrope, manrope-fallback, sans-serif;
+
+  /* columns follow the room the cards have */
+  container-type: inline-size;
+}
+
+.cards-inspiration *,
+.cards-inspiration *::before,
+.cards-inspiration *::after {
+  box-sizing: border-box;
+}
+
+.cards-inspiration .cards-inspiration-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin: 0;
+  padding: 0 4px;
+  list-style: none;
+}
+
+.cards-inspiration .cards-inspiration-item {
+  display: flex;
+  min-width: 0;
+}
+
+.cards-inspiration .cards-inspiration-item[hidden] {
+  display: none;
+}
+
+.cards-inspiration .cards-inspiration-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: var(--ci-card-radius);
+  background-color: #fff;
+  box-shadow: var(--ci-card-shadow);
+  overflow: hidden;
+}
+
+.cards-inspiration .cards-inspiration-image {
+  display: block;
+  aspect-ratio: 313 / 218;
+  border-radius: var(--ci-card-radius) var(--ci-card-radius) 0 0;
+  background-color: #f5f5f5;
+  overflow: hidden;
+}
+
+.cards-inspiration .cards-inspiration-image picture,
+.cards-inspiration .cards-inspiration-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cards-inspiration .cards-inspiration-image img {
+  object-fit: cover;
+}
+
+.cards-inspiration .cards-inspiration-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 0 16px;
+}
+
+/* badge (optional): over the image's top left corner */
+.cards-inspiration .cards-inspiration-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  border-radius: 4px;
+  padding: 2px 8px;
+  background-color: #fff7e8;
+  color: var(--ci-text-color);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.cards-inspiration .cards-inspiration-badge em {
+  font-style: normal;
+}
+
+.cards-inspiration .cards-inspiration-title {
+  width: 100%;
+  margin: 0;
+  padding: 25px 16px 16px;
+  color: var(--ci-title-color);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21px;
+}
+
+.cards-inspiration .cards-inspiration-title a:any-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cards-inspiration .cards-inspiration-title a:hover {
+  text-decoration: underline;
+}
+
+/* consultation CTA, added by colorinspirationlisting when authored */
+.cards-inspiration .cards-inspiration-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: auto 16px 0;
+  border: 1px solid var(--ci-text-color);
+  border-radius: 45px;
+  padding: 7px 16px;
+  background-color: transparent;
+  color: var(--ci-text-color);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  cursor: pointer;
+}
+
+.cards-inspiration .cards-inspiration-cta:hover,
+.cards-inspiration .cards-inspiration-cta:focus-visible {
+  background-color: #fff7e8;
+}
+
+.cards-inspiration .cards-inspiration-cta:focus-visible {
+  outline: 2px solid var(--ci-text-color);
+  outline-offset: 2px;
+}
+
+@container (width >= 540px) {
+  .cards-inspiration .cards-inspiration-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 20px;
+    padding: 0 0 0 14px;
+  }
+
+  .cards-inspiration .cards-inspiration-body {
+    padding-bottom: 20px;
+  }
+
+  /* room for two lines, so the CTAs line up across a row as on the source */
+  .cards-inspiration .cards-inspiration-title {
+    min-height: 78px;
+    padding-top: 20px;
+  }
+}
+
+@container (width >= 900px) {
+  .cards-inspiration .cards-inspiration-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (width >= 1200px) {
+  .cards-inspiration .cards-inspiration-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
