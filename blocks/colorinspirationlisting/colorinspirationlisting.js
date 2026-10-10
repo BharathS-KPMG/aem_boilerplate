@@ -5,12 +5,12 @@
  * the cards-inspiration blocks in the sections after it.
  *   - Room tabs: links to the room listing pages. The tab whose link is this page is
  *     highlighted (paths compared without host, .html or trailing slash); on a colour page of
- *     the room (a page in the colour sheet) the room's tab; a bold label marks a tab by hand.
+ *     the room (one of its Colour | URL pages) the room's tab; a bold label marks a tab by hand.
  *   - Filters: a button that opens the "Filter by Colours" pop-up. Like the legacy filter it is
- *     a redirection: the room's colours and the page each goes to are the inspiration-{range}
- *     sheet (colour | redirectionLink, see loadColourLinks below). Apply
- *     goes to the chosen colour's page; on a colour page its colour is the one chosen. Clear All
- *     goes to the "Clear all URL" (default: the room tab's page).
+ *     a redirection: the room's colours and the page each goes to are authored in the block
+ *     (the Colour | URL table, below). Apply goes to the chosen colour's page; on a colour page
+ *     its colour is the one chosen. Clear All goes to the "Clear all URL" (default: the room
+ *     tab's page). No colours: no Filters button.
  *   - Load More: the first 12 cards show, each Load More shows the next 12. When the authored
  *     cards run out, the cards blocks are asked (MORE_EVENT) to add their room's sheet cards.
  * Self-contained: it needs only scripts/aem.js.
@@ -24,13 +24,17 @@
  *                                the CTA, e.g. .trigger-book-colour-consultation-modal (openPopup)
  *   Room                         the {range} of the sheets (default: the cards block option,
  *                                e.g. "Cards Inspiration (Bedroom)" -> bedroom)
- *   Filters API                  the colour sheet (default: page metadata inspiration-filters-api,
- *                                else /eds/inspirations.json?sheet=inspiration-{range})
+ *   Filters API                  optional: a colour sheet instead of the Colour | URL table
+ *                                (also page metadata inspiration-filters-api; see loadColourLinks)
  *   Filter title                 the pop-up heading (default "Filter by Colours")
  *   Clear all URL                where Clear All goes (default: the room tab's page)
  *   Cards per load               cards per batch (default 12)
  *   Filters label | Apply label | Clear all label | Load more label   button texts
  * Any other row with a link is a room tab: | Bedroom | /inspiration/bedroom-colour-combination |
+ *
+ * The colour filter, at the end of the block: a title row | Colour | URL |, then one row per
+ * colour, in the order shown: | blue | /inspiration/bedroom-blue-colour-combination |
+ * (the colour as written is the option's label; every row after the title row is a colour).
  * (the earlier labels "Consultation CTA label" / "Consultation popup trigger" still work)
  */
 import { getMetadata, toClassName } from '../../scripts/aem.js';
@@ -41,7 +45,6 @@ const CARDS = 'cards-inspiration';
 const CARDS_EVENT = 'inspiration-cards:loaded';
 const MORE_EVENT = 'inspiration-cards:more';
 const CONSULTATION_EVENT = 'inspiration:consultation';
-const DEFAULT_FILTERS_API = '/eds/inspirations.json?sheet=inspiration-{range}';
 const TIMEOUT = 4000;
 
 const CONFIG = {
@@ -63,6 +66,9 @@ const CONFIG = {
   'consultation popup trigger': 'ctaSelector',
 };
 const LINK_FIELDS = ['detailBase', 'clearUrl', 'filtersApi'];
+// the title row of the colour filter table: | Colour | URL |
+const COLOUR_LABELS = ['colour', 'color'];
+const URL_LABELS = ['url', 'redirection link', 'redirectionlink', 'link'];
 
 const DEFAULTS = {
   title: 'Inspiration by spaces',
@@ -144,6 +150,8 @@ function button(className, text) {
 function readConfig(block) {
   const config = { ...DEFAULTS };
   const tabs = [];
+  const colours = [];
+  let inColours = false;
   [...block.children].forEach((row) => {
     const [labelCell, valueCell] = row.children;
     if (!labelCell) return;
@@ -151,6 +159,17 @@ function readConfig(block) {
     const field = CONFIG[label.toLowerCase()];
     const link = (valueCell || labelCell).querySelector('a[href]');
     const value = valueCell?.textContent.trim() || '';
+    // the colour filter table: a "Colour | URL" title row, then one row per colour
+    if (COLOUR_LABELS.includes(label.toLowerCase()) && URL_LABELS.includes(value.toLowerCase())) {
+      inColours = true;
+      return;
+    }
+    if (inColours) {
+      const href = link?.getAttribute('href') || value;
+      const key = toClassName(label);
+      if (key && href) colours.push({ key, label, link: href });
+      return;
+    }
     if (field === 'batch') {
       config.batch = Number.parseInt(value, 10) || DEFAULTS.batch;
     } else if (field) {
@@ -164,7 +183,7 @@ function readConfig(block) {
       });
     }
   });
-  return { config, tabs };
+  return { config, tabs, colours };
 }
 
 function buildTabs(tabs) {
@@ -238,7 +257,7 @@ function findRange(config, listing) {
 export default function decorate(block) {
   instances += 1;
   const id = `${NAME}-${instances}`;
-  const { config, tabs } = readConfig(block);
+  const { config, tabs, colours: authoredColours } = readConfig(block);
   let visible = config.batch;
 
   /* ---- header: title, room tabs and the Filters button with its pop-up ---- */
@@ -390,9 +409,12 @@ export default function decorate(block) {
     syncInputs();
   }
 
-  // the colour sheet of the room: {range} (or {roomType}) is the room, e.g. inspiration-bedroom
-  const api = config.filtersApi || getMetadata('inspiration-filters-api') || DEFAULT_FILTERS_API;
-  if (range || !/\{(range|roomType)\}/.test(api)) {
+  // the colours: the block's own Colour | URL rows; without them, a sheet when one is set up
+  // (Filters API row or page metadata inspiration-filters-api; {range} is the room)
+  const api = config.filtersApi || getMetadata('inspiration-filters-api');
+  if (authoredColours.length) {
+    initColours(authoredColours);
+  } else if (api && (range || !/\{(range|roomType)\}/.test(api))) {
     loadColourLinks(api.replace(/\{(range|roomType)\}/g, encodeURIComponent(range)))
       .then(initColours);
   }
