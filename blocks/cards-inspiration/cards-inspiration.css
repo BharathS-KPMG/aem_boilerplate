@@ -148,12 +148,15 @@ main .section.cards-inspiration-container > div {
   font-size: 14px;
   font-weight: 700;
   line-height: 22px;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .cards-inspiration .cards-inspiration-cta:hover,
 .cards-inspiration .cards-inspiration-cta:focus-visible {
   background-color: #fff7e8;
+  color: var(--ci-text-color);
+  text-decoration: none;
 }
 
 .cards-inspiration .cards-inspiration-cta:focus-visible {

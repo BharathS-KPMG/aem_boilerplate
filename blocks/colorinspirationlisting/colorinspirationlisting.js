@@ -20,8 +20,11 @@
  *   Inspiration detail page      detail page path that slugs in the cards sheet are under
  *   CTA Text                     the button on every card, as written (e.g. "Book Colour
  *                                Consultation", "Book a Visit"); empty or no row: no button
- *   CTA Popup Trigger            CSS selector of the element that opens the site's pop-up for
- *                                the CTA, e.g. .trigger-book-colour-consultation-modal (openPopup)
+ *   CTA Popup Form               the form the CTA opens in the site's pop-up, e.g.
+ *                                /eds/forms/book-free-site-visit (see addCta)
+ *   CTA Popup Trigger            the class the site's pop-up code listens to (default
+ *                                trigger-book-free-site-visit-modal); without a CTA Popup Form,
+ *                                a CSS selector of an element to click instead (openPopup)
  *   Room                         the {range} of the sheets (default: the cards block option,
  *                                e.g. "Cards Inspiration (Bedroom)" -> bedroom)
  *   Filters API                  optional: a colour sheet instead of the Colour | URL table
@@ -51,6 +54,7 @@ const CONFIG = {
   title: 'title',
   'inspiration detail page': 'detailBase',
   'cta text': 'ctaLabel',
+  'cta popup form': 'ctaForm',
   'cta popup trigger': 'ctaSelector',
   room: 'range',
   'filters api': 'filtersApi',
@@ -65,7 +69,9 @@ const CONFIG = {
   'consultation cta label': 'ctaLabel',
   'consultation popup trigger': 'ctaSelector',
 };
-const LINK_FIELDS = ['detailBase', 'clearUrl', 'filtersApi'];
+const LINK_FIELDS = ['detailBase', 'clearUrl', 'filtersApi', 'ctaForm'];
+// the class the site's pop-up code listens to (as on the header's Book Free Site Visit button)
+const DEFAULT_POPUP_TRIGGER = 'trigger-book-free-site-visit-modal';
 // the title row of the colour filter table: | Colour | URL |
 const COLOUR_LABELS = ['colour', 'color'];
 const URL_LABELS = ['url', 'redirection link', 'redirectionlink', 'link'];
@@ -74,6 +80,7 @@ const DEFAULTS = {
   title: 'Inspiration by spaces',
   detailBase: '',
   ctaLabel: '',
+  ctaForm: '',
   ctaSelector: '',
   range: '',
   filtersApi: '',
@@ -322,16 +329,58 @@ export default function decorate(block) {
   /* ---- cards and Load More ---- */
   const items = () => [...results.querySelectorAll(`.${CARDS}-item`)];
 
+  /**
+   * The card CTA. With a CTA Popup Form it is the site's pop-up trigger, in the same markup as
+   * the header's Book Free Site Visit button:
+   *   <a class="... trigger-book-free-site-visit-modal" href="/eds/forms/..."
+   *     data-modal-path="/eds/forms/...">
+   * The site's own click listener (scripts/delayed.js on edspoc-stg) opens the form in its modal.
+   * Until that listener is there (it loads late), the CTA opens the modal itself
+   * (blocks/modal/modal.js openModal), else goes to the form page.
+   */
   function addCta(item) {
     if (!config.ctaLabel || item.querySelector(`.${CARDS}-cta`)) return;
-    const cta = button(`${CARDS}-cta`, config.ctaLabel);
+    const form = config.ctaForm;
+    let cta;
+    if (form) {
+      cta = el('a', `${CARDS}-cta`, config.ctaLabel);
+      cta.href = form;
+      cta.dataset.modalPath = form;
+      (config.ctaSelector || DEFAULT_POPUP_TRIGGER).replace(/\./g, ' ').split(/\s+/)
+        .filter(Boolean).forEach((cls) => cta.classList.add(cls));
+    } else {
+      cta = button(`${CARDS}-cta`, config.ctaLabel);
+    }
     cta.setAttribute('aria-haspopup', 'dialog');
     const link = item.querySelector(`.${CARDS}-title a`);
     if (link) {
       cta.dataset.inspirationTitle = link.textContent.trim();
       cta.dataset.inspirationLink = link.href;
     }
-    cta.addEventListener('click', () => openPopup(cta, config.ctaSelector, block));
+    cta.addEventListener('click', async (e) => {
+      if (!form) {
+        openPopup(cta, config.ctaSelector, block);
+        return;
+      }
+      // reached only when the site's listener has not taken the click
+      e.preventDefault();
+      if (cta.dataset.loading === 'true') return;
+      cta.dataset.loading = 'true';
+      const { inspirationTitle: title = '', inspirationLink: href = '' } = cta.dataset;
+      const card = cta.closest(`.${CARDS}-card`);
+      const detail = { title, link: href, card };
+      document.dispatchEvent(new CustomEvent(CONSULTATION_EVENT, { detail }));
+      try {
+        // the site's modal block (edspoc-stg), as its header button uses
+        // eslint-disable-next-line import/no-unresolved
+        const { openModal } = await import('../modal/modal.js');
+        await openModal(form);
+      } catch {
+        window.location.assign(cta.href);
+      } finally {
+        delete cta.dataset.loading;
+      }
+    });
     item.querySelector(`.${CARDS}-body`)?.append(cta);
   }
 
