@@ -1,5 +1,17 @@
 /* Colour Inspiration Listing: room tabs, the Filters pop-up and Load More, sized as the legacy
    colorinspirationlisting (asianpaints.com/inspiration/bedroom-colour-combination) */
+
+/* the light Manrope of the mobile title (the source's Google Fonts face, Latin), with the block so
+   it works on any site; the site's own Manrope faces supply the other weights */
+@font-face {
+  font-family: manrope;
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('./manrope-light.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2212;
+}
+
 .colorinspirationlisting {
   --cil-brown: #5d4f43;
   --cil-brown-light: #97836a;
@@ -8,16 +20,18 @@
   --cil-hover: #fff7e8;
   --cil-panel-shadow: 1px 6px 25px -4px rgb(16 24 40 / 16%);
 
-  padding: 0 18px;
   color: #222;
   font-family: manrope, manrope-fallback, sans-serif;
   font-size: 14px;
   line-height: 22px;
 }
 
-/* its section: full width (the block keeps its own 18px / 4% sides) */
-main .section.colorinspirationlisting-container {
+/* its section holds the page's side spacing, once (the block adds none): 4.5% of the page
+   below 992px, 4% from 992px, as on the source. A section style that sets its own padding
+   replaces this, it does not add to it. */
+main > .section.colorinspirationlisting-container {
   margin: 0;
+  padding: 0 4.5%;
 }
 
 main .section.colorinspirationlisting-container > div {
@@ -42,26 +56,23 @@ main .section.colorinspirationlisting-container > div {
 
 /* ---- header. Mobile: title | Filters, then the tabs; desktop: title, then tabs | Filters ---- */
 .colorinspirationlisting .colorinspirationlisting-header {
-  display: grid;
-  grid-template: "title filter" auto "tabs tabs" auto / minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: 16px;
+  position: relative;
   margin-bottom: 25px;
 }
 
+/* mobile title: half the width, black and light, as on the source */
 .colorinspirationlisting .colorinspirationlisting-title {
-  grid-area: title;
-  max-width: 180px;
+  width: 50%;
   margin: 0 0 30px;
-  color: var(--cil-brown);
+  color: #000;
   font-family: inherit;
   font-size: 20px;
-  font-weight: 400;
+  font-weight: 300;
   line-height: 21px;
+  text-align: left;
 }
 
 .colorinspirationlisting .colorinspirationlisting-tabs {
-  grid-area: tabs;
   min-width: 0;
   padding: 0 4px;
 }
@@ -82,7 +93,7 @@ main .section.colorinspirationlisting-container > div {
 
 .colorinspirationlisting .colorinspirationlisting-tab {
   display: block;
-  padding: 6px 14px 6px 0;
+  padding: 6px 14px;
   color: var(--cil-brown-light);
   font-size: 16px;
   font-weight: 500;
@@ -91,18 +102,29 @@ main .section.colorinspirationlisting-container > div {
   text-decoration: none;
 }
 
-.colorinspirationlisting .colorinspirationlisting-tab:hover,
+.colorinspirationlisting .colorinspirationlisting-tab:hover {
+  text-decoration: underline 1px rgb(0 0 0 / 50%);
+  text-underline-offset: 6px;
+}
+
 .colorinspirationlisting .colorinspirationlisting-tab[aria-current="page"] {
   color: var(--cil-brown);
-  text-decoration: underline 2px;
+  text-decoration: underline 2px var(--cil-brown);
   text-underline-offset: 6px;
 }
 
 /* ---- Filters button and pop-up ---- */
+
+/* mobile: the first tab sits on the edge */
+.colorinspirationlisting .colorinspirationlisting-tabs-list li:first-child .colorinspirationlisting-tab {
+  padding-left: 0;
+}
+
+/* mobile: top right, beside the title, as on the source */
 .colorinspirationlisting .colorinspirationlisting-filter {
-  position: relative;
-  grid-area: filter;
-  justify-self: end;
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 
 .colorinspirationlisting .colorinspirationlisting-filter[hidden] {
@@ -312,35 +334,52 @@ main .section.colorinspirationlisting-container > div {
 }
 
 .colorinspirationlisting .colorinspirationlisting-more .colorinspirationlisting-load-more {
-  padding: 7px 20px;
+  padding: 7px 18px;
   font-size: 16px;
+  line-height: 22px;
 }
 
-/* ---- desktop ---- */
-@media (width >= 768px) {
-  .colorinspirationlisting {
+/* ---- desktop (from 992px, as on the source) ---- */
+@media (width >= 992px) {
+  main > .section.colorinspirationlisting-container {
     padding: 0 4%;
   }
 
   .colorinspirationlisting .colorinspirationlisting-header {
+    display: grid;
     grid-template: "title title" auto "tabs filter" auto / minmax(0, 1fr) auto;
-    align-items: center;
-    margin-bottom: 33px;
+    align-items: start;
+    margin-bottom: 34px;
   }
 
   .colorinspirationlisting .colorinspirationlisting-title {
-    max-width: none;
+    grid-area: title;
+    width: auto;
     margin-bottom: 20px;
+    color: var(--cil-brown);
     font-size: 28px;
+    font-weight: 400;
     line-height: 36.4px;
   }
 
   .colorinspirationlisting .colorinspirationlisting-tabs {
+    grid-area: tabs;
+    justify-self: start;
     padding: 0;
   }
 
-  .colorinspirationlisting .colorinspirationlisting-tab {
-    padding: 6px 14px;
+  .colorinspirationlisting .colorinspirationlisting-filter {
+    position: relative;
+    grid-area: filter;
+  }
+
+  .colorinspirationlisting .colorinspirationlisting-tabs-list {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .colorinspirationlisting .colorinspirationlisting-tabs-list li:first-child .colorinspirationlisting-tab {
+    padding-left: 14px;
   }
 
   .colorinspirationlisting .colorinspirationlisting-toggle {
@@ -355,8 +394,39 @@ main .section.colorinspirationlisting-container > div {
     display: none;
   }
 
+  .colorinspirationlisting .colorinspirationlisting-more .colorinspirationlisting-load-more {
+    padding: 7px 20px;
+  }
+
   .colorinspirationlisting .colorinspirationlisting-results > .section + .section,
   .colorinspirationlisting .colorinspirationlisting-feed {
     margin-top: 30px;
   }
+}
+
+@media (width >= 992px) and (width <= 1150px) {
+  .colorinspirationlisting .colorinspirationlisting-tabs-list {
+    gap: 12px;
+  }
+}
+
+/* the source scales its page down between 992px and 1439px; the block does the same */
+@media (width >= 992px) and (width <= 1099px) {
+  .colorinspirationlisting { zoom: 0.7; }
+}
+
+@media (width >= 1100px) and (width <= 1199px) {
+  .colorinspirationlisting { zoom: 0.75; }
+}
+
+@media (width >= 1200px) and (width <= 1279px) {
+  .colorinspirationlisting { zoom: 0.8; }
+}
+
+@media (width >= 1280px) and (width <= 1365px) {
+  .colorinspirationlisting { zoom: 0.85; }
+}
+
+@media (width >= 1366px) and (width <= 1439px) {
+  .colorinspirationlisting { zoom: 0.9; }
 }

@@ -7,10 +7,11 @@
   font-family: manrope, manrope-fallback, sans-serif;
 }
 
-/* its section, 18px / 4% in to line up with colorinspirationlisting */
-main .section.cards-inspiration-popular-container {
+/* its section holds the page's side spacing, once (4.5% / 4%, in line with
+   colorinspirationlisting); a section style that sets its own padding replaces this */
+main > .section.cards-inspiration-popular-container {
   margin: 40px 0;
-  padding: 0 18px;
+  padding: 0 4.5%;
 }
 
 main .section.cards-inspiration-popular-container > div {
@@ -19,8 +20,8 @@ main .section.cards-inspiration-popular-container > div {
   padding: 0;
 }
 
-@media (width >= 768px) {
-  main .section.cards-inspiration-popular-container {
+@media (width >= 992px) {
+  main > .section.cards-inspiration-popular-container {
     padding: 0 4%;
   }
 }

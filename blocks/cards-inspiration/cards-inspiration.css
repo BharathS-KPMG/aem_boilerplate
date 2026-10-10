@@ -1,5 +1,6 @@
-/* Cards Inspiration: the room's inspiration cards, as on the legacy listing (.image-card):
-   313 x 218 image, bold title, Book Colour Consultation pill; 4 columns at 1440px */
+/* Cards Inspiration: the room's inspiration cards, as the legacy listing's .image-card
+   (asianpaints.com/inspiration/bedroom-colour-combination): one column below 992px, four from
+   992px; the title takes two lines at most and the row grows to its tallest card. */
 .cards-inspiration {
   --ci-card-radius: 8px;
   --ci-card-shadow: 0 8px 12px 0 rgb(0 0 0 / 6%);
@@ -7,28 +8,19 @@
   --ci-text-color: #232426;
 
   font-family: manrope, manrope-fallback, sans-serif;
-
-  /* columns follow the room the cards have */
-  container-type: inline-size;
 }
 
-/* its section, 18px / 4% in to line up with colorinspirationlisting (when the section is not
-   moved into that block's results) */
+/* its section, when not inside colorinspirationlisting: the page's side spacing, once (4.5% /
+   4% as on the source; a section style that sets its own padding replaces this) */
 main > .section.cards-inspiration-container {
   margin: 0;
-  padding: 0 18px;
+  padding: 0 4.5%;
 }
 
 main .section.cards-inspiration-container > div {
   max-width: none;
   margin: 0;
   padding: 0;
-}
-
-@media (width >= 768px) {
-  main > .section.cards-inspiration-container {
-    padding: 0 4%;
-  }
 }
 
 .cards-inspiration *,
@@ -40,7 +32,7 @@ main .section.cards-inspiration-container > div {
 .cards-inspiration .cards-inspiration-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 20px 0;
   margin: 0;
   padding: 0 4px;
   list-style: none;
@@ -66,9 +58,10 @@ main .section.cards-inspiration-container > div {
   overflow: hidden;
 }
 
+/* the room photos' own shape (about 1.43:1), so the space is kept before they load */
 .cards-inspiration .cards-inspiration-image {
   display: block;
-  aspect-ratio: 313 / 218;
+  aspect-ratio: 179 / 125;
   border-radius: var(--ci-card-radius) var(--ci-card-radius) 0 0;
   background-color: #f5f5f5;
   overflow: hidden;
@@ -112,7 +105,10 @@ main .section.cards-inspiration-container > div {
   font-style: normal;
 }
 
+/* two lines at most; it takes the room the row leaves, so the CTAs line up */
 .cards-inspiration .cards-inspiration-title {
+  display: -webkit-box;
+  flex-grow: 1;
   width: 100%;
   margin: 0;
   padding: 25px 16px 16px;
@@ -121,6 +117,11 @@ main .section.cards-inspiration-container > div {
   font-size: 14px;
   font-weight: 700;
   line-height: 21px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .cards-inspiration .cards-inspiration-title a:any-link {
@@ -137,7 +138,7 @@ main .section.cards-inspiration-container > div {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: auto 16px 0;
+  margin: 0 16px;
   border: 1px solid var(--ci-text-color);
   border-radius: 45px;
   padding: 7px 16px;
@@ -160,9 +161,13 @@ main .section.cards-inspiration-container > div {
   outline-offset: 2px;
 }
 
-@container (width >= 540px) {
+@media (width >= 992px) {
+  main > .section.cards-inspiration-container {
+    padding: 0 4%;
+  }
+
   .cards-inspiration .cards-inspiration-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 30px 20px;
     padding: 0 0 0 14px;
   }
@@ -171,21 +176,41 @@ main .section.cards-inspiration-container > div {
     padding-bottom: 20px;
   }
 
-  /* room for two lines, so the CTAs line up across a row as on the source */
   .cards-inspiration .cards-inspiration-title {
-    min-height: 78px;
     padding-top: 20px;
   }
 }
 
-@container (width >= 900px) {
-  .cards-inspiration .cards-inspiration-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+/* small desktops: smaller title and CTA, as on the source */
+@media (width >= 992px) and (width <= 1150px) {
+  .cards-inspiration .cards-inspiration-title {
+    font-size: 12px;
+  }
+
+  .cards-inspiration .cards-inspiration-cta {
+    padding: 7px 12px;
+    font-size: 12px;
   }
 }
 
-@container (width >= 1200px) {
-  .cards-inspiration .cards-inspiration-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+/* the source scales its page down between 992px and 1439px; cards on their own do the same
+   (inside colorinspirationlisting they follow its scale) */
+@media (width >= 992px) and (width <= 1099px) {
+  main > .section > div > .cards-inspiration { zoom: 0.7; }
+}
+
+@media (width >= 1100px) and (width <= 1199px) {
+  main > .section > div > .cards-inspiration { zoom: 0.75; }
+}
+
+@media (width >= 1200px) and (width <= 1279px) {
+  main > .section > div > .cards-inspiration { zoom: 0.8; }
+}
+
+@media (width >= 1280px) and (width <= 1365px) {
+  main > .section > div > .cards-inspiration { zoom: 0.85; }
+}
+
+@media (width >= 1366px) and (width <= 1439px) {
+  main > .section > div > .cards-inspiration { zoom: 0.9; }
 }
