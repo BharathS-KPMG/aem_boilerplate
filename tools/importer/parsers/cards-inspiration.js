@@ -6,7 +6,15 @@
  * Output: block "Cards Inspiration (<room>)", each row | image | title (heading with the detail
  * page link) |. The image has alt text (the source's, else the card title) and a title (the
  * card title); the detail page link is site-relative (no domain, no .html).
+ * Rooms in API_ROOMS are endpoint driven instead: the block has only the row
+ * | Cards API Endpoint | <sheet> |, the cards being in that sheet (Image URL | Card Title |
+ * Path for Redirection; see tools/importer/sheets/inspiration-cards-<room>.csv).
  */
+
+// the rooms whose cards come from a sheet, with its site-relative JSON endpoint
+const API_ROOMS = {
+  'living-room': '/eds/inspiration-cards-living-room.json',
+};
 
 // an asianpaints.com link as a site path, without .html
 function sitePath(href) {
@@ -35,6 +43,15 @@ const clean = (text) => String(text || '').replace(/ /g, ' ').replace(/\s+/g, '
 export default function parse(element, { document, params }) {
   const room = roomOf(params?.originalURL || document.location?.href || '');
   const cells = [];
+  if (API_ROOMS[room]) {
+    const a = document.createElement('a');
+    a.href = API_ROOMS[room];
+    a.textContent = API_ROOMS[room];
+    cells.push(['Cards API Endpoint', a]);
+    const block = WebImporter.Blocks.createBlock(document, { name: `Cards Inspiration (${room})`, cells });
+    element.replaceWith(block);
+    return;
+  }
   element.querySelectorAll('.image-card').forEach((card) => {
     const title = clean(card.querySelector('.title')?.textContent);
     const href = card.getAttribute('page-url');

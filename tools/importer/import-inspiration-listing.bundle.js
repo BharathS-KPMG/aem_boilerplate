@@ -113,6 +113,9 @@ var CustomImportScript = (() => {
   }
 
   // tools/importer/parsers/cards-inspiration.js
+  var API_ROOMS = {
+    "living-room": "/eds/inspiration-cards-living-room.json"
+  };
   function sitePath2(href) {
     try {
       const url = new URL(href, "https://www.asianpaints.com");
@@ -135,6 +138,15 @@ var CustomImportScript = (() => {
     var _a;
     const room = roomOf((params == null ? void 0 : params.originalURL) || ((_a = document.location) == null ? void 0 : _a.href) || "");
     const cells = [];
+    if (API_ROOMS[room]) {
+      const a = document.createElement("a");
+      a.href = API_ROOMS[room];
+      a.textContent = API_ROOMS[room];
+      cells.push(["Cards API Endpoint", a]);
+      const block2 = WebImporter.Blocks.createBlock(document, { name: `Cards Inspiration (${room})`, cells });
+      element.replaceWith(block2);
+      return;
+    }
     element.querySelectorAll(".image-card").forEach((card) => {
       var _a2;
       const title = clean((_a2 = card.querySelector(".title")) == null ? void 0 : _a2.textContent);
