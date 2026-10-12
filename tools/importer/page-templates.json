@@ -2,9 +2,11 @@
   "templates": [
     {
       "name": "inspiration-listing",
-      "description": "Colour inspiration listing pages by room (legacy colorinspirationlisting): room tabs, filters and inspiration cards, popular ideas, SEO text and FAQ",
+      "description": "Colour inspiration listing pages by room (legacy colorinspirationlisting): room tabs, colour filter and the room's inspiration cards",
       "urls": [
-        "https://www.asianpaints.com/inspiration/bedroom-colour-combination.html"
+        "https://www.asianpaints.com/inspiration/bedroom-colour-combination.html",
+        "https://www.asianpaints.com/inspiration/exterior-colour-combination.html",
+        "https://www.asianpaints.com/inspiration/living-room-colour-combination.html"
       ],
       "blocks": [
         {
@@ -20,27 +22,6 @@
             ".colorinspirationlisting .ci-image-row"
           ],
           "section": "inspiration-listing"
-        },
-        {
-          "name": "cards-inspiration-popular",
-          "instances": [
-            ".mixedheightgrid"
-          ],
-          "section": "popular-inspirations"
-        },
-        {
-          "name": "seo-content",
-          "instances": [
-            ".rte.text:has(> h2 ~ p)"
-          ],
-          "section": "sectionpadding, pt-0"
-        },
-        {
-          "name": "accordion-faq",
-          "instances": [
-            ".faq .q-and-a"
-          ],
-          "section": "sectionpadding"
         }
       ],
       "sections": [
@@ -67,46 +48,6 @@
             "cards-inspiration"
           ],
           "defaultContent": []
-        },
-        {
-          "id": "section-3",
-          "name": "Popular inspirations",
-          "selector": [
-            ".mixedheightgrid"
-          ],
-          "style": "popular-inspirations",
-          "blocks": [
-            "cards-inspiration-popular"
-          ],
-          "defaultContent": [
-            "h2"
-          ]
-        },
-        {
-          "id": "section-4",
-          "name": "SEO content",
-          "selector": [
-            ".rte.text:has(> h2 ~ p)"
-          ],
-          "style": "sectionpadding, pt-0",
-          "blocks": [
-            "seo-content"
-          ],
-          "defaultContent": []
-        },
-        {
-          "id": "section-5",
-          "name": "FAQ",
-          "selector": [
-            ".faq .q-and-a"
-          ],
-          "style": "sectionpadding",
-          "blocks": [
-            "accordion-faq"
-          ],
-          "defaultContent": [
-            "h2"
-          ]
         }
       ]
     }

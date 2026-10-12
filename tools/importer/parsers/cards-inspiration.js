@@ -4,8 +4,8 @@
  * Parser for cards-inspiration (Cards convention: 2 columns, one row per card).
  * Source: the legacy listing's .ci-image-row .image-card tiles (image, title, detail page).
  * Output: block "Cards Inspiration (<room>)", each row | image | title (heading with the detail
- * page link) |. The colour filter is a redirection (the inspiration-{range} sheet), so cards
- * carry no colour.
+ * page link) |. The image has alt text (the source's, else the card title) and a title (the
+ * card title); the detail page link is site-relative (no domain, no .html).
  */
 
 // an asianpaints.com link as a site path, without .html
@@ -29,11 +29,14 @@ function roomOf(pageUrl) {
   }
 }
 
+// text without the source's stray spaces (incl. non-breaking ones)
+const clean = (text) => String(text || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+
 export default function parse(element, { document, params }) {
   const room = roomOf(params?.originalURL || document.location?.href || '');
   const cells = [];
   element.querySelectorAll('.image-card').forEach((card) => {
-    const title = card.querySelector('.title')?.textContent.trim();
+    const title = clean(card.querySelector('.title')?.textContent);
     const href = card.getAttribute('page-url');
     if (!title || !href) return;
 
@@ -43,7 +46,8 @@ export default function parse(element, { document, params }) {
       picture = document.createElement('img');
       const src = source.getAttribute('src') || '';
       picture.src = src.startsWith('//') ? `https:${src}` : src;
-      picture.alt = source.getAttribute('alt') || title;
+      picture.alt = clean(source.getAttribute('alt')) || title;
+      picture.title = title;
     }
 
     const h3 = document.createElement('h3');

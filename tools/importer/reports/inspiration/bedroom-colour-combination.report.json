@@ -2,14 +2,11 @@
   "status": "success",
   "url": "https://www.asianpaints.com/inspiration/bedroom-colour-combination.html",
   "path": "inspiration/bedroom-colour-combination",
-  "timestamp": "2026-10-10T08:23:46.604Z",
+  "timestamp": "2026-10-11T08:06:01.603Z",
   "title": "Inspiring Bedroom Wall Colour Combinations and Paint Ideas | Asian Paints",
   "template": "inspiration-listing",
   "blocks": [
     "colorinspirationlisting",
-    "cards-inspiration",
-    "cards-inspiration-popular",
-    "seo-content",
-    "accordion-faq"
+    "cards-inspiration"
   ]
 }

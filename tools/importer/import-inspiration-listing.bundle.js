@@ -57,6 +57,21 @@ var CustomImportScript = (() => {
     a.textContent = text;
     return a;
   }
+  function colourPagePath(pagePath, colour) {
+    const slug = pagePath.split("/").pop();
+    const parts = slug.split("-");
+    const at = parts.findIndex((part) => ["colour", "texture", "wallpaper", "wood", "designer"].includes(part));
+    const twoWordRoom = parts.length >= 2 && ["living", "kids"].includes(parts[0]) && parts[1] === "room";
+    if (twoWordRoom) {
+      if (at === -1 || at === 2) parts.splice(2, 0, colour);
+      else parts.splice(2, at - 2, colour);
+    } else if (at !== -1) {
+      parts.splice(1, Math.max(0, at - 1), colour);
+    } else {
+      parts.splice(1, 0, colour);
+    }
+    return pagePath.replace(/[^/]+$/, parts.join("-"));
+  }
   function parse(element, { document, params }) {
     var _a, _b, _c, _d, _e, _f;
     const pagePath = sitePath((params == null ? void 0 : params.originalURL) || ((_a = document.location) == null ? void 0 : _a.href) || "");
@@ -65,6 +80,7 @@ var CustomImportScript = (() => {
     if (title) cells.push(["Title", title]);
     if (pagePath && pagePath !== "/") cells.push(["Inspiration detail page", link(document, pagePath, pagePath)]);
     cells.push(["CTA Text", ((_c = element.querySelector(".book-color-consultation a")) == null ? void 0 : _c.textContent.trim()) || "Book Colour Consultation"]);
+    cells.push(["CTA Popup Form", link(document, "/eds/forms/book-free-site-visit", "/eds/forms/book-free-site-visit")]);
     cells.push(["CTA Popup Trigger", ""]);
     element.querySelectorAll(".room-type-redirections a.room-type").forEach((a) => {
       const label = a.textContent.trim();
@@ -79,13 +95,19 @@ var CustomImportScript = (() => {
     });
     const room = (pagePath.split("/").pop() || "").replace(/-colour-combination$/, "");
     if (room) cells.push(["Room", room]);
-    const activeTab = element.querySelector(".room-type-redirections a.room-type.active-tab");
-    const roomPage = sitePath((activeTab == null ? void 0 : activeTab.getAttribute("href")) || pagePath);
-    if (roomPage && roomPage !== "/") cells.push(["Clear all URL", link(document, roomPage, roomPage)]);
+    if (pagePath && pagePath !== "/") cells.push(["Clear all URL", link(document, pagePath, pagePath)]);
     cells.push(["Cards per load", "12"]);
     cells.push(["Filters label", ((_d = element.querySelector(".inspiration-filter a")) == null ? void 0 : _d.textContent.trim()) || "Filters"]);
     cells.push(["Clear all label", ((_e = element.querySelector(".clear-filter a")) == null ? void 0 : _e.textContent.trim()) || "Clear All"]);
     cells.push(["Load more label", ((_f = element.querySelector(".load-more-cta a")) == null ? void 0 : _f.textContent.trim()) || "Load more"]);
+    const colours = [...element.querySelectorAll(".filter-dropdown-section .filter_radio-input")].map((input) => (input.value || "").trim().toLowerCase()).filter(Boolean);
+    if (colours.length && pagePath && pagePath !== "/") {
+      cells.push(["Colour", "URL"]);
+      colours.forEach((colour) => {
+        const path = colourPagePath(pagePath, colour);
+        cells.push([colour, link(document, path, path)]);
+      });
+    }
     const block = WebImporter.Blocks.createBlock(document, { name: "Colorinspirationlisting", cells });
     element.replaceWith(block);
   }
@@ -108,13 +130,14 @@ var CustomImportScript = (() => {
       return "all";
     }
   }
+  var clean = (text) => String(text || "").replace(/ /g, " ").replace(/\s+/g, " ").trim();
   function parse2(element, { document, params }) {
     var _a;
     const room = roomOf((params == null ? void 0 : params.originalURL) || ((_a = document.location) == null ? void 0 : _a.href) || "");
     const cells = [];
     element.querySelectorAll(".image-card").forEach((card) => {
       var _a2;
-      const title = (_a2 = card.querySelector(".title")) == null ? void 0 : _a2.textContent.trim();
+      const title = clean((_a2 = card.querySelector(".title")) == null ? void 0 : _a2.textContent);
       const href = card.getAttribute("page-url");
       if (!title || !href) return;
       let picture = "";
@@ -123,7 +146,8 @@ var CustomImportScript = (() => {
         picture = document.createElement("img");
         const src = source.getAttribute("src") || "";
         picture.src = src.startsWith("//") ? `https:${src}` : src;
-        picture.alt = source.getAttribute("alt") || title;
+        picture.alt = clean(source.getAttribute("alt")) || title;
+        picture.title = title;
       }
       const h3 = document.createElement("h3");
       const a = document.createElement("a");
@@ -136,72 +160,6 @@ var CustomImportScript = (() => {
     element.replaceWith(block);
   }
 
-  // tools/importer/parsers/cards-inspiration-popular.js
-  function sitePath3(href) {
-    try {
-      const url = new URL(href, "https://www.asianpaints.com");
-      if (!/(^|\.)asianpaints\.com$/.test(url.hostname)) return url.href;
-      return url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
-    } catch (e) {
-      return href;
-    }
-  }
-  function image(document, src, alt) {
-    const img = document.createElement("img");
-    img.src = src.startsWith("//") ? `https:${src}` : src;
-    img.alt = alt;
-    return img;
-  }
-  function parse3(element, { document }) {
-    const cells = [];
-    element.querySelectorAll(".item figure").forEach((figure) => {
-      var _a, _b, _c, _d, _e;
-      const title = (_a = figure.querySelector("figcaption")) == null ? void 0 : _a.textContent.trim();
-      const href = (_b = figure.querySelector("a[href]")) == null ? void 0 : _b.getAttribute("href");
-      if (!title || !href) return;
-      const desktop = (_c = figure.querySelector("img")) == null ? void 0 : _c.getAttribute("src");
-      const mobile = (_e = (_d = figure.querySelector("source")) == null ? void 0 : _d.getAttribute("srcset")) == null ? void 0 : _e.split(" ")[0];
-      const images = document.createElement("div");
-      if (desktop) images.append(image(document, desktop, title));
-      if (mobile && mobile !== desktop) images.append(image(document, mobile, title));
-      const h3 = document.createElement("h3");
-      const a = document.createElement("a");
-      a.href = sitePath3(href);
-      a.textContent = title;
-      h3.append(a);
-      cells.push([images, h3]);
-    });
-    const block = WebImporter.Blocks.createBlock(document, { name: "Cards Inspiration Popular", cells });
-    element.replaceWith(block);
-  }
-
-  // tools/importer/parsers/seo-content.js
-  function parse4(element, { document }) {
-    const content = document.createElement("div");
-    content.append(...element.childNodes);
-    content.querySelectorAll("p").forEach((p) => {
-      if (!p.textContent.replace(/ /g, " ").trim() && !p.querySelector("img")) p.remove();
-    });
-    const block = WebImporter.Blocks.createBlock(document, { name: "Seo Content", cells: [[content]] });
-    element.replaceWith(block);
-  }
-
-  // tools/importer/parsers/accordion-faq.js
-  function parse5(element, { document }) {
-    const cells = [];
-    element.querySelectorAll(".each-container").forEach((item) => {
-      var _a;
-      const question = (_a = item.querySelector(".question")) == null ? void 0 : _a.textContent.trim();
-      const answerSource = item.querySelector('.answer [itemprop="text"]') || item.querySelector(".answer");
-      if (!question || !answerSource) return;
-      const answer = document.createElement("div");
-      answer.append(...answerSource.childNodes);
-      cells.push([question, answer]);
-    });
-    const block = WebImporter.Blocks.createBlock(document, { name: "Accordion (faq)", cells });
-    element.replaceWith(block);
-  }
-
   // tools/importer/transformers/asianpaints-cleanup.js
   function section(document, style, ...children) {
     const wrapper = document.createElement("div");
@@ -209,21 +167,14 @@ var CustomImportScript = (() => {
     wrapper.append(...children.filter(Boolean));
     return wrapper;
   }
-  function heading(document, text) {
-    if (!text || !text.trim()) return null;
-    const h2 = document.createElement("h2");
-    h2.textContent = text.trim();
-    return h2;
-  }
   function transform(hookName, element, payload) {
-    var _a, _b;
     const { document } = payload;
     if (hookName !== "beforeTransform") return;
     const sections = [];
     const listing = document.querySelector(".colorinspirationlisting .ci-interior-design");
     if (listing) {
       const cards = listing.querySelector(".ci-image-row");
-      listing.querySelectorAll(".filter-dropdown-section, .load-more-cta").forEach((el) => el.remove());
+      listing.querySelectorAll(".load-more-cta").forEach((el) => el.remove());
       const host = listing.closest(".colorinspirationlisting");
       sections.push(section(document, "full-width", host));
       if (cards) {
@@ -232,20 +183,6 @@ var CustomImportScript = (() => {
         cardsHost.append(cards);
         sections.push(section(document, "inspiration-listing", cardsHost));
       }
-    }
-    const popular = document.querySelector(".mixedheightgrid");
-    if (popular) {
-      const titleText = (_b = (_a = popular.closest(".responsivegrid")) == null ? void 0 : _a.previousElementSibling) == null ? void 0 : _b.textContent;
-      sections.push(section(document, "popular-inspirations", heading(document, titleText), popular));
-    }
-    const seo = document.querySelector(".rte.text:has(> h2 ~ p)");
-    if (seo) sections.push(section(document, "sectionpadding, pt-0", seo));
-    const faq = document.querySelector(".faq .q-and-a");
-    if (faq) {
-      const title = faq.querySelector(".main-title");
-      const titleText = title == null ? void 0 : title.textContent;
-      title == null ? void 0 : title.remove();
-      sections.push(section(document, "sectionpadding", heading(document, titleText), faq.closest(".faq")));
     }
     element.replaceChildren(...sections);
   }
@@ -271,30 +208,23 @@ var CustomImportScript = (() => {
   // tools/importer/import-inspiration-listing.js
   var parsers = {
     colorinspirationlisting: parse,
-    "cards-inspiration": parse2,
-    "cards-inspiration-popular": parse3,
-    "seo-content": parse4,
-    "accordion-faq": parse5
+    "cards-inspiration": parse2
   };
   var PAGE_TEMPLATE = {
     name: "inspiration-listing",
-    description: "Colour inspiration listing pages by room (legacy colorinspirationlisting): room tabs, filters and inspiration cards, popular ideas, SEO text and FAQ",
+    description: "Colour inspiration listing pages by room (legacy colorinspirationlisting): room tabs, colour filter and inspiration cards (only colorinspirationlisting and cards-inspiration)",
     urls: [
-      "https://www.asianpaints.com/inspiration/bedroom-colour-combination.html"
+      "https://www.asianpaints.com/inspiration/bedroom-colour-combination.html",
+      "https://www.asianpaints.com/inspiration/exterior-colour-combination.html",
+      "https://www.asianpaints.com/inspiration/living-room-colour-combination.html"
     ],
     blocks: [
       { name: "colorinspirationlisting", instances: [".colorinspirationlisting .ci-interior-design"], section: "full-width" },
-      { name: "cards-inspiration", instances: [".colorinspirationlisting .ci-image-row"], section: "inspiration-listing" },
-      { name: "cards-inspiration-popular", instances: [".mixedheightgrid"], section: "popular-inspirations" },
-      { name: "seo-content", instances: [".rte.text:has(> h2 ~ p)"], section: "sectionpadding, pt-0" },
-      { name: "accordion-faq", instances: [".faq .q-and-a"], section: "sectionpadding" }
+      { name: "cards-inspiration", instances: [".colorinspirationlisting .ci-image-row"], section: "inspiration-listing" }
     ],
     sections: [
       { id: "section-1", name: "Filter panel", selector: [".colorinspirationlisting .ci-interior-design"], style: "full-width", blocks: ["colorinspirationlisting"], defaultContent: [] },
-      { id: "section-2", name: "Inspiration cards", selector: [".colorinspirationlisting .ci-image-row"], style: "inspiration-listing", blocks: ["cards-inspiration"], defaultContent: [] },
-      { id: "section-3", name: "Popular inspirations", selector: [".mixedheightgrid"], style: "popular-inspirations", blocks: ["cards-inspiration-popular"], defaultContent: ["h2"] },
-      { id: "section-4", name: "SEO content", selector: [".rte.text:has(> h2 ~ p)"], style: "sectionpadding, pt-0", blocks: ["seo-content"], defaultContent: [] },
-      { id: "section-5", name: "FAQ", selector: [".faq .q-and-a"], style: "sectionpadding", blocks: ["accordion-faq"], defaultContent: ["h2"] }
+      { id: "section-2", name: "Inspiration cards", selector: [".colorinspirationlisting .ci-image-row"], style: "inspiration-listing", blocks: ["cards-inspiration"], defaultContent: [] }
     ]
   };
   var transformers = [
@@ -337,9 +267,7 @@ var CustomImportScript = (() => {
       };
       const metadata = {
         Title: document.title,
-        Description: meta("description"),
-        "inspiration-api": "/eds/inspirations.json?sheet=cards-{range}",
-        "inspiration-feed": "/eds/inspirations.json?sheet=cards-popular"
+        Description: meta("description")
       };
       const ogImage = meta("og:image");
       if (ogImage) {

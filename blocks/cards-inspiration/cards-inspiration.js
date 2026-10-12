@@ -61,8 +61,11 @@ const isSameOrigin = (src) => {
   }
 };
 
-/** The mobile image below 768px, the desktop image from 768px; other hosts' images as they are. */
-function buildPicture(desktopSrc, mobileSrc, alt = '') {
+/**
+ * The mobile image below 768px, the desktop image from 768px; other hosts' images as they are.
+ * The image keeps its alt text and title (the authored ones, else the card title).
+ */
+function buildPicture(desktopSrc, mobileSrc, alt = '', title = '') {
   const small = mobileSrc || desktopSrc;
   if (isSameOrigin(small) && isSameOrigin(desktopSrc)) {
     const picture = createOptimizedPicture(small, alt, false, [{ width: '750' }]);
@@ -70,6 +73,7 @@ function buildPicture(desktopSrc, mobileSrc, alt = '') {
       const wide = createOptimizedPicture(desktopSrc, '', false, [{ media: DESKTOP_MEDIA, width: '750' }, { width: '750' }]);
       picture.prepend(...wide.querySelectorAll(`source[media="${DESKTOP_MEDIA}"]`));
     }
+    if (title) picture.querySelector('img').title = title;
     return picture;
   }
   const picture = document.createElement('picture');
@@ -82,6 +86,7 @@ function buildPicture(desktopSrc, mobileSrc, alt = '') {
   const img = document.createElement('img');
   img.src = small;
   img.alt = alt;
+  if (title) img.title = title;
   img.loading = 'lazy';
   picture.append(img);
   return picture;
@@ -172,7 +177,10 @@ function readRow(row, defaultRooms) {
   });
   if (!data.rooms.length) data.rooms = defaultRooms;
   const [desktop, mobile] = images;
-  if (desktop) data.picture = buildPicture(desktop.src, mobile?.src, desktop.alt || data.title);
+  if (desktop) {
+    const alt = desktop.alt || data.title;
+    data.picture = buildPicture(desktop.src, mobile?.src, alt, desktop.title || data.title);
+  }
   return data.title || data.picture ? data : null;
 }
 
@@ -187,7 +195,7 @@ function readRecord(record, defaultRooms, detailBase) {
     title: value('title'),
     link,
     badge: value('badge'),
-    picture: image ? buildPicture(image, value('mobile-image'), value('title')) : null,
+    picture: image ? buildPicture(image, value('mobile-image'), value('title'), value('title')) : null,
     rooms: rooms.length ? rooms : defaultRooms,
     styles: splitList(value('style')),
   };
