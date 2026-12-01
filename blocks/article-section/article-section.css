@@ -1,0 +1,168 @@
+/* Article Section - Blogs-Revamp PDP design (values estimated from the Figma captures) */
+.article-section {
+  --as-ink: #1f1f1f;
+  --as-text: #3d3d3d;
+  --as-divider: #d6d3cf;
+  --as-table-head: #f8f4ef;
+  --as-table-border: #e6e0d8;
+  --as-link: #c2410c;
+  --as-radius: 8px;
+
+  padding-bottom: 40px;
+  color: var(--as-text);
+  font-family: manrope, manrope-fallback, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.article-section .article-section-header h2 {
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--as-divider);
+  font-family: inherit;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--as-ink);
+  scroll-margin-top: 24px;
+}
+
+/* mobile: content, then the images */
+.article-section .article-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* sub-points: H3 title + paragraph */
+.article-section .article-section-content h3,
+.article-section .article-section-content h4 {
+  margin: 20px 0 4px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--as-ink);
+}
+
+/* no top gap above the content's first element (the second line reaches through the editor wrapper) */
+.article-section .article-section-content > :first-child,
+.article-section .article-section-content > .prosemirror-editor:first-child h3,
+.article-section .article-section-content > .prosemirror-editor:first-child h4 {
+  margin-top: 0;
+}
+
+/* paragraphs never carry a top margin, so a sub-point's text sits right under its H3 */
+.article-section .article-section-content p {
+  margin: 0 0 12px;
+}
+
+.article-section .article-section-content ul,
+.article-section .article-section-content ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.article-section .article-section-content li {
+  margin: 4px 0;
+}
+
+.article-section .article-section-content li p {
+  margin: 0;
+}
+
+.article-section .article-section-content strong {
+  color: var(--as-ink);
+  font-weight: 600;
+}
+
+.article-section .article-section-content a:any-link {
+  color: var(--as-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* images: stacked in their own column */
+.article-section .article-section-media {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.article-section .article-section-media picture,
+.article-section .article-section-media img {
+  display: block;
+  width: 100%;
+}
+
+.article-section .article-section-media img {
+  height: auto;
+  border-radius: var(--as-radius);
+}
+
+/* tables scroll sideways on small screens */
+.article-section .article-section-table {
+  overflow-x: auto;
+  margin: 4px 0 16px;
+  border: 1px solid var(--as-table-border);
+  border-radius: var(--as-radius);
+}
+
+.article-section .article-section-table:focus-visible {
+  outline: 2px solid var(--as-ink);
+  outline-offset: 2px;
+}
+
+.article-section table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.article-section th,
+.article-section td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--as-table-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.article-section thead th,
+.article-section tr:first-child th {
+  background: var(--as-table-head);
+  color: var(--as-ink);
+  font-weight: 600;
+}
+
+.article-section tr:last-child td {
+  border-bottom: 0;
+}
+
+/* desktop: content on the left two thirds, images on the right third */
+@media (width >= 900px) {
+  .article-section {
+    padding-bottom: 56px;
+    font-size: 14px;
+  }
+
+  .article-section .article-section-body {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+    margin-top: 24px;
+  }
+
+  .article-section .article-section-body.single-column {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .article-section .article-section-content h3,
+  .article-section .article-section-content h4 {
+    font-size: 14px;
+    margin-top: 16px;
+  }
+}

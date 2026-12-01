@@ -1,0 +1,240 @@
+/* Article Header - Blogs-Revamp PDP design (values estimated from the Figma captures) */
+.article-header {
+  --ah-bg: #f8f4ef;
+  --ah-ink: #1f1f1f;
+  --ah-text: #4a4a4a;
+  --ah-muted: #6b6b6b;
+  --ah-chip-bg: #ebe5dd;
+  --ah-chip-text: #3d3d3d;
+  --ah-radius: 8px;
+
+  position: relative;
+  margin: 0 -24px;
+  padding: 24px 24px 20px;
+  background: var(--ah-bg);
+  color: var(--ah-ink);
+  font-family: manrope, manrope-fallback, sans-serif;
+}
+
+.article-header .article-header-title {
+  margin: 0 0 12px;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ah-ink);
+}
+
+.article-header .article-header-intro {
+  color: var(--ah-text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.article-header .article-header-intro p {
+  margin: 0 0 8px;
+}
+
+.article-header .article-header-intro a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.article-header .article-header-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 20px 0;
+  color: var(--ah-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.article-header .article-header-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+}
+
+.article-header .article-header-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.article-header .article-header-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.article-header .article-header-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* hero image: full bleed on mobile */
+.article-header .article-header-media {
+  position: relative;
+  margin: 0 -24px;
+}
+
+.article-header .article-header-media picture,
+.article-header .article-header-media img {
+  display: block;
+  width: 100%;
+}
+
+.article-header .article-header-media img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.article-header .article-header-actions {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.article-header.no-image .article-header-actions {
+  position: static;
+  flex-direction: row;
+  padding: 0 24px;
+}
+
+.article-header .article-header-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #ece8e2;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ah-ink);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+}
+
+.article-header .article-header-action .article-header-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.article-header .article-header-action:focus-visible {
+  outline: 2px solid var(--ah-ink);
+  outline-offset: 2px;
+}
+
+.article-header .article-header-bookmark[aria-pressed='true'] svg {
+  fill: currentcolor;
+}
+
+.article-header .article-header-bookmark.is-busy {
+  opacity: 0.6;
+}
+
+/* the project's Share block button, handed over to the header (blocks/share) */
+.article-header .article-header-share-wrap .share-button {
+  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+}
+
+/* mobile: the buttons sit at the image's bottom, so the share menu opens upwards */
+.article-header .article-header-share-wrap .share-menu {
+  top: auto;
+  bottom: calc(100% + 5px);
+  text-align: left;
+}
+
+.article-header .article-header-share[data-copied='true']::after {
+  content: 'Link copied';
+  position: absolute;
+  right: calc(100% + 8px);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--ah-ink);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.article-header .article-header-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-header .article-header-tags li {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--ah-chip-bg);
+  color: var(--ah-chip-text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (width >= 900px) {
+  .article-header {
+    margin: 0;
+    padding: 40px 40px 32px;
+    border-radius: 0;
+  }
+
+  .article-header .article-header-content {
+    padding-right: 64px;
+  }
+
+  .article-header .article-header-title {
+    font-size: 40px;
+    line-height: 1.15;
+    margin-bottom: 20px;
+  }
+
+  .article-header .article-header-intro {
+    font-size: 16px;
+  }
+
+  .article-header .article-header-meta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin: 28px 0 16px;
+  }
+
+  .article-header .article-header-media {
+    position: static;
+    margin: 0;
+  }
+
+  .article-header .article-header-media img {
+    aspect-ratio: 3 / 1;
+    border-radius: var(--ah-radius);
+  }
+
+  /* desktop: share and bookmark sit at the card's top-right corner */
+  .article-header .article-header-actions {
+    top: 24px;
+    right: 24px;
+    bottom: auto;
+  }
+
+  /* desktop: the menu opens to the left of the buttons, so it never covers the bookmark */
+  .article-header .article-header-share-wrap .share-menu {
+    top: 0;
+    right: calc(100% + 8px);
+    bottom: auto;
+  }
+
+  .article-header .article-header-tags {
+    margin-top: 20px;
+  }
+}
