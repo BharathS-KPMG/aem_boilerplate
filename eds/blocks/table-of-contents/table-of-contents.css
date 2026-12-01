@@ -161,7 +161,7 @@
    * it runs the full height of the article instead, the list scrolls away and the last part
    * (the form) stays in view.
    */
-  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar):has(.section) {
+  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar):has(> :not(.table-of-contents-wrapper)) {
     position: static;
     align-self: stretch;
     display: flex;
@@ -169,9 +169,8 @@
     gap: 40px;
   }
 
-  /* a fragment lands inside the section's default-content wrapper (or straight in the section) */
-  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > :has(> .section),
-  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > .section {
+  /* whatever follows the list in the column (a Fragment block, or an auto-loaded fragment) */
+  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > :not(.table-of-contents-wrapper):last-child {
     position: sticky;
     top: 16px;
     margin: 0;
@@ -179,6 +178,6 @@
 }
 
 /* the enquiry form fragment below the list on mobile */
-main > .section:has(.table-of-contents.sidebar) .section {
+main > .section:has(.table-of-contents.sidebar) > :not(.table-of-contents-wrapper) {
   margin: 32px 0 0;
 }
