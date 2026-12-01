@@ -181,6 +181,7 @@
   gap: 2px;
   padding: 0 4px;
   background: #fff;
+  color: #b0b1b3;
   font-size: 12px;
   font-weight: 500;
   line-height: 18px;
@@ -188,7 +189,6 @@
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.2s ease, visibility 0.2s ease;
-  color: #727578;
 }
 
 .form.block .form-field.show-label .form-field-label {
@@ -377,13 +377,12 @@
 }
 
 .form.block .form-consent-note {
-  /* color: #8c8e90; */
+  color: #8c8e90;
   font-size: 11px;
   line-height: 16.3px;
   max-width: 920px;
   font-weight: 400;
   letter-spacing: .5px;
-  color: #56595C;
 }
 
 .form.block .form-consent-note .form-consent-note-link {
@@ -1340,7 +1339,7 @@
     font-size: inherit;
     line-height: inherit;
     font-weight: inherit;
-    word-wrap: break-word;
+    overflow-wrap: break-word;
     letter-spacing: 0.5px;
   }
 
@@ -1430,7 +1429,7 @@
   font-size: 20px;
   font-weight: 400;
   line-height: 30px;
-  word-wrap: break-word;
+  overflow-wrap: break-word;
   max-width: 90%;
   margin: 15px 0;
 }
@@ -1554,7 +1553,7 @@
     font-size: 18px !important;
     font-weight: 400 !important;
     line-height: 25.8px !important;
-    color: #727578 !important;
+    color: #75787b !important;
     letter-spacing: 0 !important;
   }
 
@@ -1751,7 +1750,7 @@
   font-size: 13px;
   font-weight: 400;
   line-height: 19px;
-  opacity: .8;
+  opacity: .6;
 }
 
 /* Consent note + submit button row (BHPS form only) */
@@ -2607,3 +2606,133 @@
 }
 
 /* ===== FIX END ===== */
+
+/* VERTICAL VARIANT START
+ * `form vertical` ("Form (vertical)"): the form in one column, for narrow places such as the blog
+ * article sidebar (Blogs-Revamp PDP design: "Need help with your Painting Needs?"). Values are
+ * estimated from the Figma captures. To remove the variant, delete from this marker to
+ * VERTICAL VARIANT END. Same rules at every width: the column is narrow on desktop too.
+ */
+.section.form-container:has(.form.vertical) {
+  padding: 0;
+}
+
+.form.block.vertical {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.form.block.vertical .form-row,
+.section.form-container .form.block.vertical .form-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  padding: 0;
+}
+
+.form.block.vertical .form-description-cell,
+.form.block.vertical .form-row .form-description-cell {
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  align-self: stretch;
+}
+
+.form.block.vertical .form-title-small,
+.form.block.vertical .form-title-small p {
+  margin: 0 0 2px;
+  color: #1f1f1f;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.form.block.vertical .form-title-large,
+.form.block.vertical .form-title-large p {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.form.block.vertical .form-subtitle,
+.form.block.vertical .form-subtitle p {
+  width: auto;
+  margin: 0;
+  color: #2e2f32;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.form.block.vertical .form-fields-area,
+.form.block.vertical .form-row .form-fields-area {
+  flex: none;
+  width: 100%;
+  gap: 16px;
+}
+
+.form.block.vertical .form-inputs-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.form.block.vertical .form-input,
+.form.block.vertical .form-control.form-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.form.block.vertical .form-consent-area {
+  gap: 12px;
+  margin-top: 0;
+}
+
+.form.block.vertical .form-consent-options,
+.form.block.vertical .form-consent-options-right {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+
+.form.block.vertical .form-consent-item {
+  width: 100%;
+  margin: 0;
+}
+
+.form.block.vertical .form-consent-text {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.form.block.vertical .form-consent-note,
+.form.block.vertical .form-bhps-footer {
+  width: 100%;
+  max-width: none;
+}
+
+.form.block.vertical .form-bhps-footer {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.form.block.vertical .form-button-cell {
+  justify-content: stretch;
+  width: 100%;
+  margin-top: 4px !important;
+}
+
+.form.block.vertical .form-submit,
+.form.block.vertical .btn.form-submit {
+  justify-content: center;
+  width: 100%;
+}
+
+/* VERTICAL VARIANT END */
