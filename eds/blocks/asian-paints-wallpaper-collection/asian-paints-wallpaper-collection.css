@@ -1,0 +1,1802 @@
+/* stylelint-disable no-descending-specificity */
+
+/*
+
+ * Asian Paints Wallpaper Collection
+ * Faithful port of the "Asian Paints Wallpaper Finder" prototype. Every selector is scoped to the
+ * block; the prototype's :root variables and body styles live on the block element itself.
+ * Media queries are max-width based as in the source (written in range notation for stylelint).
+ 
+ */
+
+/* 
+
+@font-face {
+  font-family: AP;
+  src: url('./ap-font.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 400 800;
+} */
+
+/* --- Page level: only on pages that contain this block --- */
+
+
+/* the block renders its own header (utility bar + site header), so the site header is hidden */
+
+body:has(.asian-paints-wallpaper-collection.has-own-header) > header {
+  display: none;
+}
+
+/* full-width block: no horizontal page scrollbar (100vw includes the scrollbar) */
+main > .section:has(.asian-paints-wallpaper-collection) {
+  overflow-x: clip;
+}
+
+/* the block reproduces the whole prototype page, so a section holding only this block has no padding */
+main > .section:has(> .asian-paints-wallpaper-collection-wrapper:only-child) {
+  padding: 0;
+}
+
+/* --- Neutralise the host site's global heading / paragraph styles inside the block --- */
+.asian-paints-wallpaper-collection h1,
+.asian-paints-wallpaper-collection h2,
+.asian-paints-wallpaper-collection h3 {
+  font-family: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  scroll-margin: 0;
+}
+
+.asian-paints-wallpaper-collection p {
+  margin: 1em 0;
+  color: inherit;
+  line-height: inherit;
+}
+
+/* --- Ported prototype styles --- */
+
+.asian-paints-wallpaper-collection {
+  --purple: #552481;
+  --purple-dark: #3c195c;
+  --ink: #302536;
+  --muted: #7a6e84;
+  --line: #e8dfed;
+  --lavender: #f5eff9;
+  --lavender-deep: #e9dbf2;
+  --soft: #fbf8fd;
+  --white: #fff;
+
+  /* full-bleed breakout from the section container (same technique as price-carousel) */
+
+  position: relative;
+  display: block;
+  max-width: none;
+  text-align: left;
+  letter-spacing: normal;
+
+  /* the prototype's body styles */
+
+  background: #fff;
+  color: var(--ink);
+  font: 16px/1.5 AP, "Segoe UI", Arial, sans-serif;
+  width: 100%;
+  margin: 0;
+}
+
+.asian-paints-wallpaper-collection,
+.asian-paints-wallpaper-collection * {
+  box-sizing: border-box;
+}
+
+html:has(.asian-paints-wallpaper-collection) {
+  scroll-behavior: smooth;
+}
+
+.asian-paints-wallpaper-collection a {
+  color: inherit;
+
+  /* reset the host site link styles */
+
+  text-decoration: underline;
+  overflow-wrap: normal;
+  transition: none;
+}
+
+.asian-paints-wallpaper-collection button,
+.asian-paints-wallpaper-collection input,
+.asian-paints-wallpaper-collection select {
+  font: inherit;
+  color: inherit;
+}
+
+.asian-paints-wallpaper-collection button,
+.asian-paints-wallpaper-collection a,
+.asian-paints-wallpaper-collection select {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.asian-paints-wallpaper-collection button {
+  cursor: pointer;
+}
+
+.asian-paints-wallpaper-collection button:disabled {
+  cursor: default;
+}
+
+.asian-paints-wallpaper-collection button:focus-visible,
+.asian-paints-wallpaper-collection a:focus-visible,
+.asian-paints-wallpaper-collection select:focus-visible,
+.asian-paints-wallpaper-collection [tabindex]:focus-visible {
+  outline: 3px solid #ae73ca;
+  outline-offset: 4px;
+}
+
+.asian-paints-wallpaper-collection img {
+  max-width: 100%;
+  display: block;
+}
+
+.asian-paints-wallpaper-collection svg {
+  height: 100%;
+  width: 100%;
+  stroke: currentcolor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.asian-paints-wallpaper-collection .icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.asian-paints-wallpaper-collection [hidden] {
+  display: none !important;
+}
+
+.asian-paints-wallpaper-collection .skip-link {
+  position: fixed;
+  left: 16px;
+  top: -100px;
+  padding: 12px 18px;
+  background: var(--purple);
+  color: #fff;
+  z-index: 100;
+}
+
+.asian-paints-wallpaper-collection .skip-link:focus {
+  top: 12px;
+}
+
+.asian-paints-wallpaper-collection .utility-bar {
+  height: 32px;
+  padding: 0 max(4.5vw,24px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8f5fb;
+  border-bottom: 1px solid #eee7f3;
+  font-size: 12px;
+  color: #786383;
+}
+
+.asian-paints-wallpaper-collection .site-header {
+  height: 83px;
+  padding: 0 max(4.5vw,24px);
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+.asian-paints-wallpaper-collection .brand {
+  width: 151px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.asian-paints-wallpaper-collection .brand img {
+  width: 100%;
+  height: 50px;
+  object-fit: contain;
+}
+
+.asian-paints-wallpaper-collection .main-nav {
+  display: flex;
+  gap: 30px;
+  align-self: stretch;
+  margin-left: 24px;
+}
+
+.asian-paints-wallpaper-collection .main-nav a {
+  display: flex;
+  align-items: center;
+  position: relative;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.asian-paints-wallpaper-collection .main-nav .active {
+  color: var(--purple);
+  font-weight: 650;
+}
+
+.asian-paints-wallpaper-collection .main-nav .active::after {
+  content: "";
+  position: absolute;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--purple);
+}
+
+.asian-paints-wallpaper-collection .header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.asian-paints-wallpaper-collection .header-action {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--purple);
+  font-size: 14px;
+}
+
+.asian-paints-wallpaper-collection .count {
+  display: grid;
+  place-items: center;
+  min-width: 23px;
+  height: 23px;
+  border-radius: 50px;
+  padding: 0 6px;
+  background: var(--lavender);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.asian-paints-wallpaper-collection .page-main {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 30px;
+}
+
+.asian-paints-wallpaper-collection .breadcrumbs {
+  padding: 23px 0 17px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #8b7d94;
+}
+
+.asian-paints-wallpaper-collection .breadcrumbs a {
+  text-decoration: none;
+}
+
+.asian-paints-wallpaper-collection .breadcrumbs span:last-child {
+  color: #5f4a70;
+}
+
+.asian-paints-wallpaper-collection .page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 27px;
+}
+
+.asian-paints-wallpaper-collection .page-heading h1 {
+  font-size: 31px;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+  font-weight: 550;
+  margin: 0 0 9px;
+}
+
+.asian-paints-wallpaper-collection .page-heading p {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.asian-paints-wallpaper-collection .catalogue-link {
+  font-size: 14px;
+  color: var(--purple);
+  font-weight: 600;
+  text-underline-offset: 5px;
+  white-space: nowrap;
+}
+
+.asian-paints-wallpaper-collection .wallpaper-module {
+  scroll-margin-top: 20px;
+}
+
+.asian-paints-wallpaper-collection .finder-scroll {
+  border: 1px solid #ddcce8;
+  border-radius: 12px;
+  background: linear-gradient(110deg,#f2e8f8,#faf7fc 50%,#f6f1fa);
+  box-shadow: 0 4px 20px #55248105;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c8afd9 #f5eef9;
+}
+
+.asian-paints-wallpaper-collection .finder-strip {
+  display: grid;
+  grid-template-columns: minmax(180px,1.3fr) minmax(145px,1fr) minmax(160px,1fr) minmax(178px,1.12fr) 153px;
+  gap: 22px;
+  align-items: center;
+  padding: 21px 24px;
+  min-width: 940px;
+  margin: 0;
+  min-height: 113px;
+}
+
+.asian-paints-wallpaper-collection .strip-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  align-self: center;
+}
+
+.asian-paints-wallpaper-collection .strip-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  color: #9664b1;
+}
+
+.asian-paints-wallpaper-collection .strip-heading h2 {
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+  margin: 0 0 5px;
+}
+
+.asian-paints-wallpaper-collection .strip-heading p {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #846c94;
+  margin: 0;
+}
+
+.asian-paints-wallpaper-collection .select-field {
+  min-width: 0;
+}
+
+.asian-paints-wallpaper-collection .select-field label {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #776181;
+  display: block;
+  margin: 0 0 7px;
+  font-weight: 500;
+}
+
+.asian-paints-wallpaper-collection .select-wrap {
+  position: relative;
+}
+
+.asian-paints-wallpaper-collection .select-wrap select {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 46px;
+  padding: 0 32px 0 13px;
+  border: 1px solid #d6c3e1;
+  background: #fff;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.asian-paints-wallpaper-collection .select-wrap select:hover {
+  border-color: #a87ec0;
+}
+
+.asian-paints-wallpaper-collection .select-chevron {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid var(--purple);
+  border-bottom: 1.6px solid var(--purple);
+  transform: rotate(45deg);
+  right: 14px;
+  top: 17px;
+  pointer-events: none;
+}
+
+.asian-paints-wallpaper-collection .find-button {
+  align-self: end;
+  height: 46px;
+  white-space: nowrap;
+  margin-bottom: 0;
+}
+
+.asian-paints-wallpaper-collection .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background 0.15s,border-color 0.15s,color 0.15s;
+}
+
+.asian-paints-wallpaper-collection .btn-primary {
+  background: var(--purple);
+  color: white;
+  border-color: var(--purple);
+}
+
+.asian-paints-wallpaper-collection .btn-primary:hover {
+  background: var(--purple-dark);
+  border-color: var(--purple-dark);
+}
+
+.asian-paints-wallpaper-collection .btn-outline {
+  background: #fff;
+  border-color: #d5c1e1;
+  color: var(--purple);
+}
+
+.asian-paints-wallpaper-collection .btn-outline:hover {
+  background: var(--lavender);
+}
+
+.asian-paints-wallpaper-collection .btn:disabled {
+  opacity: 0.55;
+}
+
+.asian-paints-wallpaper-collection .mobile-hint {
+  display: none;
+}
+
+.asian-paints-wallpaper-collection .recommendations {
+  padding-top: 29px;
+}
+
+.asian-paints-wallpaper-collection .recommendation-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.asian-paints-wallpaper-collection .eyebrow {
+  color: #9564af;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  margin: 0 0 7px;
+}
+
+.asian-paints-wallpaper-collection .recommendation-header h2 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 550;
+  letter-spacing: -0.5px;
+  line-height: 1.3;
+}
+
+.asian-paints-wallpaper-collection .recommendation-summary {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+  max-width: 770px;
+  line-height: 1.6;
+}
+
+.asian-paints-wallpaper-collection .carousel-controls {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.asian-paints-wallpaper-collection .result-count {
+  font-size: 12px;
+  color: #8b7699;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
+.asian-paints-wallpaper-collection .carousel-arrow {
+  border: 1px solid #dccaeb;
+  background: #fff;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--purple);
+  padding: 0;
+  transition: background 0.15s,opacity 0.15s;
+}
+
+.asian-paints-wallpaper-collection .carousel-arrow:hover:not(:disabled) {
+  background: var(--lavender);
+}
+
+.asian-paints-wallpaper-collection .carousel-arrow:disabled {
+  opacity: 0.35;
+}
+
+.asian-paints-wallpaper-collection .carousel-arrow .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.asian-paints-wallpaper-collection .result-track {
+  display: flex;
+  gap: 21px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 2px 1px 13px;
+  scroll-behavior: smooth;
+  align-items: stretch;
+}
+
+.asian-paints-wallpaper-collection .result-track::-webkit-scrollbar {
+  display: none;
+}
+
+.asian-paints-wallpaper-collection .product-card {
+  flex: 0 0 calc((100% - 48px)/3.25);
+  min-width: 0;
+  scroll-snap-align: start;
+  border: 1px solid #e6ddeb;
+  border-radius: 11px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  transition: box-shadow 0.2s,border-color 0.2s;
+}
+
+.asian-paints-wallpaper-collection .product-card:hover {
+  box-shadow: 0 8px 22px #47285e0b;
+  border-color: #d5c0e2;
+}
+
+.asian-paints-wallpaper-collection .product-media {
+  display: block;
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: #e7e1df;
+  width: 100%;
+  aspect-ratio: 1.32;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.asian-paints-wallpaper-collection .product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s;
+}
+
+.asian-paints-wallpaper-collection .product-media:hover .product-image {
+  transform: scale(1.035);
+}
+
+.asian-paints-wallpaper-collection .product-body {
+  padding: 18px 17px 12px;
+  flex: 1;
+}
+
+.asian-paints-wallpaper-collection .product-collection {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #957e9f;
+  margin: 0 0 7px;
+  font-weight: 500;
+}
+
+.asian-paints-wallpaper-collection .product-body h3 {
+  font-size: 21px;
+  font-weight: 550;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+  margin: 0 0 5px;
+}
+
+.asian-paints-wallpaper-collection .product-name {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.asian-paints-wallpaper-collection .product-name:hover {
+  color: var(--purple);
+}
+
+.asian-paints-wallpaper-collection .product-colour {
+  font-size: 13px;
+  color: #86758f;
+  margin: 0 0 11px;
+}
+
+.asian-paints-wallpaper-collection .product-reason {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #766b7d;
+  margin: 0;
+  padding-top: 11px;
+  border-top: 1px solid #eee7f2;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.asian-paints-wallpaper-collection .product-actions {
+  padding: 0 17px 18px;
+  display: grid;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+  gap: 9px;
+}
+
+.asian-paints-wallpaper-collection .product-actions .btn {
+  padding: 11px 10px;
+  font-size: 14px;
+  white-space: nowrap;
+  min-height: 43px;
+}
+
+.asian-paints-wallpaper-collection .product-actions .icon {
+  height: 17px;
+  width: 17px;
+}
+
+.asian-paints-wallpaper-collection .wishlist-button {
+  border-color: #d7c5e2;
+  background: #fff;
+  color: var(--purple);
+}
+
+.asian-paints-wallpaper-collection .wishlist-button:hover {
+  background: var(--lavender);
+}
+
+.asian-paints-wallpaper-collection .wishlist-button.saved {
+  background: #f3eaf9;
+  border-color: #c3a5d7;
+}
+
+.asian-paints-wallpaper-collection .wishlist-button.saved svg {
+  fill: #743e96;
+  stroke: #743e96;
+}
+
+.asian-paints-wallpaper-collection .add-cart.added {
+  background: #45205f;
+}
+
+.asian-paints-wallpaper-collection .carousel-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 3px 0 0;
+}
+
+.asian-paints-wallpaper-collection .carousel-footer p,
+.asian-paints-wallpaper-collection .carousel-position {
+  margin: 0;
+  font-size: 12px;
+  color: #947fa0;
+}
+
+.asian-paints-wallpaper-collection .carousel-position {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.asian-paints-wallpaper-collection .collection-footer {
+  margin: 26px 0 31px;
+  border-top: 1px solid #eee5f3;
+  padding-top: 23px;
+  display: flex;
+  justify-content: space-between;
+  gap: 25px;
+  align-items: center;
+}
+
+.asian-paints-wallpaper-collection .collection-footer p {
+  font-size: 15px;
+  color: #766080;
+  margin: 0;
+}
+
+.asian-paints-wallpaper-collection .site-footer {
+  border-top: 1px solid #eee7f3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  padding: 23px max(4.5vw,24px) 27px;
+  color: #96859f;
+  font-size: 12px;
+}
+
+.asian-paints-wallpaper-collection .site-footer>span {
+  white-space: nowrap;
+  color: #71537f;
+}
+
+.asian-paints-wallpaper-collection .site-footer p {
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 0;
+  text-align: right;
+  max-width: 630px;
+}
+
+.asian-paints-wallpaper-collection .toast {
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  bottom: 25px;
+  transform: translate(-50%,10px);
+  background: #3d1c54;
+  color: #fff;
+  border-radius: 7px;
+  padding: 12px 21px;
+  box-shadow: 0 6px 25px #301c3d30;
+  font-size: 14px;
+  text-align: center;
+  max-width: calc(100% - 32px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s,transform 0.2s;
+}
+
+.asian-paints-wallpaper-collection .toast.visible {
+  opacity: 1;
+  transform: translate(-50%,0);
+}
+
+.asian-paints-wallpaper-collection dialog {
+  position: fixed;
+  padding: 0;
+  border: 1px solid #e7ddec;
+  border-radius: 17px;
+  box-shadow: 0 25px 120px #23102e45;
+  max-width: calc(100vw - 32px);
+  max-height: 90vh;
+  color: var(--ink);
+}
+
+.asian-paints-wallpaper-collection dialog::backdrop {
+  background: #29163280;
+  backdrop-filter: blur(4px);
+}
+
+.asian-paints-wallpaper-collection .dialog-close {
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  border: 1px solid #e7dcec;
+  border-radius: 50%;
+  height: 44px;
+  width: 44px;
+  background: #fffffff5;
+  color: var(--purple);
+  padding: 11px;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+
+.asian-paints-wallpaper-collection .dialog-close .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.asian-paints-wallpaper-collection .product-dialog {
+  width: 900px;
+}
+
+.asian-paints-wallpaper-collection .product-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 480px;
+}
+
+.asian-paints-wallpaper-collection .detail-image {
+  width: 100%;
+  height: 100%;
+  max-height: 650px;
+  object-fit: cover;
+}
+
+.asian-paints-wallpaper-collection .detail-body {
+  padding: 43px 30px 29px;
+}
+
+.asian-paints-wallpaper-collection .detail-body h2 {
+  font-size: 31px;
+  line-height: 1.2;
+  font-weight: 550;
+  letter-spacing: -0.6px;
+  margin: 9px 0;
+}
+
+.asian-paints-wallpaper-collection .detail-body .product-colour {
+  font-size: 16px;
+  margin: 0 0 17px;
+}
+
+.asian-paints-wallpaper-collection .detail-body .product-reason {
+  display: block;
+  -webkit-line-clamp: unset;
+  font-size: 16px;
+  margin: 0 0 20px;
+}
+
+.asian-paints-wallpaper-collection .detail-body .btn {
+  width: 100%;
+  margin-bottom: 9px;
+}
+
+.asian-paints-wallpaper-collection .detail-body p {
+  color: var(--muted);
+}
+
+.asian-paints-wallpaper-collection .detail-note,
+.asian-paints-wallpaper-collection .prototype-note {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #8b7696;
+  margin: 13px 0 0;
+}
+
+.asian-paints-wallpaper-collection .product-code {
+  font-size: 12px;
+  color: #8b7696;
+  margin: 0 0 16px;
+}
+
+.asian-paints-wallpaper-collection .drawer-dialog {
+  width: 600px;
+}
+
+.asian-paints-wallpaper-collection .drawer-header {
+  padding: 28px 30px 19px;
+  border-bottom: 1px solid #eee6f3;
+}
+
+.asian-paints-wallpaper-collection .drawer-header h2 {
+  font-size: 27px;
+  letter-spacing: -0.6px;
+  font-weight: 550;
+  line-height: 1.3;
+  margin: 0 45px 6px 0;
+}
+
+.asian-paints-wallpaper-collection .drawer-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.asian-paints-wallpaper-collection .drawer-items {
+  padding: 9px 26px;
+  max-height: 54vh;
+  overflow: auto;
+}
+
+.asian-paints-wallpaper-collection .drawer-item {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 15px;
+  padding: 17px 0;
+  border-bottom: 1px solid #eee5f3;
+}
+
+.asian-paints-wallpaper-collection .drawer-item:last-child {
+  border-bottom: 0;
+}
+
+.asian-paints-wallpaper-collection .item-image {
+  width: 80px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 7px;
+  grid-row: span 2;
+}
+
+.asian-paints-wallpaper-collection .item-info {
+  min-width: 0;
+}
+
+.asian-paints-wallpaper-collection .item-info h3 {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+  margin: 0 0 5px;
+}
+
+.asian-paints-wallpaper-collection .item-info p {
+  font-size: 12px;
+  color: #8c7897;
+  margin: 0 0 7px;
+}
+
+.asian-paints-wallpaper-collection .item-info a {
+  font-size: 12px;
+  color: var(--purple);
+  text-underline-offset: 3px;
+  display: inline-block;
+}
+
+.asian-paints-wallpaper-collection .item-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  grid-column: 2;
+}
+
+.asian-paints-wallpaper-collection .quantity-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid #decee7;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.asian-paints-wallpaper-collection .quantity-control button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: #f7f2fa;
+  color: var(--purple);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.asian-paints-wallpaper-collection .quantity-control button:disabled {
+  opacity: 0.4;
+}
+
+.asian-paints-wallpaper-collection .quantity-control>span,
+.asian-paints-wallpaper-collection .quantity-control output {
+  min-width: 33px;
+  text-align: center;
+  font-size: 14px;
+  padding: 0 5px;
+}
+
+.asian-paints-wallpaper-collection .remove-item {
+  border: 0;
+  background: transparent;
+  color: #886694;
+  font-size: 12px;
+  min-height: 36px;
+  padding: 5px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.asian-paints-wallpaper-collection .item-controls .btn {
+  font-size: 12px;
+  min-height: 36px;
+  padding: 8px 12px;
+}
+
+.asian-paints-wallpaper-collection .drawer-footer {
+  border-top: 1px solid #eee5f3;
+  padding: 19px 29px 25px;
+}
+
+.asian-paints-wallpaper-collection .drawer-footer p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #907c9c;
+  margin: 0 0 15px;
+}
+
+.asian-paints-wallpaper-collection .drawer-footer .btn {
+  width: 100%;
+}
+
+.asian-paints-wallpaper-collection .empty-state {
+  padding: 44px 30px 38px;
+  text-align: center;
+}
+
+.asian-paints-wallpaper-collection .empty-state>.icon {
+  height: 38px;
+  width: 38px;
+  color: #a47cb9;
+  margin: 0 auto 17px;
+}
+
+.asian-paints-wallpaper-collection .empty-state h3 {
+  font-weight: 550;
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.asian-paints-wallpaper-collection .empty-state p {
+  font-size: 14px;
+  color: #8c7798;
+  line-height: 1.6;
+  margin: 0 auto;
+  max-width: 310px;
+}
+
+/* API loading / error / empty states (added for the live data source) */
+.asian-paints-wallpaper-collection .status-skeleton {
+  pointer-events: none;
+  animation: apwc-skeleton-pulse 1.4s ease-in-out infinite alternate;
+}
+
+.asian-paints-wallpaper-collection .status-skeleton .product-body > *,
+.asian-paints-wallpaper-collection .status-skeleton .btn {
+  color: transparent;
+  background: var(--lavender);
+  border-radius: 4px;
+}
+
+.asian-paints-wallpaper-collection .status-skeleton .product-body > :first-child {
+  width: 45%;
+}
+
+.asian-paints-wallpaper-collection .status-skeleton .product-body h3 {
+  width: 65%;
+}
+
+.asian-paints-wallpaper-collection .status-skeleton .product-colour {
+  width: 35%;
+}
+
+@keyframes apwc-skeleton-pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+
+.asian-paints-wallpaper-collection .result-track > .status-state {
+  flex: 1 0 100%;
+}
+
+.asian-paints-wallpaper-collection .status-state .btn {
+  margin-top: 17px;
+}
+
+@media (width >= 1600px) {
+  .asian-paints-wallpaper-collection .page-main {
+    max-width: 1510px;
+  }
+
+  .asian-paints-wallpaper-collection .finder-strip {
+    gap: 28px;
+    padding: 22px 27px;
+    grid-template-columns: 1.3fr 1fr 1.05fr 1.15fr 165px;
+  }
+
+  .asian-paints-wallpaper-collection .product-card {
+    flex-basis: calc((100% - 54px)/3.45);
+  }
+
+  .asian-paints-wallpaper-collection .product-media {
+    aspect-ratio: 1.27;
+  }
+
+  .asian-paints-wallpaper-collection .product-body {
+    padding: 21px 20px 15px;
+  }
+
+  .asian-paints-wallpaper-collection .product-actions {
+    padding: 0 20px 21px;
+  }
+
+  .asian-paints-wallpaper-collection .product-actions .btn {
+    font-size: 14px;
+  }
+
+  .asian-paints-wallpaper-collection .recommendations {
+    padding-top: 31px;
+  }
+}
+
+@media (width <= 1150px) {
+  .asian-paints-wallpaper-collection .page-main {
+    padding: 0 30px;
+  }
+
+  .asian-paints-wallpaper-collection .site-header {
+    gap: 28px;
+    padding: 0 30px;
+  }
+
+  .asian-paints-wallpaper-collection .main-nav {
+    margin-left: 4px;
+    gap: 24px;
+  }
+
+  .asian-paints-wallpaper-collection .header-actions {
+    gap: 17px;
+  }
+
+  .asian-paints-wallpaper-collection .finder-strip {
+    padding: 19px 20px;
+    gap: 17px;
+    grid-template-columns: 180px 155px 170px 180px 145px;
+    min-width: 938px;
+  }
+
+  .asian-paints-wallpaper-collection .strip-heading h2 {
+    font-size: 16px;
+  }
+
+  .asian-paints-wallpaper-collection .strip-heading {
+    gap: 9px;
+  }
+
+  .asian-paints-wallpaper-collection .strip-icon {
+    width: 29px;
+    height: 29px;
+  }
+
+  .asian-paints-wallpaper-collection .strip-heading p {
+    font-size: 11px;
+  }
+
+  .asian-paints-wallpaper-collection .product-card {
+    flex-basis: calc((100% - 39px)/2.65);
+  }
+
+  .asian-paints-wallpaper-collection .recommendation-header h2 {
+    font-size: 24px;
+  }
+
+  .asian-paints-wallpaper-collection .recommendation-summary {
+    font-size: 14px;
+  }
+
+  .asian-paints-wallpaper-collection .recommendation-header {
+    gap: 18px;
+  }
+
+  .asian-paints-wallpaper-collection .result-count {
+    display: none;
+  }
+
+  .asian-paints-wallpaper-collection .page-heading h1 {
+    font-size: 29px;
+  }
+
+  .asian-paints-wallpaper-collection .site-footer {
+    padding-left: 30px;
+    padding-right: 30px;
+  }
+}
+
+@media (width <= 760px) {
+  .asian-paints-wallpaper-collection .utility-bar {
+    height: 27px;
+    justify-content: center;
+    font-size: 10px;
+    padding: 0 18px;
+  }
+
+  .asian-paints-wallpaper-collection .utility-bar>span:first-child {
+    display: none;
+  }
+
+  .asian-paints-wallpaper-collection .site-header {
+    height: 68px;
+    gap: 13px;
+    padding: 0 18px;
+  }
+
+  .asian-paints-wallpaper-collection .brand {
+    width: 122px;
+  }
+
+  .asian-paints-wallpaper-collection .brand img {
+    height: 42px;
+  }
+
+  .asian-paints-wallpaper-collection .main-nav {
+    margin-left: auto;
+    gap: 0;
+  }
+
+  .asian-paints-wallpaper-collection .main-nav a {
+    display: none;
+    font-size: 12px;
+  }
+
+  .asian-paints-wallpaper-collection .main-nav .active {
+    display: flex;
+  }
+
+  .asian-paints-wallpaper-collection .header-actions {
+    gap: 11px;
+    margin-left: 3px;
+  }
+
+  .asian-paints-wallpaper-collection .action-label {
+    display: none;
+  }
+
+  .asian-paints-wallpaper-collection .header-action {
+    gap: 3px;
+    min-width: 35px;
+  }
+
+  .asian-paints-wallpaper-collection .header-action .icon {
+    width: 19px;
+    height: 19px;
+  }
+
+  .asian-paints-wallpaper-collection .count {
+    height: 19px;
+    min-width: 19px;
+    font-size: 10px;
+    padding: 0 4px;
+  }
+
+  .asian-paints-wallpaper-collection .header-actions .header-action {
+    position: relative;
+  }
+
+  .asian-paints-wallpaper-collection .site-header .main-nav .active::after {
+    height: 2px;
+  }
+
+  .asian-paints-wallpaper-collection .page-main {
+    padding: 0 18px;
+  }
+
+  .asian-paints-wallpaper-collection .breadcrumbs {
+    padding: 17px 0 15px;
+    font-size: 10px;
+    gap: 7px;
+  }
+
+  .asian-paints-wallpaper-collection .page-heading {
+    display: block;
+    margin-bottom: 22px;
+  }
+
+  .asian-paints-wallpaper-collection .page-heading h1 {
+    font-size: 27px;
+    letter-spacing: -0.7px;
+    margin-bottom: 9px;
+  }
+
+  .asian-paints-wallpaper-collection .page-heading p {
+    font-size: 14px;
+    line-height: 1.65;
+    max-width: 325px;
+  }
+
+  .asian-paints-wallpaper-collection .page-heading>.catalogue-link {
+    display: none;
+  }
+
+  .asian-paints-wallpaper-collection .finder-scroll {
+    border-radius: 10px;
+    margin: 0 -1px;
+  }
+
+  .asian-paints-wallpaper-collection .finder-strip {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    min-width: 0;
+    width: max-content;
+    min-height: 109px;
+  }
+
+  .asian-paints-wallpaper-collection .strip-heading {
+    width: 157px;
+    min-width: 157px;
+    gap: 8px;
+  }
+
+  .asian-paints-wallpaper-collection .strip-heading h2 {
+    font-size: 15px;
+    max-width: 112px;
+  }
+
+  .asian-paints-wallpaper-collection .strip-heading p {
+    font-size: 11px;
+    max-width: 110px;
+    margin-top: 6px;
+  }
+
+  .asian-paints-wallpaper-collection .strip-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .asian-paints-wallpaper-collection .select-field {
+    width: 157px;
+  }
+
+  .asian-paints-wallpaper-collection .select-field label {
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .asian-paints-wallpaper-collection .select-field select {
+    font-size: 14px;
+    height: 44px;
+    padding: 0 30px 0 11px;
+  }
+
+  .asian-paints-wallpaper-collection .find-button {
+    width: 143px;
+    flex-shrink: 0;
+    height: 44px;
+    align-self: end;
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .asian-paints-wallpaper-collection .select-chevron {
+    top: 16px;
+  }
+
+  .asian-paints-wallpaper-collection .mobile-hint {
+    display: block;
+    font-size: 11px;
+    color: #947ba1;
+    margin: 9px 2px 0;
+    line-height: 1.5;
+  }
+
+  .asian-paints-wallpaper-collection .recommendations {
+    padding-top: 25px;
+  }
+
+  .asian-paints-wallpaper-collection .recommendation-header {
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 17px;
+  }
+
+  .asian-paints-wallpaper-collection .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.13em;
+    margin-bottom: 7px;
+  }
+
+  .asian-paints-wallpaper-collection .recommendation-header h2 {
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+
+  .asian-paints-wallpaper-collection .recommendation-summary {
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 285px;
+  }
+
+  .asian-paints-wallpaper-collection .carousel-controls {
+    gap: 5px;
+    margin-top: 14px;
+  }
+
+  .asian-paints-wallpaper-collection .carousel-arrow {
+    height: 37px;
+    width: 37px;
+  }
+
+  .asian-paints-wallpaper-collection .carousel-arrow .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .asian-paints-wallpaper-collection .result-track {
+    gap: 14px;
+    margin-right: -18px;
+    padding-right: 18px;
+    scroll-padding-right: 18px;
+  }
+
+  .asian-paints-wallpaper-collection .product-card {
+    flex-basis: 84%;
+    max-width: 360px;
+  }
+
+  .asian-paints-wallpaper-collection .product-media {
+    aspect-ratio: 1.26;
+  }
+
+  .asian-paints-wallpaper-collection .product-body {
+    padding: 17px 16px 13px;
+  }
+
+  .asian-paints-wallpaper-collection .product-collection {
+    font-size: 10px;
+  }
+
+  .asian-paints-wallpaper-collection .product-body h3 {
+    font-size: 21px;
+  }
+
+  .asian-paints-wallpaper-collection .product-colour {
+    font-size: 13px;
+  }
+
+  .asian-paints-wallpaper-collection .product-reason {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .asian-paints-wallpaper-collection .product-actions {
+    padding: 0 16px 17px;
+    gap: 8px;
+  }
+
+  .asian-paints-wallpaper-collection .product-actions .btn {
+    font-size: 13px;
+    padding: 11px 9px;
+    min-height: 44px;
+  }
+
+  .asian-paints-wallpaper-collection .product-actions .icon {
+    height: 16px;
+    width: 16px;
+  }
+
+  .asian-paints-wallpaper-collection .carousel-footer {
+    align-items: flex-start;
+    gap: 8px;
+    padding-top: 1px;
+  }
+
+  .asian-paints-wallpaper-collection .carousel-footer p {
+    font-size: 10px;
+    max-width: 200px;
+    line-height: 1.5;
+  }
+
+  .asian-paints-wallpaper-collection .carousel-position {
+    font-size: 11px;
+  }
+
+  .asian-paints-wallpaper-collection .collection-footer {
+    margin: 22px 0 25px;
+    padding-top: 20px;
+    display: block;
+  }
+
+  .asian-paints-wallpaper-collection .collection-footer p {
+    font-size: 14px;
+    margin-bottom: 7px;
+  }
+
+  .asian-paints-wallpaper-collection .collection-footer a {
+    font-size: 13px;
+  }
+
+  .asian-paints-wallpaper-collection .site-footer {
+    padding: 19px 18px 24px;
+    display: block;
+    font-size: 11px;
+  }
+
+  .asian-paints-wallpaper-collection .site-footer p {
+    text-align: left;
+    font-size: 10px;
+    line-height: 1.65;
+    margin-top: 9px;
+  }
+
+  .asian-paints-wallpaper-collection .product-detail {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .asian-paints-wallpaper-collection .detail-image {
+    height: 250px;
+    max-height: 250px;
+  }
+
+  .asian-paints-wallpaper-collection .detail-body {
+    padding: 25px 23px;
+  }
+
+  .asian-paints-wallpaper-collection .detail-body h2 {
+    font-size: 27px;
+  }
+
+  .asian-paints-wallpaper-collection .detail-body .product-reason {
+    font-size: 15px;
+  }
+
+  .asian-paints-wallpaper-collection .product-dialog {
+    max-height: 93vh;
+  }
+
+  .asian-paints-wallpaper-collection .dialog-close {
+    right: 10px;
+    top: 10px;
+    height: 40px;
+    width: 40px;
+    padding: 10px;
+  }
+
+  .asian-paints-wallpaper-collection .drawer-header {
+    padding: 26px 21px 17px;
+  }
+
+  .asian-paints-wallpaper-collection .drawer-header h2 {
+    font-size: 24px;
+  }
+
+  .asian-paints-wallpaper-collection .drawer-header p {
+    font-size: 13px;
+  }
+
+  .asian-paints-wallpaper-collection .drawer-items {
+    padding: 5px 20px;
+  }
+
+  .asian-paints-wallpaper-collection .drawer-item {
+    grid-template-columns: 67px 1fr;
+    gap: 12px;
+    padding: 16px 0;
+  }
+
+  .asian-paints-wallpaper-collection .item-image {
+    width: 67px;
+    height: 88px;
+  }
+
+  .asian-paints-wallpaper-collection .item-info h3 {
+    font-size: 15px;
+  }
+
+  .asian-paints-wallpaper-collection .item-info p {
+    font-size: 11px;
+  }
+
+  .asian-paints-wallpaper-collection .item-info a {
+    font-size: 12px;
+  }
+
+  .asian-paints-wallpaper-collection .item-controls {
+    gap: 11px;
+  }
+
+  .asian-paints-wallpaper-collection .drawer-footer {
+    padding: 18px 21px 22px;
+  }
+
+  .asian-paints-wallpaper-collection .empty-state {
+    padding: 35px 25px;
+  }
+
+  .asian-paints-wallpaper-collection .toast {
+    font-size: 13px;
+    bottom: 18px;
+    padding: 12px 16px;
+  }
+}
+
+@media (width <= 380px) {
+  .asian-paints-wallpaper-collection .main-nav {
+    display: none;
+  }
+
+  .asian-paints-wallpaper-collection .header-actions {
+    margin-left: auto;
+  }
+
+  .asian-paints-wallpaper-collection .product-card {
+    flex-basis: 88%;
+  }
+
+  .asian-paints-wallpaper-collection .recommendation-header h2 {
+    font-size: 20px;
+  }
+
+  .asian-paints-wallpaper-collection .carousel-arrow {
+    width: 34px;
+    height: 34px;
+  }
+
+  .asian-paints-wallpaper-collection .carousel-controls {
+    gap: 4px;
+  }
+
+  .asian-paints-wallpaper-collection .product-actions .btn {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.asian-paints-wallpaper-collection),
+  .asian-paints-wallpaper-collection .result-track {
+    scroll-behavior: auto;
+  }
+
+  .asian-paints-wallpaper-collection,
+  .asian-paints-wallpaper-collection *,
+  .asian-paints-wallpaper-collection *::before,
+  .asian-paints-wallpaper-collection *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.asian-paints-wallpaper-collection .item-info small {
+  display: block;
+  font-size: 11px;
+  color: #947da0;
+  margin: 0 0 6px;
+}
+
+.asian-paints-wallpaper-collection .remove-item .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.asian-paints-wallpaper-collection .product-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.asian-paints-wallpaper-collection .product-tags span {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--lavender);
+  color: #8b699c;
+}
+
+.asian-paints-wallpaper-collection .detail-meta {
+  font-size: 12px;
+  color: #8b7696;
+}
+
+.asian-paints-wallpaper-collection .official-product-link {
+  font-size: 14px;
+  color: var(--purple);
+  text-underline-offset: 4px;
+}
+
+.asian-paints-wallpaper-collection .detail-body .product-actions {
+  padding: 0;
+  gap: 9px;
+}
+
+.asian-paints-wallpaper-collection .drawer-footer .cart-note {
+  font-size: 13px;
+}
+
+.asian-paints-wallpaper-collection .find-button.pending {
+  box-shadow: 0 0 0 3px #eadbf3;
+}
+
+@media (width <= 760px) {
+  .asian-paints-wallpaper-collection .product-actions .btn {
+    font-size: 13px;
+  }
+
+  .asian-paints-wallpaper-collection .select-field label {
+    font-size: 13px;
+  }
+
+  .asian-paints-wallpaper-collection .select-chevron {
+    top: 16px;
+  }
+
+  .asian-paints-wallpaper-collection .product-reason {
+    font-size: 14px;
+  }
+}
+
+@media (width >= 761px) {
+  .asian-paints-wallpaper-collection .breadcrumbs {
+    padding: 16px 0 12px;
+  }
+
+  .asian-paints-wallpaper-collection .page-heading {
+    margin-bottom: 20px;
+  }
+
+  .asian-paints-wallpaper-collection .page-heading h1 {
+    font-size: 29px;
+    margin-bottom: 6px;
+  }
+
+  .asian-paints-wallpaper-collection .recommendations {
+    padding-top: 23px;
+  }
+
+  .asian-paints-wallpaper-collection .recommendation-header {
+    margin-bottom: 17px;
+  }
+
+  .asian-paints-wallpaper-collection .product-media {
+    aspect-ratio: 1.6;
+  }
+
+  .asian-paints-wallpaper-collection .product-reason {
+    -webkit-line-clamp: 2;
+  }
+
+  .asian-paints-wallpaper-collection .product-body {
+    padding: 15px 17px 12px;
+  }
+
+  .asian-paints-wallpaper-collection .product-actions {
+    padding-bottom: 16px;
+  }
+
+  .asian-paints-wallpaper-collection .collection-footer {
+    margin-top: 20px;
+    padding-top: 18px;
+  }
+}
+
+@media (width <= 760px) {
+  .asian-paints-wallpaper-collection .finder-strip .strip-heading {
+    display: none;
+  }
+
+  .asian-paints-wallpaper-collection .carousel-arrow {
+    min-width: 38px;
+    min-height: 38px;
+  }
+}
+
+main:has(.asian-paints-wallpaper-collection-container) {
+    margin-top: 0;
+}

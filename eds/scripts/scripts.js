@@ -21,6 +21,7 @@ import {
   bindChatbotInteractionTracking,
 } from './analytics_1.js';
 import { DOMAIN_ENV, getDomainEnvironment } from './environment.js';
+import './leave-soon.js';
 import {
   SUPPRESS_ANALYTICS_FOR_THIS_PAGE,
 } from './auth-callback-suppression.js';
@@ -604,6 +605,7 @@ async function loadLazy(doc) {
   const suppressAnalyticsForAuthCallback = SUPPRESS_ANALYTICS_FOR_THIS_PAGE;
 
   loadFonts();
+
   /* Fire analytics init as early as possible in the lazy phase so the
    * Alloy beacon doesn't wait for header/sections/footer to finish.
    * Runs in parallel with the awaits below — typically fires within

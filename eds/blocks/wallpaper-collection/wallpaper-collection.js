@@ -28,6 +28,20 @@
  *   | Add to cart API | the add-to-cart URL, with {quantity}, {sku} and {timestamp}        |
  *   | Mini cart API   | the mini cart URL (the visitor's cart: entries, totalItems)        |
  *   | Cart entry API  | the cart entry URL, with {entry} (and {quantity} for a new quantity) |
+ *   | Try on wall     | Show or Hide: a "Try on your wall" button on every card (shown when
+ *                     | this row says Show, or when Try on wall template rows are authored) |
+ *   | Try on wall label | the button's text (Try on your wall)                                |
+ *   | Try on wall template | name | image (desktop, then an optional mobile one) | wall area   |
+ *                     | ("x,y,width,height" in %, the wall part of the image; one row each) |
+ *   | Try on wall tile | the wallpaper image repeated in the preview (as the PDP's; optional: |
+ *                     | without it the card's photo, cut to Try on wall tile crop)           |
+ *   | Try on wall tile crop / tile width / upload area | "x,y,w,h" % / % of the preview |
+ *                     | width / "x,y,w,h" % of an uploaded photo (0,0,100,100 / 34 / 0,0,100,60) |
+ *   | Try on wall loader | the loader image (optional)                                       |
+ *   | Try on wall title / subtitle | the modal's heading and text (optional)                  |
+ *   | Try on wall max file size | upload limit in MB (optional, 20)                           |
+ *   The modal is try-on-your-wall.js / try-on-your-wall.css (this folder), loaded on the first
+ *   click; its Add to cart and heart drive the card's own.
  *
  * Data comes from the listing API first, when the page gives one (the Listing API row, or the page
  * metadata wallpaper-collection-api; e.g. /apcolourcatalogue/wallpaperlisting.json?path=<listing
@@ -81,7 +95,7 @@
  * Photos are Asian Paints DAM renditions (cross-origin), so they are built as a <picture> here
  * rather than with createOptimizedPicture, which only serves the site's own media.
  */
-import { getMetadata } from '../../scripts/aem.js';
+import { getMetadata, loadCSS } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import { BETA_DOMAIN, PROD_DOMAIN, isProdDomain } from '../../scripts/environment.js';
 import { pushAdobeCalculatorEvents, pushAdobeProductTitleClick, pushAdobeCtaClickEvent } from '../../scripts/analytics_1.js';
@@ -111,6 +125,12 @@ const SORTS = [
 ];
 
 // the label rows (first cell, any case) and the setting each one sets
+// the "Try on your wall" button's camera icon (as in the Figma)
+const TRY_ON_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true" focusable="false">'
+  + '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13'
+  + 'A1.5 1.5 0 0 1 4 17.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
+  + '<circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.5"/></svg>';
+
 const LABEL_ROWS = [
   [/^filter( by)? (label|text|title)$/, 'filter'],
   [/^sort( by)? (label|text|title)$/, 'sort'],
@@ -264,6 +284,45 @@ const rendition = (src, size) => (
   `${siteUrl(src)}.transform/cc-width-${size}-height-${size}/image.${extension(src)}`);
 
 /** Reads the authored rows into the block's settings. */
+/** The image of a cell: its picture, else its link, else its text (paths as authored). */
+const cellImage = (cell) => {
+  const img = cell?.querySelector('img');
+  if (img) return img.src;
+  const a = cell?.querySelector('a[href]');
+  return a ? a.getAttribute('href') : cell?.textContent.trim() || '';
+};
+
+/** A "Try on wall ..." row: the switch, the button label, a template, or a setting. */
+function readTryOnRow(tryOn, name, row) {
+  const [, valueCell, imageCell, areaCell] = row.children;
+  const value = valueCell?.textContent.trim() || '';
+  if (!name) {
+    tryOn.show = !/^(hide|hidden|no|false|off|0)$/i.test(value);
+  } else if (/^(label|cta|cta label|button label|text)$/.test(name)) {
+    tryOn.label = value;
+  } else if (name.startsWith('template')) {
+    // name | image (desktop, then optional mobile: pictures, links or paths) | wall area
+    const images = [...(imageCell?.querySelectorAll('img') || [])].map((img) => img.src);
+    const links = [...(imageCell?.querySelectorAll('a[href]') || [])].map((a) => a.getAttribute('href'));
+    const texts = (imageCell?.textContent || '').split(/[\s,]+/).filter((t) => /^(\/|https?:)/.test(t));
+    let found = texts;
+    if (images.length) found = images;
+    else if (links.length) found = links;
+    const [src, mobileSrc] = found;
+    if (src) {
+      tryOn.templates.push({
+        name: value || `Template ${tryOn.templates.length + 1}`,
+        src,
+        mobileSrc: mobileSrc || '',
+        wallArea: areaCell?.textContent.trim() || '',
+      });
+    }
+  } else {
+    // tile, tile crop, tile width, upload area, loader, title, subtitle, max file size
+    tryOn.values[name] = /^(tile|loader)$/.test(name) ? cellImage(valueCell) : value;
+  }
+}
+
 function readConfig(block) {
   const config = {
     colours: [],
@@ -276,6 +335,10 @@ function readConfig(block) {
     miniCartApi: '',
     cartEntryApi: '',
     labels: {},
+    // "Try on your wall" (try-on-your-wall.js): the authored rows, read when the modal first opens
+    tryOn: {
+      show: null, label: '', templates: [], values: {},
+    },
   };
   [...block.children].forEach((row) => {
     const [keyCell, valueCell, pageCell] = row.children;
@@ -283,7 +346,10 @@ function readConfig(block) {
     const value = valueCell?.textContent.trim() || '';
     const link = row.querySelector('a[href]');
     const labelRow = LABEL_ROWS.find(([pattern]) => pattern.test(key.replace(/\s+/g, ' ')));
-    if (labelRow) {
+    const tryOnRow = key.replace(/\s+/g, ' ').match(/^try (?:it )?on (?:your )?wall ?(.*)$/);
+    if (tryOnRow) {
+      readTryOnRow(config.tryOn, tryOnRow[1], row);
+    } else if (labelRow) {
       if (value) config.labels[labelRow[1]] = value;
     } else if (key.startsWith('colour') || key.startsWith('color')) {
       const pageLink = pageCell?.querySelector('a[href]');
@@ -623,6 +689,55 @@ export default async function decorate(block) {
     loadMore: config.labels.loadMore || 'Load more',
   };
   const noun = settings.noun ? `${settings.noun}s` : 'wallpapers';
+
+  // "Try on your wall": a button on every card when authored; the modal (try-on-your-wall.js and
+  // .css, this folder) loads on the first click, once for the page
+  const tryOnShown = config.tryOn.show ?? config.tryOn.templates.length > 0;
+  const tryOnLabel = config.tryOn.label || 'Try on your wall';
+  let tryOnModal = null;
+  const openTryOn = async (item) => {
+    tryOnModal = tryOnModal || (async () => {
+      const [{ default: createTryOnWall, parseArea }] = await Promise.all([
+        import('./try-on-your-wall.js'),
+        loadCSS(new URL('./try-on-your-wall.css', import.meta.url).href),
+      ]);
+      const v = config.tryOn.values;
+      // a full image address is used as written (e.g. the PDP's assets on beta); a path goes to the
+      // site's Asian Paints domain, as the listing's images
+      const asset = (src) => (/^https?:\/\//.test(src) ? src : siteUrl(src));
+      const number = (text, fallback) => {
+        const n = Number.parseFloat(text);
+        return n > 0 ? n : fallback;
+      };
+      return createTryOnWall({
+        templates: config.tryOn.templates.map((t) => ({
+          ...t, src: asset(t.src), mobileSrc: t.mobileSrc ? asset(t.mobileSrc) : '',
+        })),
+        tile: v.tile ? asset(v.tile) : '',
+        tileCrop: parseArea(v['tile crop'], {
+          x: 0, y: 0, w: 1, h: 1,
+        }),
+        tileWidth: number(v['tile width'], 34) / 100,
+        uploadArea: parseArea(v['upload area'] || v['upload wall area'], {
+          x: 0, y: 0, w: 1, h: 0.6,
+        }),
+        loader: v.loader ? asset(v.loader) : '',
+        maxFileSizeMb: number(v['max file size'], 20),
+        acceptedTypes: ['image/jpeg', 'image/png'],
+        maxPreviews: 10,
+        downloadName: 'wallpaper-preview.jpg',
+        labels: { title: v.title, subtitle: v.subtitle, addToCart: labels.cart },
+      }, (event, details) => pushAdobeCalculatorEvents({ event, ...details }));
+    })();
+    try {
+      (await tryOnModal).open(item);
+    } catch (e) {
+      // try-on-your-wall.js missing next to this file, or not loaded: warn, retry on the next click
+      tryOnModal = null;
+      // eslint-disable-next-line no-console
+      console.warn('[wallpaper-collection] Try on your wall could not load try-on-your-wall.js', e);
+    }
+  };
 
   // the API's heading, when the section has none of its own
   const authoredHeading = block.closest('.section')
@@ -1152,10 +1267,13 @@ export default async function decorate(block) {
     img.loading = position < EAGER ? 'eager' : 'lazy';
     if (position === 0) img.fetchPriority = 'high';
     // the shade's photo for the room type (the room shot when that room has none), as on the source
+    let photo = '';
     const show = (shade) => {
       const src = shade.images[roomType] || shade.images[1];
       source.srcset = rendition(src, 302);
       img.src = rendition(src, 338);
+      // the full photo, for "Try on your wall" when no tile is authored
+      photo = siteUrl(src);
     };
     const current = product.shades[chosenShade.get(product.code) || 0] || product.shades[0];
     if (current) show(current);
@@ -1182,7 +1300,28 @@ export default async function decorate(block) {
     const cart = showCart && product.inStock
       ? cartControl(product, current?.code || product.code) : null;
     if (cart) foot.append(cart.node);
-    if (cart) li.append(foot);
+    // "Try on your wall": next to Add to cart (desktop), below it (mobile)
+    if (tryOnShown) {
+      const tryOn = el('button', 'wallpaper-collection-tryon');
+      tryOn.type = 'button';
+      tryOn.innerHTML = TRY_ON_ICON;
+      tryOn.prepend(el('span', 'wallpaper-collection-tryon-label', tryOnLabel));
+      tryOn.setAttribute('aria-label', `${tryOnLabel}: ${product.name}`);
+      tryOn.setAttribute('aria-haspopup', 'dialog');
+      tryOn.addEventListener('click', () => openTryOn({
+        name: product.name,
+        code: cart?.node.dataset.cartCode || heart.dataset.attrSku || product.code,
+        url: siteUrl(product.url),
+        price: product.price || product.mrp || '',
+        image: photo,
+        heart,
+        cart: cart?.node || null,
+        opener: tryOn,
+      }));
+      foot.append(tryOn);
+      foot.classList.add('has-tryon');
+    }
+    if (cart || tryOnShown) li.append(foot);
     return li;
   }
 

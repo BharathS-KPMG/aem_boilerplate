@@ -352,17 +352,17 @@ export default async function decorate(block) {
           enabled: true,
         },
 
+        /* From 992px the CSS fixes each card at 305px, so Swiper must
+           measure the slides ('auto') rather than size them itself. With a
+           count (3) it computed wider slides than the ones on screen and
+           scrolled past the last card, leaving blank space on the right. */
         breakpoints: {
           768: {
             slidesPerView: 1.3,
             spaceBetween: 10,
           },
           992: {
-            slidesPerView: 3,
-            spaceBetween: 16,
-          },
-          1200: {
-            slidesPerView: 3,
+            slidesPerView: 'auto',
             spaceBetween: 16,
           },
         },

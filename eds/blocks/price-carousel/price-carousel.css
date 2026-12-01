@@ -30,13 +30,13 @@
 
   display: block;
   box-sizing: border-box;
-  width: var(--price-carousel-viewport, 100vw);
   max-width: none;
-  margin: 0 calc(50% - var(--price-carousel-viewport, 100vw) / 2);
   padding: 0 0 32px;
   background: var(--price-carousel-bottom, #fff);
   color: var(--price-carousel-text, #fff);
   text-align: left;
+  width: 100%;
+  margin: 0;
 }
 
 /* the full-width block must not cause a horizontal page scrollbar (100vw includes the scrollbar) */

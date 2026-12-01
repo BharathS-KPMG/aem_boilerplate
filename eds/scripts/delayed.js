@@ -338,6 +338,21 @@ if (getMetadata('back-to-top').toLowerCase() === 'true') {
   initBackToTop();
 }
 
+// GoKwik KwikPass — only on the Safe Painting Service page.
+if (window.location.pathname.endsWith('/services/asian-paints-safe-painting-service.html')) {
+  window.merchantInfo = {
+    ...window.merchantInfo,
+    environment: 'sandbox',
+    mid: '<merchant_id>', // TODO: replace with the real GoKwik merchant id
+    integrationType: 'CUSTOM_HEADLESS',
+    type: 'merchantInfo',
+  };
+  const kpScript = document.createElement('script');
+  kpScript.src = 'https://sandbox.pdp.gokwik.co/kwikpass/plugin/build/kp-custom-merchant.js';
+  kpScript.defer = true;
+  document.head.appendChild(kpScript);
+}
+
 // Propensity score lookup; the module is fetched only on pages that author
 // the ap-propensity-segment metadata.
 if (document.querySelector('meta[name="ap-propensity-segment"]')) {
@@ -346,19 +361,3 @@ if (document.querySelector('meta[name="ap-propensity-segment"]')) {
     // eslint-disable-next-line no-console
     .catch((e) => console.error('[delayed] propensity init failed:', e));
 }
-
-(async () => {
-  try {
-    const [{ createModal }, { loadFragment }] = await Promise.all([
-      import('../blocks/modal/modal.js'),
-      import('../blocks/fragment/fragment.js'),
-    ]);
-
-    const fragment = await loadFragment('/eds/forms/leave-soon');
-
-    window.leaveSoonModal = await createModal(fragment.childNodes);
-  } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error('Failed to preload leave-soon modal:', e);
-  }
-})();

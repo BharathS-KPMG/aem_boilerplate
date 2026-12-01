@@ -156,7 +156,10 @@ function buildLink(href, label, newTab, mode) {
 
     const hasPersonaVariant = document.body.classList.contains('control-variant-persona')
       || document.body.classList.contains('product-variant-persona')
-      || document.body.classList.contains('cost-variant-persona');
+      || document.body.classList.contains('cost-variant-persona')
+      || document.body.classList.contains('final-variant-persona')
+      || document.body.classList.contains('final-variant-with-bhps-persona')
+      || document.body.classList.contains('final-variant-with-waterproofing-persona');
 
     if (/\.pdf($|[?#])/i.test(href)) {
       const pdfName = href.split(/[?#]/)[0].split('/').pop().replace(/\.pdf$/i, '');

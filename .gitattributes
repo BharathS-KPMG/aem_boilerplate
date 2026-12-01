@@ -1,2 +1,7 @@
+# Text files are LF on every OS (AGENTS.md: Unix line endings). Without this,
+# Windows git (core.autocrlf=true) writes CRLF to disk and `npm run lint`
+# reports linebreak-style on every line, although the repo itself is LF.
+* text=auto eol=lf
+
 # Git hooks run under sh, which breaks on CRLF, so keep them LF on every OS.
 /.husky/* text eol=lf

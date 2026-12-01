@@ -1642,6 +1642,9 @@ export function personaExperienceTagging(config) {
   if (eventConfig.cta !== undefined) {
     dl.eventInfo.cta = eventConfig.cta || '';
   }
+  if (eventConfig.location !== undefined) {
+    dl.eventInfo.location = eventConfig.location || '';
+  }
 
   window.adobeDataLayer = window.adobeDataLayer || [];
   window.adobeDataLayer.push(dl);

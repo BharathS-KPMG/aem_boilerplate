@@ -240,6 +240,24 @@
     line-height: 17px;
 }
 
+/* "Recommended" tag added by the personalisation script (not this block): a
+   div.recommended-tag after the <figure>, styled by the script's own inline
+   CSS (100x20 green pill, margin-top 6px). In the flex-column link that puts
+   it under the caption. On mobile, lift it into the gap above the item, like
+   .icon-badge, so it sits on top of the icon, the icons stay in line and its
+   late arrival shifts nothing. */
+@media (width < 992px) {
+    .home-icon-content-wrapper.explore-bar-variant .homepage-icons-container-wrapper .homepage-icons-container a .recommended-tag {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        margin: 0;
+        line-height: 20px;
+        white-space: nowrap;
+    }
+}
+
 @media (width >= 992px) {
     .home-icon-content-wrapper.explore-bar-variant {
         position: relative;

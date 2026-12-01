@@ -727,6 +727,70 @@ body:has(.wallpaper-collection)::-webkit-scrollbar-thumb {
   box-shadow: inset 0 0 0 1px #232426;
 }
 
+/* "Try on your wall" (try-on-wall.js): an outlined pill with a camera icon, as tall as Add to cart;
+   next to it on desktop, below it on mobile (both full width there), as in the Figma */
+.wallpaper-collection .wallpaper-collection-tryon {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--wallpaper-collection-cart-height, 39px);
+  padding: 0 12px;
+  border: 1px solid #232426;
+  border-radius: 45px;
+  background: #fff;
+  color: #232426;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wallpaper-collection .wallpaper-collection-tryon svg {
+  flex: 0 0 auto;
+}
+
+.wallpaper-collection .wallpaper-collection-tryon:hover {
+  background: #fff7e8;
+}
+
+.wallpaper-collection .wallpaper-collection-tryon:focus-visible {
+  outline: 2px solid #232426;
+  outline-offset: 2px;
+}
+
+.wallpaper-collection .wallpaper-collection-card-foot.has-tryon {
+  --wallpaper-collection-cart-height: 39px;
+
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.wallpaper-collection .wallpaper-collection-card-foot.has-tryon .wallpaper-collection-cart {
+  --wallpaper-collection-cart-width: 100%;
+
+  min-width: 0;
+}
+
+/* never wider than the card (a label that does not fit ends with an ellipsis); 13px on mobile,
+   as in the Figma */
+.wallpaper-collection .wallpaper-collection-card-foot.has-tryon .wallpaper-collection-add,
+.wallpaper-collection .wallpaper-collection-card-foot.has-tryon .wallpaper-collection-tryon {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.wallpaper-collection .wallpaper-collection-tryon-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* the stepper as in the design (142 x 42 on desktop): a white box with a 1px #fcaf17 border and
    fully round ends (a pill, like Add to cart), split by #fcaf17 lines into − (29%), the count
    (45%) and + (26%); small signs, the count bold */
@@ -1200,3 +1264,53 @@ main > .section.wallpaper-collection-container > .default-content-wrapper > :las
 /* stylelint-enable max-line-length, no-duplicate-selectors */
 
 /* ---- end of section layout ---- */
+
+/* "Try on your wall" on desktop: Add to cart and the button side by side, sharing the row */
+@media (width >= 992px) {
+  .wallpaper-collection .wallpaper-collection-card-foot.has-tryon {
+    --wallpaper-collection-cart-height: 42px;
+
+    /* side by side; a card too narrow for both puts Try on your wall on its own line */
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    gap: 10px 8px;
+  }
+
+  .wallpaper-collection .wallpaper-collection-card-foot.has-tryon .wallpaper-collection-cart {
+    --wallpaper-collection-cart-width: auto;
+
+    flex: 0 0 auto;
+  }
+
+  .wallpaper-collection .wallpaper-collection-card-foot.has-tryon .wallpaper-collection-add {
+    width: auto;
+    gap: 6px;
+    min-width: 0;
+    padding: 0 12px;
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  .wallpaper-collection .wallpaper-collection-card-foot.has-tryon .wallpaper-collection-add::after {
+    width: 16px;
+    height: 16px;
+  }
+
+  .wallpaper-collection .wallpaper-collection-card-foot.has-tryon .wallpaper-collection-quantity {
+    width: 128px;
+  }
+
+  .wallpaper-collection .wallpaper-collection-card-foot.has-tryon .wallpaper-collection-tryon {
+    flex: 0 0 auto;
+    width: auto;
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  .wallpaper-collection .wallpaper-collection-tryon svg {
+    width: 16px;
+    height: 16px;
+  }
+}

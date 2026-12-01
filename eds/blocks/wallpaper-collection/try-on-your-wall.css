@@ -1,0 +1,1278 @@
+/* stylelint-disable no-descending-specificity -- the order of the PDP modal's CSS, kept as is */
+
+/*
+ * wallpaper-collection: the "Try on your wall" modal (try-on-your-wall.js), ported from the wallpaper
+ * PDP's modal (.migration/wallpaperpdpnew try-on-wall), with the same look. One modal, four screens:
+ *   choose   : title + subtitle | upload box | "OR Visualise with our templates"
+ *   selected : "Uploaded image" | photo / template | Change image + Generate image
+ *   loading  : "Processing" | loader + "Analysing your wall image"
+ *   result   : "Wallpaper Preview" | preview (wishlist / share / download) | Change image +
+ *              Add to cart (-> quantity stepper, the card's own cart), a slider over this
+ *              wallpaper's previews of the visit (arrows + dots on desktop, swipe + dots on mobile)
+ * The modal sits on <body> (outside the block), so its classes have their own prefix.
+ * Loaded with try-on-your-wall.js on the first "Try on your wall" click.
+ */
+.wc-tryonwall {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1045;
+}
+
+.wc-tryonwall-open {
+  display: block;
+}
+
+.wc-tryonwall-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgb(51 51 51 / 60%);
+}
+
+.wc-tryonwall-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: 542px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  padding: 22px 38px;
+  overflow: hidden auto;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 20%);
+  color: #222;
+  transform: translate(-50%, -50%);
+}
+
+.wc-tryonwall-panel-choose {
+  padding: 28px 16px 24px;
+}
+
+.wc-tryonwall-panel-choose .wc-tryonwall-upload {
+  margin: 14px 0 16px;
+}
+
+.wc-tryonwall-panel-choose .wc-tryonwall-templates {
+  margin-top: 0;
+}
+
+.wc-tryonwall-panel .wc-tryonwall-stage {
+  margin-top: 0;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-panel {
+    width: calc(100% - 32px);
+    max-width: 420px;
+    padding: 0 10px 12px;
+    border-radius: 16px;
+  }
+
+  .wc-tryonwall-panel-choose {
+    padding: 0 0 20px;
+  }
+}
+
+.wc-tryonwall-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #E3E3E3;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+.wc-tryonwall-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-close {
+    top: 18px;
+    right: 14px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .wc-tryonwall-close svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.wc-tryonwall-hidden {
+  display: none !important;
+}
+
+.wc-tryonwall-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wc-tryonwall-mobile-only {
+  display: none;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-mobile-only {
+    display: inline;
+  }
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-desktop-only {
+    display: none;
+  }
+}
+
+/* ----- Header: the title of each screen ----- */
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-head {
+    margin: 0 -10px;
+    padding: 26px 52px 22px 20px;
+    background: linear-gradient(180deg, #EAEAEA 0%, #F6F6F6 100%);
+  }
+
+  .wc-tryonwall-panel-choose .wc-tryonwall-head {
+    margin: 0;
+    padding: 20px 52px 12px 20px;
+  }
+
+  .wc-tryonwall-panel-loading .wc-tryonwall-head {
+    background: none;
+  }
+}
+
+.wc-tryonwall-intro {
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-intro {
+    margin-bottom: 0;
+    text-align: left;
+  }
+}
+
+.wc-tryonwall-title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 60px;
+  letter-spacing: -2%;
+  color: #232426;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-title {
+    font-size: 24px;
+    line-height: 33.6px;
+    letter-spacing: 0;
+  }
+}
+
+.wc-tryonwall-subtitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
+  color: #75787B;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-subtitle {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 16.8px;
+  }
+}
+
+.wc-tryonwall-screen-title {
+  margin: 4px 0 18px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21px;
+  letter-spacing: 0;
+  color: #3B3D40;
+  text-align: center;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-screen-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16.8px;
+    color: #232426;
+    text-align: left;
+  }
+
+  .wc-tryonwall-screen-title-center {
+    text-align: center;
+  }
+}
+
+.wc-tryonwall-section-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0;
+  color: #000;
+  text-align: center;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-section-title {
+    margin: 0 0 12px;
+  }
+}
+
+/* ----- Screen 1: upload a photo of your wall ----- */
+.wc-tryonwall-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 14px 0 16px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-upload {
+    margin: 0;
+    padding: 14px 20px 0;
+  }
+}
+
+.wc-tryonwall-upload-box {
+  position: relative;
+  width: 330px;
+  max-width: 100%;
+  aspect-ratio: 1/1;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-upload-box {
+    width: 72%;
+    max-width: 260px;
+  }
+}
+
+.wc-tryonwall-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  border: 1px dashed #C4C4C4;
+  border-radius: 8px;
+  background: #F3F3F3;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.wc-tryonwall-dropzone:hover, .wc-tryonwall-dropzone-dragover {
+  border-color: #75787B;
+  background: #EDEDED;
+}
+
+.wc-tryonwall-dropzone:focus-within {
+  outline: 2px solid #222;
+  outline-offset: 2px;
+}
+
+@supports selector(:has(*)) {
+  .wc-tryonwall-dropzone:focus-within {
+    outline: none;
+  }
+
+  .wc-tryonwall-dropzone:has(.wc-tryonwall-file-input:focus-visible) {
+    outline: 2px solid #222;
+    outline-offset: 2px;
+  }
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-dropzone {
+    padding: 12px;
+  }
+}
+
+.wc-tryonwall-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  clip-path: inset(50%);
+}
+
+.wc-tryonwall-dropzone-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 22px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.wc-tryonwall-dropzone-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-dropzone-icon {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+  }
+
+  .wc-tryonwall-dropzone-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.wc-tryonwall-dropzone-title {
+  margin-bottom: 10px;
+  font-size: 15.51px;
+  font-weight: 500;
+  line-height: 26.58px;
+  letter-spacing: 0;
+  color: #000;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-dropzone-title {
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16.8px;
+  }
+}
+
+.wc-tryonwall-dropzone-hint {
+  font-size: 12.16px;
+  font-weight: 400;
+  line-height: 15.2px;
+  letter-spacing: 0;
+  color: #A3A3A3;
+  text-align: center;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-dropzone-hint {
+    font-size: 10px;
+    line-height: 12.8px;
+    color: #8C8E90;
+  }
+}
+
+.wc-tryonwall-uploading {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px dashed #C4C4C4;
+  border-radius: 8px;
+  background: #F3F3F3;
+}
+
+.wc-tryonwall-uploading-fill {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 0;
+  background: #D9D9D9;
+  transition-property: height;
+  transition-timing-function: ease-out;
+}
+
+.wc-tryonwall-uploading-active .wc-tryonwall-uploading-fill {
+  height: 100%;
+}
+
+.wc-tryonwall-uploading-text {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #222;
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-uploading-text {
+    font-size: 11px;
+  }
+}
+
+.wc-tryonwall-upload-preview {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #F3F3F3;
+}
+
+.wc-tryonwall-upload-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wc-tryonwall-upload-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgb(0 0 0 / 35%);
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-upload-bar {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+}
+
+.wc-tryonwall-upload-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-upload-name {
+    font-size: 11px;
+  }
+}
+
+.wc-tryonwall-upload-done {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-upload-done {
+    flex-basis: 12px;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.wc-tryonwall-upload-remove {
+  display: flex;
+  flex: 0 0 28px;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+.wc-tryonwall-upload-remove svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-upload-remove {
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
+    margin-left: 4px;
+  }
+
+  .wc-tryonwall-upload-remove svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.wc-tryonwall-error {
+  max-width: 330px;
+  margin: 8px auto 0;
+  font-size: 12px;
+  color: #E53935;
+  text-align: center;
+}
+
+.wc-tryonwall-error:empty {
+  margin: 0;
+}
+
+/* ----- Screen 1: OR visualise with our templates ----- */
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-templates {
+    padding: 0 34px;
+  }
+}
+
+.wc-tryonwall-or {
+  margin: 0;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-or {
+    display: block;
+    margin: 14px 0 6px;
+    font-size: 12px;
+    color: #9E9E9E;
+    text-align: center;
+  }
+}
+
+.wc-tryonwall-template-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-template-list {
+    gap: 8px;
+  }
+}
+
+.wc-tryonwall-template {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wc-tryonwall-template:focus-visible {
+  outline: 2px solid #222;
+  outline-offset: 2px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-template {
+    gap: 6px;
+    text-align: center;
+  }
+}
+
+.wc-tryonwall-template-media {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  aspect-ratio: 1/1;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+}
+
+.wc-tryonwall-template-media picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wc-tryonwall-template-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-template-media {
+    border-radius: 8px;
+  }
+}
+
+.wc-tryonwall-template-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgb(0 0 0 / 28%);
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-template-overlay {
+    gap: 4px;
+    padding-top: 12px;
+  }
+}
+
+.wc-tryonwall-template-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.wc-tryonwall-template-check svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-template-check {
+    width: 18px;
+    height: 18px;
+  }
+
+  .wc-tryonwall-template-check svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.wc-tryonwall-template-deselect {
+  font-size: 11px;
+  color: #fff;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-template-deselect {
+    font-size: 9px;
+  }
+}
+
+.wc-tryonwall-template-selected .wc-tryonwall-template-media {
+  border-color: #333;
+}
+
+.wc-tryonwall-template-selected .wc-tryonwall-template-overlay {
+  display: flex;
+}
+
+.wc-tryonwall-template-selected .wc-tryonwall-template-name {
+  font-weight: 500;
+  color: #222;
+}
+
+.wc-tryonwall-template-name {
+  font-size: 10.79px;
+  font-weight: 500;
+  line-height: 100%;
+  letter-spacing: 0;
+  color: #737373;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-template-name {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+
+/* ----- Screens 2 and 4: the photo / template, then the preview ----- */
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-stage {
+    padding-top: 18px;
+  }
+}
+
+.wc-tryonwall-media {
+  position: relative;
+  aspect-ratio: 1/1;
+  border-radius: 8px;
+  background: #F3F3F3;
+}
+
+.wc-tryonwall-media-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.wc-tryonwall-media-icons {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  display: flex;
+  gap: 10px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-media-icons {
+    top: 9px;
+    right: 8px;
+    gap: 6px;
+  }
+}
+
+.wc-tryonwall-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+  cursor: pointer;
+}
+
+.wc-tryonwall-icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.wc-tryonwall-icon-btn:focus-visible {
+  outline: 2px solid #222;
+  outline-offset: 2px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-icon-btn {
+    width: 31px;
+    height: 31px;
+  }
+
+  .wc-tryonwall-icon-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.wc-tryonwall-media-result {
+  touch-action: pan-y;
+}
+
+.wc-tryonwall-slider {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+  transform: translateX(-50%);
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-slider {
+    bottom: 10px;
+    gap: 0;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 9px;
+  }
+}
+
+.wc-tryonwall-slider-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.wc-tryonwall-slider-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.wc-tryonwall-slider-arrow:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.wc-tryonwall-slider-arrow:focus-visible {
+  outline: 2px solid #222;
+  outline-offset: 2px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-slider-arrow {
+    display: none;
+  }
+}
+
+.wc-tryonwall-slider-dots {
+  display: flex;
+  align-items: center;
+}
+
+.wc-tryonwall-slider-dot {
+  box-sizing: content-box;
+  width: 4px;
+  height: 4px;
+  padding: 3px 2px;
+  border: none;
+  border-radius: 4px;
+  background: #C4C4C4;
+  background-clip: content-box;
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.wc-tryonwall-slider-dot-active {
+  width: 16px;
+  background-color: #222;
+}
+
+.wc-tryonwall-slider-dot:focus-visible {
+  outline: 2px solid #222;
+  outline-offset: 0;
+}
+
+.wc-tryonwall-media-img-from-right {
+  animation: wc-tryonwall-slide-from-right 0.3s ease;
+}
+
+.wc-tryonwall-media-img-from-left {
+  animation: wc-tryonwall-slide-from-left 0.3s ease;
+}
+
+@keyframes wc-tryonwall-slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wc-tryonwall-slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wc-tryonwall-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-footer {
+    gap: 11px;
+    margin-top: 16px;
+  }
+}
+
+.wc-tryonwall-btn {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 50px;
+  padding: 0 12px;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #222;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wc-tryonwall-btn svg {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.wc-tryonwall-btn-primary {
+  border: none;
+  background: #FDAF17;
+}
+
+.wc-tryonwall-btn-outline {
+  border: 1px solid #A3A3A3;
+  background: #fff;
+}
+
+
+.wc-tryonwall-btn:focus-visible {
+  outline: 2px solid #222;
+  outline-offset: 2px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-btn {
+    height: 45px;
+    padding: 0 10px;
+    border-radius: 23px;
+    font-size: 15px;
+  }
+}
+
+/* "Change image" is the narrower button of the pair */
+.wc-tryonwall-btn-change {
+  flex: 0 0 37%;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0;
+  color: #171717;
+  text-align: center;
+  vertical-align: middle;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-btn-change {
+    flex-basis: 41%;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 21px;
+    color: #232426;
+  }
+}
+
+.wc-tryonwall-btn-generate {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: 0;
+  color: #232426;
+  vertical-align: middle;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-btn-generate {
+    font-size: 14px;
+    line-height: 21px;
+  }
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-btn-generate .wc-tryonwall-btn-icon {
+    order: 2;
+  }
+}
+
+/* ----- Screen 3: processing ----- */
+.wc-tryonwall-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 534px;
+  text-align: center;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-loader {
+    min-height: 380px;
+    padding-bottom: 40px;
+  }
+}
+
+.wc-tryonwall-loader-art {
+  width: 124px;
+  height: 124px;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-loader-art {
+    width: 90px;
+    height: 90px;
+  }
+}
+
+.wc-tryonwall-loader-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.wc-tryonwall-brush {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.wc-tryonwall-loader-title {
+  margin: 24px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #222;
+}
+
+.wc-tryonwall-loader-text {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: #6B6B6B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-tryonwall-uploading-fill {
+    transition: none;
+  }
+
+  .wc-tryonwall-media-img-from-right,
+  .wc-tryonwall-media-img-from-left {
+    animation: none;
+  }
+
+  .wc-tryonwall-slider-dot {
+    transition: none;
+  }
+}
+
+/* ----- Screen 4: Add to cart, then the quantity stepper (mirrors the PDP cart) ----- */
+.wc-tryonwall-cart {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wc-tryonwall-cart .wc-tryonwall-btn-primary {
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.wc-tryonwall-cart .wc-tryonwall-btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.wc-tryonwall-stepper[aria-busy="true"] {
+  cursor: progress;
+}
+
+.wc-tryonwall-stepper[aria-busy="true"] .wc-tryonwall-stepper-btn {
+  cursor: progress;
+  opacity: 0.4;
+}
+
+.wc-tryonwall-stepper {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: 50px;
+  overflow: hidden;
+  border: 1.5px solid #FDAF17;
+  border-radius: 25px;
+  background: #fff;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-stepper {
+    height: 45px;
+    border-radius: 23px;
+  }
+}
+
+.wc-tryonwall-stepper-btn {
+  display: flex;
+  flex: 0 0 56px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: #fff;
+  cursor: pointer;
+}
+
+.wc-tryonwall-stepper-btn:first-child {
+  border-right: 1.5px solid #FDAF17;
+}
+
+.wc-tryonwall-stepper-btn:last-child {
+  border-left: 1.5px solid #FDAF17;
+}
+
+.wc-tryonwall-stepper-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+@media (width >= 320px) and (width <= 991px) {
+  .wc-tryonwall-stepper-btn {
+    flex-basis: 46px;
+  }
+}
+
+.wc-tryonwall-stepper-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.wc-tryonwall-stepper-icon-delete {
+  display: none;
+}
+
+.wc-tryonwall-stepper-btn-delete .wc-tryonwall-stepper-icon-minus {
+  display: none;
+}
+
+.wc-tryonwall-stepper-btn-delete .wc-tryonwall-stepper-icon-delete {
+  display: block;
+}
+
+.wc-tryonwall-stepper-value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+}
+
+.wc-tryonwall-qty-message {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #E53935;
+}
+
+/* ----- the listing's additions ----- */
+.wc-tryonwall-lock {
+  overflow: hidden;
+}
+
+/* the card's cart answer (added / its error), mirrored under Add to cart */
+.wc-tryonwall-cart-message {
+  margin: 8px 0 0;
+  color: #459901;
+  font-size: 12px;
+}
+
+.wc-tryonwall-cart-message.is-error {
+  color: #ed1c24;
+}
+
+/* the heart drives the card's heart: filled while the wallpaper is in the wishlist */
+.wc-tryonwall-icon-btn[aria-pressed='true'] svg path {
+  fill: #ed1c24;
+  stroke: #ed1c24;
+}
+
+.wc-tryonwall-cart [aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* the site's share block (blocks/share, as on the PDP banner) on the preview: its round button like
+   the heart and download (40 x 40, 10px apart; the icon /eds/icons/share-icon.svg on a white
+   circle), its menu below it */
+.wc-tryonwall-share {
+  display: flex;
+}
+
+.wc-tryonwall-share:empty {
+  display: none;
+}
+
+.wc-tryonwall-media-icons .share {
+  display: block;
+}
+
+.wc-tryonwall-media-icons .share-wrap .share-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff url('../../icons/share-icon.svg') no-repeat center;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+}
+
+.wc-tryonwall-media-icons .share-wrap .share-menu {
+  top: calc(100% + 6px);
+  right: -52px;
+}
+
+@media (width <= 991px) {
+  /* mobile: the icons' own size (31px, 6px apart), the menu lined up the same way */
+  .wc-tryonwall-media-icons .share-wrap .share-button {
+    width: 31px;
+    height: 31px;
+    background-size: 32px 35px;
+  }
+
+  .wc-tryonwall-media-icons .share-wrap .share-menu {
+    right: -39px;
+  }
+}

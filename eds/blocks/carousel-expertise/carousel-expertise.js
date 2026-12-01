@@ -57,6 +57,7 @@ async function getSwiperClass() {
       tries += 1;
       if (tries > 20) {
         clearInterval(interval);
+        // eslint-disable-next-line no-console
         console.warn('Swiper not found');
         resolve(null);
       }

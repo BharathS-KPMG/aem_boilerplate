@@ -761,14 +761,22 @@ export default function decorate(block) {
         600: {
           slidesPerView: 1.1,
           spaceBetween: 20,
+          slidesOffsetAfter: 0,
         },
         900: {
           slidesPerView: 2,
           spaceBetween: 20,
+          slidesOffsetAfter: 0,
         },
-        1200: {
-          slidesPerView: 3,
+        // above 992px the CSS fixes cards at 325px, so Swiper must measure them;
+        // a numeric slidesPerView sizes its scroll steps for wider cards and
+        // scrolls past the last card, leaving blank space at the end.
+        // Offset 40px = the wrapper's CSS left: 20px + a 20px end gap, so the
+        // last card stops 20px from the edge like the first one.
+        993: {
+          slidesPerView: 'auto',
           spaceBetween: 20,
+          slidesOffsetAfter: 40,
         },
       },
     };

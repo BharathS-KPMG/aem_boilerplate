@@ -624,17 +624,60 @@ main > .section.collection-listing-container {
 
 /* shade swatches: the first three, the current one ringed */
 .collection-listing .collection-listing-shades {
+  --shade-gap: 7px;
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  column-gap: var(--shade-gap);
   min-height: 22.7px;
 }
 
+/* WCAG 2.5.8 target size. Each shade button is an invisible box --shade-hit wide and tall (24px
+   on screen at every zoom step) and ::before draws the swatch exactly where and as it was:
+   - the swatch keeps its own width/height/margins, so the row lays out exactly as before;
+   - the box grows right and down by padding cancelled by an equal negative margin;
+   - position: relative moves the box by --shade-x, and ::before moves back by the same amount.
+   Every added length is cancelled by its exact negative, so no pixel moves. The boxes start at
+   the swatch's left (the photo link is right above) and are pushed right, past the next swatch's
+   left edge if needed, so they never overlap: after the current shade (3px less space) and, at
+   the smallest zoom steps, after every shade; there the first box starts left of the card so the
+   last still ends before +more. */
 .collection-listing .collection-listing-shade {
+  --shade-hit: max(21px, calc(24.1px / var(--collection-listing-zoom, 1)));
+  --shade-grow: calc(var(--shade-hit) - 21px);
+  --shade-push: max(0px, calc(var(--shade-hit) - 21px - var(--shade-gap) + 0.25px));
+  --shade-push-current: max(0px, calc(var(--shade-hit) - 18px - var(--shade-gap) + 0.25px));
+  --shade-first: min(0px, calc(65px + 3 * var(--shade-gap) - 3 * var(--shade-hit) - 0.75px));
+  --shade-before: 0;
+  --shade-after-current: 0;
+  --shade-x: calc(var(--shade-first) + var(--shade-before) * var(--shade-push) + var(--shade-after-current) * (var(--shade-push-current) - var(--shade-push)));
+
+  position: relative;
+  left: var(--shade-x);
+  box-sizing: content-box;
+  width: 21px;
+  height: 21px;
+  margin: 0 calc(-1 * var(--shade-grow)) calc(-1 * var(--shade-grow)) 0;
+  padding: 0 var(--shade-grow) var(--shade-grow) 0;
+}
+
+.collection-listing .collection-listing-shade:nth-of-type(2) {
+  --shade-before: 1;
+}
+
+.collection-listing .collection-listing-shade:nth-of-type(3) {
+  --shade-before: 2;
+}
+
+.collection-listing .collection-listing-shade::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--shade-x));
   box-sizing: border-box;
   width: 21px;
   height: 21px;
-  margin: 0 7px 0 0;
   border: 3px solid transparent;
   border-radius: 50%;
 
@@ -644,13 +687,39 @@ main > .section.collection-listing-container {
   background: var(--shade) 0 0 / var(--shade-size, auto) repeat;
 }
 
-/* the current shade: 15px, with a 21px ring 2px outside it */
+/* the current shade: 15px, with a 21px ring 2px outside it. Its box starts at the ring (3px
+   left of the swatch); without vertical margins it centres at the same place as before */
 .collection-listing .collection-listing-shade[aria-pressed='true'] {
+  --shade-grow: calc(var(--shade-hit) - 15px);
+  --shade-x-current: calc(var(--shade-x) - 3px);
+
+  left: var(--shade-x-current);
   width: 15px;
   height: 15px;
-  margin: 3px 7px 3px 3px;
+  margin: 0 calc(-1 * var(--shade-grow)) calc(-1 * var(--shade-grow)) 3px;
+}
+
+.collection-listing .collection-listing-shade[aria-pressed='true']::before {
+  left: calc(-1 * var(--shade-x-current));
+  width: 15px;
+  height: 15px;
   border: 0;
   box-shadow: 0 0 0 2px var(--light-color), 0 0 0 3px var(--collection-listing-accent);
+}
+
+/* the focus ring stays around the swatch, as before */
+.collection-listing .collection-listing-shade:focus-visible {
+  outline: 0;
+}
+
+.collection-listing .collection-listing-shade:focus-visible::before {
+  outline: 2px solid var(--collection-listing-accent);
+  outline-offset: 2px;
+}
+
+/* the shades after the current one (see --shade-x above) */
+.collection-listing .collection-listing-shade[aria-pressed='true'] ~ .collection-listing-shade {
+  --shade-after-current: 1;
 }
 
 .collection-listing .collection-listing-more-shades {
@@ -662,6 +731,17 @@ main > .section.collection-listing-container {
 
 .collection-listing .collection-listing-more-shades:hover {
   text-decoration: underline;
+}
+
+/* WCAG 2.5.8: at the two smallest zoom steps the 22px-tall +more sits too close under the photo
+   link; invisible padding makes it 24px tall on screen and an equal negative margin cancels it */
+@media (width >= 992px) and (width < 1200px) {
+  .collection-listing .collection-listing-more-shades {
+    --more-grow: calc(24.1px / var(--collection-listing-zoom, 1) - 22px);
+
+    margin-bottom: calc(-1 * var(--more-grow));
+    padding-bottom: var(--more-grow);
+  }
 }
 
 /* Load more */
@@ -885,12 +965,8 @@ main > .section.collection-listing-container {
     right: 10px;
   }
 
-  .collection-listing .collection-listing-shade {
-    margin-right: 10px;
-  }
-
-  .collection-listing .collection-listing-shade[aria-pressed='true'] {
-    margin-right: 10px;
+  .collection-listing .collection-listing-shades {
+    --shade-gap: 10px;
   }
 
   .collection-listing .collection-listing-more-shades {
@@ -926,33 +1002,44 @@ main > .section.collection-listing-container > div {
 }
 
 /* the source zooms the whole page below 1440px; scale the section the same way (by less when the
-   host page already zooms the body and sets --body-zoom) */
+   host page already zooms the body and sets --body-zoom). --collection-listing-zoom is the total
+   (body included), for hit areas that must stay 24px on screen */
 @media (width >= 992px) and (width < 1100px) {
   main > .section.collection-listing-container {
+    --collection-listing-zoom: 0.7;
+
     zoom: calc(0.7 / var(--body-zoom, 1));
   }
 }
 
 @media (width >= 1100px) and (width < 1200px) {
   main > .section.collection-listing-container {
+    --collection-listing-zoom: 0.75;
+
     zoom: calc(0.75 / var(--body-zoom, 1));
   }
 }
 
 @media (width >= 1200px) and (width < 1280px) {
   main > .section.collection-listing-container {
+    --collection-listing-zoom: 0.8;
+
     zoom: calc(0.8 / var(--body-zoom, 1));
   }
 }
 
 @media (width >= 1280px) and (width < 1366px) {
   main > .section.collection-listing-container {
+    --collection-listing-zoom: 0.85;
+
     zoom: calc(0.85 / var(--body-zoom, 1));
   }
 }
 
 @media (width >= 1366px) and (width < 1440px) {
   main > .section.collection-listing-container {
+    --collection-listing-zoom: 0.9;
+
     zoom: calc(0.9 / var(--body-zoom, 1));
   }
 }

@@ -4,9 +4,10 @@
   "version": "1.3.0",
   "description": "Starter project for Adobe Helix",
   "scripts": {
-    "lint:js": "eslint . --ext .json,.js,.mjs",
-    "lint:css": "stylelint \"eds/blocks/**/*.css\" \"eds/styles/*.css\"",
+    "lint:js": "eslint . --ext .json,.js,.mjs --max-warnings 0",
+    "lint:css": "stylelint \"eds/blocks/**/*.css\" \"eds/styles/*.css\" --max-warnings 0",
     "lint": "npm run lint:js && npm run lint:css",
+    "lint:fix": "npm run lint:js -- --fix && npm run lint:css -- --fix",
     "reference:build": "node tools/authoring-reference/build-blocks.mjs",
     "reference:check": "node tools/authoring-reference/build-blocks.mjs --check",
     "prepare": "husky"

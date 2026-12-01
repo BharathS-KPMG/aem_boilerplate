@@ -441,6 +441,14 @@ content: " ";
     margin-right: 16px;
   }
 
+  /* Once Swiper runs it measures the slides (slidesPerView 'auto') and adds
+     the 16px gap itself. A CSS margin would be counted as part of each slide
+     too, doubling the gap in its maths and leaving blank space after the
+     last card. Swiper's inline margin-right still sets the visible gap. */
+  .color-gallery .swiper-initialized .color-gallery-slide {
+    margin-right: 0;
+  }
+
   .color-gallery-card {
     height: 100%;
   }

@@ -89,6 +89,25 @@ import { pushAdobeCtaClickEvent, personaExperienceTagging } from '../../scripts/
 const DEFAULT_VARIANT = 'control-variant';
 const VARIANTS = [DEFAULT_VARIANT, 'product-variant', 'cost-variant', 'final-variant'];
 
+const OVERRIDE = [
+  {
+    match: 'store-locator',
+    bannerName: 'Find a store near you',
+    cta: 'Locate a Store',
+  },
+  {
+    match: 'asian-paints-safe-painting-service',
+    bannerName: 'Get the complete look for your home',
+    cta: 'Book free site visit',
+  },
+  {
+    match: 'plain-finishes',
+    bannerName: 'Ready to bring inspiration to life?',
+    cta: 'Get Started',
+  },
+
+];
+
 // the label | value rows of a card under the banner
 const CARD_FIELDS = {
   title: 'title',
@@ -380,14 +399,24 @@ function buildSwatch(item, newTab) {
   number.textContent = text(item.number);
   // the space keeps name and number apart in the link's accessible name
   link.addEventListener('click', () => {
+    const subtitleText = document
+      .querySelector('.complete-look-trending-subtitle')
+      ?.textContent
+      .trim() || '';
+
+    const location = subtitleText.includes(' in ')
+      ? subtitleText.split(' in ').pop().trim()
+      : 'default';
     personaExperienceTagging({
       event: 'custom_cta_click',
-      shadeName: text(item.name) || '',
-      shadeCode: text(item.number) || '',
+      shadeName: link.querySelector('.complete-look-swatch-name')?.textContent.trim() || '',
+      shadeCode: link.querySelector('.complete-look-swatch-number')?.textContent.trim() || '',
       shadePosition: String([...li.parentElement.children].indexOf(li) + 1),
-      destinationUrl: hrefOf(item.link) || '',
+      destinationUrl: link.href || '',
+      location,
       parentTitle: link.closest('.complete-look-trending')
-        ?.querySelector('.complete-look-trending-title')?.textContent.trim() || '',
+        ?.querySelector('.complete-look-trending-title')
+        ?.textContent.trim() || '',
     });
   });
   link.append(chip, name, ' ', number);
@@ -572,6 +601,7 @@ function buildImageCard({ authored, fields, rows }, side) {
   const { desktop, mobile } = rowImages(item);
   const href = hrefOf(item.link);
   const className = `complete-look-image-card complete-look-image-${side}`;
+  const ctaName = desktop.getAttribute('alt') || mobile.getAttribute('alt') || `image ${side}`;
   let card;
   if (isFormPopup(href)) {
     card = el('button', className);
@@ -581,10 +611,42 @@ function buildImageCard({ authored, fields, rows }, side) {
   } else {
     card = linkOrSpan(href, isTrue(fields.newTab), className);
   }
+  card.addEventListener('click', () => {
+    const hasPersonaVariant = [
+      'control-variant-persona',
+      'product-variant-persona',
+      'cost-variant-persona',
+      'final-variant-persona',
+      'final-variant-with-bhps-persona',
+      'final-variant-with-waterproofing-persona',
+    ].some((name) => document.body.classList.contains(name));
+    const overrideMatch = OVERRIDE.find((entry) => href.includes(entry.match));
+    const eventData = {
+      event: 'custom_cta_click',
+      cta: ctaName,
+      destinationUrl: isFormPopup(href) ? '' : href || '',
+      parentTitle: text(fields.title) || '',
+    };
+    if (hasPersonaVariant && overrideMatch) {
+      eventData.cta = overrideMatch.cta;
+      eventData.bannerName = overrideMatch.bannerName;
+    }
+    pushAdobeCtaClickEvent(eventData);
+  });
   card.style.setProperty('--complete-look-image-ratio-mobile', ratioOf(mobile));
   card.style.setProperty('--complete-look-image-ratio-desktop', ratioOf(desktop));
   card.append(buildPicture(desktop, mobile, ['1200', '750']));
   return card;
+}
+
+/** the PQC card's title, for the CTA click events' parentTitle */
+function pqcTitleOf(node) {
+  return node.closest('.complete-look-pqc-card')?.querySelector('.complete-look-pqc-title')?.textContent.trim() || '';
+}
+
+/** the PQC card's recommended product name, for the CTA click events */
+function pqcProductNameOf(node) {
+  return node.closest('.complete-look-pqc-card')?.querySelector('.complete-look-pqc-name')?.textContent.trim() || '';
 }
 
 /** a "PQC section" CTA (the link in its cell), with an arrow */
@@ -594,6 +656,15 @@ function buildPqcCta(cell, newTab) {
   const cta = linkOrSpan(href, newTab, 'complete-look-pqc-cta');
   const ctaLabel = el('span', 'complete-look-pqc-cta-label');
   ctaLabel.textContent = text(cell);
+  cta.addEventListener('click', () => {
+    personaExperienceTagging({
+      event: 'custom_cta_click',
+      cta: ctaLabel.textContent,
+      destinationUrl: href,
+      parentTitle: pqcTitleOf(cta),
+      recommendedProduct: pqcProductNameOf(cta),
+    });
+  });
   cta.append(ctaLabel);
   cta.insertAdjacentHTML('beforeend', ARROW);
   return cta;
@@ -617,6 +688,13 @@ function buildPqcDownload(cell, getPdfOptions) {
   const status = el('p', 'complete-look-pqc-sr-only');
   status.setAttribute('aria-live', 'polite');
   button.addEventListener('click', async () => {
+    personaExperienceTagging({
+      event: 'custom_cta_click',
+      cta: ctaLabel.textContent,
+      destinationUrl: '',
+      parentTitle: pqcTitleOf(button),
+      recommendedProduct: pqcProductNameOf(button),
+    });
     const { default: downloadPdf } = await import('../paint-quotation-tool/pdf.js');
     downloadPdf({ button, ...getPdfOptions() });
   });
