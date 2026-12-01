@@ -26,7 +26,8 @@
  *   out); with any other name, by the original position, as before.
  * - Mobile background (below 992px): the tab's own; else, on older pages, the
  *   block's shared "Mobile background" row; else the tab's Background.
- * - VARIANTS: none.
+ * - VARIANTS: collection — sheen-showcase (collection), the collection banner
+ *   (Figma "Luxury Wallcoverings By Sabyasachi"); see the end of this file.
  *
  * Values are the source's computed CSS (www.asianpaints.com
  * .verticaltabscarousel, at 1x); the 992-1439px page scaling there is the
@@ -107,6 +108,29 @@
 .sheen-showcase .sheen-showcase-backgrounds picture {
   display: block;
   height: 100%;
+}
+
+/* a chapter's images in turn (Desktop / Mobile image 1-3, only when it has more than one):
+   stacked, the shown one fades in */
+.sheen-showcase .sheen-showcase-slides {
+  position: relative;
+}
+
+.sheen-showcase .sheen-showcase-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease-in-out;
+}
+
+.sheen-showcase .sheen-showcase-slide.is-active {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheen-showcase .sheen-showcase-slide {
+    transition: none;
+  }
 }
 
 .sheen-showcase .sheen-showcase-spacer {
@@ -485,3 +509,307 @@
 
 /* ===== SECOND CTA END ===== */
 
+
+/* ===== VARIANT "collection" START: sheen-showcase (collection) =====
+   Figma "Luxury Wallcoverings By Sabyasachi": the same tabs and panels, laid out as a collection
+   banner. Desktop: the room image on the left fades into a solid panel (Panel colour) on the
+   right; in it a thin bordered box holds the logo (Product image), the description, the Tags
+   line and the CTA. The title sits bottom-left, the tabs on the right of the image: the active
+   one semi-bold with a dotted line and a dot, the others crisp. Mobile: title and tabs top right,
+   the bordered box below the image. Authoring is the block's own (Tags is an optional column).
+   The tab's Background is the full design image (room + its solid panel area, e.g. 1440 x 600) and
+   covers the whole block; its Mobile background (tall, room on top, solid below) does the same on
+   mobile. No colour is set here or in DA: the panel and the box are transparent over the image. */
+.sheen-showcase.collection {
+  --sheen-showcase-collection-line: rgb(255 255 255 / 85%);
+  --sheen-showcase-collection-border: rgb(255 255 255 / 80%);
+
+  background: none;
+}
+
+.sheen-showcase.collection .sheen-showcase-stage {
+  height: auto;
+}
+
+/* the title and tabs area; the image (its own fade and solid area included) covers the whole block */
+.sheen-showcase.collection .sheen-showcase-visual {
+  position: static;
+  flex: none;
+  height: 250px;
+  padding-bottom: 0;
+}
+
+.sheen-showcase.collection .sheen-showcase-backgrounds {
+  inset: 0;
+  height: auto;
+}
+
+/* mobile: a desktop image (no mobile one authored) shows its room side */
+.sheen-showcase.collection .sheen-showcase-background img {
+  object-fit: cover;
+  object-position: left top;
+}
+
+.sheen-showcase.collection .sheen-showcase-title {
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  max-width: 75%;
+  text-align: end;
+}
+
+.sheen-showcase.collection .sheen-showcase-title p {
+  margin: 0 0 4px;
+}
+
+.sheen-showcase.collection .sheen-showcase-title h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.sheen-showcase.collection .sheen-showcase-tabs-wrap {
+  top: 74px;
+  right: 16px;
+  z-index: 1;
+}
+
+.sheen-showcase.collection .sheen-showcase-tabs {
+  gap: 17px;
+  padding: 20px 0 0;
+}
+
+.sheen-showcase.collection .sheen-showcase-tab {
+  position: relative;
+  font-weight: 400;
+  text-align: right;
+  filter: none;
+}
+
+.sheen-showcase.collection .sheen-showcase-tab.is-active {
+  font-weight: 700;
+}
+
+/* the active tab: a dotted line under it, ending in a dot on the left */
+.sheen-showcase.collection .sheen-showcase-tab.is-active::before {
+  content: "";
+  right: 0;
+  bottom: -9px;
+  width: 104px;
+  margin: 0;
+  border-top: 1.5px dotted var(--sheen-showcase-collection-line);
+}
+
+.sheen-showcase.collection .sheen-showcase-tab.is-active::after {
+  content: "";
+  position: absolute;
+  right: 104px;
+  bottom: -11px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sheen-showcase-on-dark);
+}
+
+/* the bordered box (no rounded panel of its own: the panel colour is the block's background) */
+.sheen-showcase.collection .sheen-showcase-panels {
+  margin: 12px 16px 16px;
+  border: 1px solid var(--sheen-showcase-collection-border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.sheen-showcase.collection .sheen-showcase-panel {
+  padding: 24px 16px;
+}
+
+/* the logo (Product image) */
+.sheen-showcase.collection .sheen-showcase-product {
+  width: auto;
+  height: 96px;
+  margin-bottom: 30px;
+}
+
+.sheen-showcase.collection .sheen-showcase-product img {
+  width: auto;
+  object-fit: contain;
+}
+
+.sheen-showcase.collection .sheen-showcase-details {
+  padding-bottom: 0;
+}
+
+.sheen-showcase.collection .sheen-showcase-copy {
+  max-width: 320px;
+}
+
+.sheen-showcase.collection .sheen-showcase-details p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 21px;
+  letter-spacing: normal;
+  font-weight: 500;
+}
+
+.sheen-showcase.collection .sheen-showcase-details p.sheen-showcase-tags {
+      margin: 0 0 30px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16.8px;
+}
+
+.sheen-showcase.collection a.sheen-showcase-cta:any-link {
+      gap: 5px;
+    height: 32px;
+    padding: 5.5px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: none;
+}
+
+@media (width >= 992px) {
+  .sheen-showcase.collection .sheen-showcase-stage {
+    height: 600px;
+  }
+
+  /* the room side takes the left ~63% (as the Figma at 1440px), the panel the rest */
+  .sheen-showcase.collection .sheen-showcase-visual {
+    flex: 0 0 63%;
+    height: 100%;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-background img {
+    object-position: center;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-tabs-wrap {
+    position: absolute;
+    top: 88px;
+    right: calc(37% + 4px);
+  }
+
+  .sheen-showcase.collection .sheen-showcase-tabs {
+    gap: 30px;
+    padding: 0;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-tab {
+    font-size: 20px;
+    line-height: 47px;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-tab.is-active::before {
+    content: "";
+    bottom: -6px;
+    width: 140px;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-tab.is-active::after {
+    top: auto;
+    right: 140px;
+    bottom: -8px;
+    width: 6px;
+    height: 6px;
+    clip-path: none;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-title {
+    position: absolute;
+    inset: auto auto 48px 56px;
+    max-width: 640px;
+    margin: 0;
+    text-align: start;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-title p {
+    margin: 0 0 14px;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-title h2 {
+    font-size: 60px;
+    font-weight: 300;
+    line-height: 61px;
+  }
+
+  /* the panel: the rest of the width, the bordered box 30px inside it */
+  .sheen-showcase.collection .sheen-showcase-panels {
+    flex: 1 1 auto;
+    margin: 30px;
+    background: transparent;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-panel {
+    height: 100%;
+    justify-content: center;
+    padding: 34px 40px;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-product {
+    height: 200px;
+    margin-bottom: 37px;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-details p {
+        margin-bottom: 20px;
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 400;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-details p.sheen-showcase-tags {
+      margin-bottom: 40px;
+      font-size: 14px;
+      line-height: 21px;
+      font-weight: 500;
+  }
+
+  .sheen-showcase.collection a.sheen-showcase-cta:any-link {
+   gap: 8px;
+        height: 52px;
+        padding: 14px 24px;
+        font-size: 16px;
+        line-height: 24px;
+  }
+}
+
+/* small desktops (992-1279px): the box is narrower, so its content and the title are smaller */
+@media (width >= 992px) and (width < 1280px) {
+  .sheen-showcase.collection .sheen-showcase-panel {
+    padding: 24px 28px;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-product {
+    height: 130px;
+    margin-bottom: 24px;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-details p {
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-details p.sheen-showcase-tags {
+    margin-bottom: 28px;
+    font-size: 13px;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-title {
+    max-width: 480px;
+  }
+
+  .sheen-showcase.collection .sheen-showcase-title h2 {
+    font-size: 44px;
+    line-height: 48px;
+  }
+}
+
+/* mobile: rounded image corners */
+@media (width < 992px) {
+  .sheen-showcase.collection .sheen-showcase-background img {
+    border-radius: 8px;
+  }
+}
+
+/* ===== VARIANT "collection" END ===== */

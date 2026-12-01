@@ -537,15 +537,7 @@ function createSubmitButton(field) {
   const buttonText = document.createElement('span');
   buttonText.textContent = field.label || 'Submit';
 
-  const icon = document.createElement('img');
-  icon.alt = '';
-  icon.className = 'submit-icon';
-  icon.width = 16;
-  icon.height = 16;
-
-  icon.src = '/eds/icon/download-icon.svg';
-
-  button.append(buttonText, icon);
+  button.append(buttonText);
 
   wrapper.append(button);
   return wrapper;
@@ -1585,6 +1577,7 @@ function parseHTMLStructure(block) {
 export default async function decorate(block) {
   let formDefinition = null;
   let actionPath = '';
+  const rows = [...block.children];
 
   // Try to find a link to JSON form definition
   const link = block.querySelector('a[href$=".json"], a[href$=".html"]');
@@ -1614,16 +1607,122 @@ export default async function decorate(block) {
     return;
   }
 
+  const shadeRows = rows.slice(2);
+
+  const locationWrapper = document.createElement('div');
+  locationWrapper.className = 'location';
+
+  const bannerWrapper = document.createElement('div');
+  bannerWrapper.className = 'banner';
+
+  const hero = document.createElement('div');
+  hero.className = 'leave-soon-hero';
+
+  const left = document.createElement('div');
+  left.className = 'leave-soon-hero-content';
+
+  const right = document.createElement('div');
+  right.className = 'leave-soon-hero-shades';
+
+  const titles = shadeRows.map(
+    (row) => row.children[0]?.textContent.trim(),
+  );
+
+  left.innerHTML = `
+  <p class="leave-soon-eyebrow">${titles[0] || ''}</p>
+
+  <h2 class="leave-soon-title">
+    ${titles[1] || ''}
+  </h2>
+
+  <div class="leave-soon-loaction">
+    <span>${titles[2] || ''}</span>
+    <a href="#">${titles[3] || ''}</a>
+  </div>
+`;
+
+  shadeRows.forEach((row) => {
+    const shade = row.children[1]?.textContent.trim();
+    const hex = row.children[2]?.textContent.trim();
+    const variant = row.children[3]?.textContent.trim().toLowerCase();
+
+    if (variant === 'banner') {
+      const desktopImg = row.children[1]?.querySelector('img');
+      const mobileImg = row.children[2]?.querySelector('img');
+
+      const bannerHero = document.createElement('div');
+      bannerHero.className = 'leave-soon-banner';
+
+      const picture = document.createElement('picture');
+
+      if (mobileImg) {
+        const source = document.createElement('source');
+        source.media = '(max-width: 991px)';
+        source.srcset = mobileImg.src;
+        picture.append(source);
+      }
+
+      if (desktopImg || mobileImg) {
+        const img = document.createElement('img');
+        img.src = desktopImg?.src || mobileImg?.src;
+        img.alt = desktopImg?.alt || mobileImg?.alt || '';
+        img.loading = 'lazy';
+
+        picture.append(img);
+        bannerHero.append(picture);
+        bannerWrapper.append(bannerHero);
+      }
+
+      return;
+    }
+
+    if (!shade || !hex) return;
+
+    const card = document.createElement('div');
+    card.className = 'shade-card';
+
+    const [shadeName, shadeCode] = shade.match(/^(.*?)\((.*?)\)$/)?.slice(1) || [shade, ''];
+
+    Object.entries({
+      city: '',
+      'shade-code': shadeCode.trim(),
+      'shade-name': shadeName.trim(),
+      'shade-rank': '',
+      'shade-hex': hex,
+      'swatch-image': '',
+    }).forEach(([attr, value]) => {
+      card.setAttribute(`data-attr-${attr}`, value);
+    });
+
+    card.innerHTML = `
+    <div
+      class="shade-card-swatch"
+      style="background:${hex}"
+    ></div>
+
+    <div class="shade-card-name">
+      <span class="shade-name">${shadeName}</span>
+      <span class="shade-code">${shadeCode}</span>
+    </div>
+  `;
+
+    right.append(card);
+  });
+
+  hero.append(left, right);
+  locationWrapper.append(hero);
+
   // Build form. The Terms & Conditions / Privacy Policy link rows are
   // metadata for the disclaimer text, not real fields — extract their
   // URLs, then exclude them before mapping the rest to fields.
   const disclaimerLinks = extractDisclaimerLinks(formDefinition.data);
 
   const bannerSubmitText = formDefinition.data.find(
-    (row) => row.Name === 'banner_submit',
+    (row) => normalizeText(row?.Name).toLowerCase() === 'banner_submit',
   )?.Label;
+
   const locationSubmitText = formDefinition.data.find(
-    (row) => row.Name === 'submit',
+    (row) => normalizeText(row?.Name).toLowerCase() === 'submit',
   )?.Label;
   const fields = formDefinition.data
     .filter((raw) => !isDisclaimerLinkRowName(raw?.Name)
@@ -1664,6 +1763,41 @@ export default async function decorate(block) {
     wireValidation(form);
   }
 
+  const leaveSoonColumn = document.createElement('div');
+  leaveSoonColumn.className = 'leave-soon-column-wrapper';
+
+  leaveSoonColumn.append(
+    locationWrapper,
+    bannerWrapper,
+  );
+
+  function updateView(showBanner) {
+    locationWrapper.style.display = showBanner ? 'none' : 'block';
+    bannerWrapper.style.display = showBanner ? 'block' : 'none';
+
+    leaveSoonColumn.classList.toggle('banner-view', showBanner);
+    leaveSoonColumn.classList.toggle('location-view', !showBanner);
+
+    const submitText = form.querySelector(
+      '.submit-wrapper button span',
+    );
+
+    if (submitText) {
+      submitText.textContent = showBanner
+        ? form.dataset.bannerSubmitText
+        : form.dataset.locationSubmitText;
+    }
+
+    const submitWrapper = form.querySelector(
+      '.field-wrapper.submit-wrapper',
+    );
+
+    if (submitWrapper) {
+      submitWrapper.classList.toggle('banner-submit', showBanner);
+      submitWrapper.classList.toggle('location-submit', !showBanner);
+    }
+  }
+
   // Prefill name/email/mobile/pincode from the CCFormFields cookie, as
   // form.js does (same fields the submit reads), then re-check the submit
   // button for the filled-in values.
@@ -1682,5 +1816,29 @@ export default async function decorate(block) {
 
   // Replace block content
   block.textContent = '';
+
+  const headingWrapper = block
+    .closest('.leave-soon-form-container')
+    ?.querySelector('.default-content-wrapper');
+
+  block.append(leaveSoonColumn);
+
+  if (headingWrapper) {
+    block.append(headingWrapper);
+  }
+
   block.append(form);
+
+  updateView(true);
+
+  window.showLeaveSoonVariant = (variant = 'banner') => {
+    updateView(variant === 'banner');
+  };
+  window.openLeaveSoonVariant = (variant = 'banner') => {
+    updateView(variant === 'banner');
+
+    window.leaveSoonModal?.showModal({
+      trackLeaveSoonImpression: true,
+    });
+  };
 }

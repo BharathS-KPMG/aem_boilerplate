@@ -40,8 +40,8 @@ const KEYCLOAK_AUTH_URLS = Object.freeze({
 });
 
 const UNBXD_API_KEYS = Object.freeze({
-  [DOMAIN_ENV.BETA]: 'YOUR_UNBXD_API_KEY_BETA',
-  [DOMAIN_ENV.PROD]: 'YOUR_UNBXD_API_KEY_PROD',
+  [DOMAIN_ENV.BETA]: '9cec79cb1e6a986bf237d8d42d54456d',
+  [DOMAIN_ENV.PROD]: 'decd8e031bd76ff9fa152afeadcb1773',
 });
 
 const UNBXD_SITE_KEYS = Object.freeze({
@@ -297,7 +297,7 @@ function getApApi() {
 
 const AP_GEO_PLACE = {
   API_URL: 'https://places.googleapis.com/v1/places:searchText',
-  API_KEY: 'YOUR_GOOGLE_PLACES_API_KEY',
+  API_KEY: 'AIzaSyAbju50ovh011X-_bJKuGK7NtrnSxS5h7I',
   FIELD_MASK: 'places.location',
 };
 
@@ -788,18 +788,16 @@ function refreshToken(block) {
   keycloakInstance.updateToken(30)
     .then((refreshed) => {
       if (refreshed) {
-        console.log('Token refreshed:', keycloakInstance.token);
         localStorage.setItem('keycloak-token', keycloakInstance.token);
         localStorage.setItem('keycloak-refresh-token', keycloakInstance.refreshToken ?? '');
         if (keycloakInstance.idToken) {
           localStorage.setItem(KEYCLOAK_ID_TOKEN_STORAGE, keycloakInstance.idToken);
         }
         document.cookie = `keycloak_authToken=${keycloakInstance.token}; path=/`;
-      } else {
-        console.log('Token still valid, no need to refresh.');
       }
     })
     .catch((error) => {
+      // eslint-disable-next-line no-console
       console.error('Failed to refresh token:', error);
       updateProfileUI(block, false);
     });
@@ -808,7 +806,7 @@ function refreshToken(block) {
 /* Google One Tap. Assets are loaded only when the visitor is signed out, so
  * signed-in visitors pay nothing. Authorized JavaScript origins for this
  * client ID must include the EDS site domains. */
-const ONETAP_GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+const ONETAP_GOOGLE_CLIENT_ID = '388371933512-ap7mijitousgoo1urnkds8iss222o2gi.apps.googleusercontent.com';
 const ONETAP_JS = new URL('../../scripts/onetap.js', import.meta.url).href;
 const ONETAP_CSS = new URL('../../scripts/onetap.css', import.meta.url).href;
 
@@ -821,9 +819,11 @@ async function startOneTap() {
       googleClientId: ONETAP_GOOGLE_CLIENT_ID,
       // Same bookkeeping as the normal login flow so login_successful fires on return
       onBeforeRedirect: () => persistPostLoginRedirectPath(),
+      // eslint-disable-next-line no-console
       log: (msg) => console.info('[OneTap]', msg),
     });
   } catch (e) {
+    // eslint-disable-next-line no-console
     console.error('One Tap could not start', e);
   }
 }
@@ -881,10 +881,8 @@ async function initKeycloak(block) {
      * loading 0 clientlibs and ~0 KB of JS in the iframe. */
     const ssoRedirect = `${window.location.origin}/eds/silent-check-sso.html`;
 
-    // One Tap runs only on the waterproofing page; all other pages keep the main SSO flow
-    const isOneTapPage = window.location.pathname.replace(/\/$/, '').endsWith('/services/waterproofing-solutions.html');
     const authenticated = await keycloakInstance.init({
-      onLoad: isOneTapPage ? undefined : 'check-sso',
+      onLoad: 'check-sso',
       pkceMethod: 'S256',
       silentCheckSsoRedirectUri: ssoRedirect,
       checkLoginIframe: false,
@@ -939,7 +937,8 @@ async function initKeycloak(block) {
         localStorage.removeItem('userCheckoutAction');
         window.headerMiniCart.checkoutRedirectLogin();
       }
-    } else if (isOneTapPage) {
+    } else {
+      // no Keycloak session after the silent SSO check: offer Google One Tap
       startOneTap();
     }
 
@@ -950,7 +949,7 @@ async function initKeycloak(block) {
     // Periodic token refresh every 30 seconds (matches original site)
     setInterval(() => refreshToken(block), 30000);
   } catch (e) {
-    console.log(e);
+    // eslint-disable-next-line no-console
     console.error('Failed to initialize Keycloak', e);
     updateProfileUI(block, false);
     window.dispatchEvent(new CustomEvent('keycloakLoginNotReady', {
@@ -968,6 +967,7 @@ export function isUserLoggedIn() {
 /** For other blocks: sign in, then land on returnUrl. */
 export async function startLogin(returnUrl) {
   persistPostLoginRedirectPath(returnUrl);
+  window.OneTap?.cancel();
   // eslint-disable-next-line no-use-before-define
   window.location.href = await buildProfileAuthUrl(AUTH_REDIRECT_URI);
 }
@@ -985,6 +985,7 @@ async function handleProfileClick(e) {
   }
 
   e.preventDefault();
+  window.OneTap?.cancel();
   // e7 - Login Icon Click (must fire on header icon click)
 
   ga4Implementaion({
@@ -3971,6 +3972,7 @@ async function submitGuestDeliveryAddress(modal, submitBtn) {
 
     showGuestError(modal);
   } catch (error) {
+    // eslint-disable-next-line no-console
     console.error('Error while initiating Guest Login Flow', error);
     showGuestError(modal);
   } finally {
@@ -4159,6 +4161,7 @@ async function checkoutRedirectLogin() {
 
     const response = await miniCartResp.json();
     if (response?.status !== 'success') {
+      // eslint-disable-next-line no-console
       console.log('View Cart Redirection Failed.');
       hideLegacyCheckoutLoadingState();
       return;
@@ -5928,6 +5931,7 @@ export default async function decorate(block) {
   const navPath = navMeta ? new URL(navMeta, window.location).pathname : '/nav';
   const resp = await fetch(`${navPath}.plain.html`);
   if (!resp.ok) {
+    // eslint-disable-next-line no-console
     console.warn(`header: ${navPath}.plain.html returned ${resp.status}; header left empty`);
     return;
   }
@@ -5967,6 +5971,7 @@ export default async function decorate(block) {
   const divs = [...doc.body.querySelectorAll(':scope > div')]
     .filter((div) => div.children.length || div.textContent.trim());
   if (divs.length < 4) {
+    // eslint-disable-next-line no-console
     console.warn(`header: ${navPath}.plain.html has ${divs.length} section(s), expected 4 (brand, main, nav, secondary); header left empty`);
     return;
   }

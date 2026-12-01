@@ -315,6 +315,10 @@ function setupBlogDots(block, ul) {
     - ul.getBoundingClientRect().left + ul.scrollLeft;
   const dots = document.createElement('div');
   dots.className = 'cards-blog-dots';
+  // WCAG 2.5.8 "equivalent" exception: the 8px dots sit 14px apart, too close for 24px targets
+  // without moving them. Swiping the list and the card links (focus scrolls each into view) do
+  // the same, so the dots stay tappable but are left out of the tab order and accessibility tree
+  dots.setAttribute('aria-hidden', 'true');
 
   let buttons = [];
   const setActive = (index) => {
@@ -336,6 +340,7 @@ function setupBlogDots(block, ul) {
     const dot = document.createElement('button');
     dot.type = 'button';
     dot.className = 'cards-blog-dot';
+    dot.tabIndex = -1;
     dot.setAttribute('aria-label', `Go to card ${i + 1}`);
     dot.addEventListener('click', () => {
       ul.scrollTo({

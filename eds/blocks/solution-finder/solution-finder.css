@@ -14,7 +14,7 @@
   --sf-text: #222;
   --sf-heading: #000;
   --sf-body: #4d4d4d;
-  --sf-muted: #808080;
+  --sf-muted: #737373; /* lightest gray with 4.5:1 on --sf-page-bg (WCAG 1.4.3) */
   --sf-disabled: #b3b3b3;
   --sf-page-bg: #fcfaf5;
   --sf-card-bg: #fff;
@@ -373,13 +373,20 @@
 
 /* wishlist heart, as in cards-nilaya; state and clicks from scripts/wishlist.js */
 .solution-finder .solution-finder-wishlist {
+  /* WCAG 2.5.8: body zoom (.7–.9 at 992–1439px) shrinks 24px below 24px on
+     screen. The box grows only under zoom (0 when unzoomed), equally on every
+     side, cancelled by a negative margin, so the 24px heart doesn't move. */
+  --sf-wish-hit: max(24px, calc(24.1px / var(--body-zoom, 1)));
+  --sf-wish-grow: calc((var(--sf-wish-hit) - 24px) / 2);
+
   position: absolute;
   top: 8px;
   right: 8px;
   z-index: 1;
   box-sizing: border-box;
-  width: 24px;
-  height: 24px;
+  width: var(--sf-wish-hit);
+  height: var(--sf-wish-hit);
+  margin: calc(-1 * var(--sf-wish-grow));
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -393,7 +400,9 @@
 
 .solution-finder .solution-finder-wishlist:focus-visible {
   outline: 2px solid var(--link-color);
-  outline-offset: 2px;
+
+  /* focus ring stays around the 24px heart, not the grown box */
+  outline-offset: calc(2px - var(--sf-wish-grow));
 }
 
 /* prev / next arrows */

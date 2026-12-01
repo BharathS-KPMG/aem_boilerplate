@@ -5,7 +5,6 @@ import {
 } from '../../scripts/aem.js';
 import { getCookieValues, checkCookieValues } from '../../scripts/form-submit-common.js';
 import { pushAdobeSingleEvent } from '../../scripts/analytics_1.js';
-import { popupOpener, formPopupAllowed } from '../../scripts/form-removal.js';
 /*
   This is not a traditional block, so there is no decorate function.
   Instead, links to a /modals/ path are automatically transformed into a modal.
@@ -414,15 +413,12 @@ export async function createModal(contentNodes) {
 }
 
 export async function openModal(fragmentUrl, options = {}) {
-  // the CTA opening it: a visitor who already sent a lead only gets a lead form pop-up from the
-  // CTAs form-removal-config allows (scripts/form-removal.js)
-  const opener = popupOpener();
+  // lead form pop-ups always open: form removal (scripts/form-removal.js) leaves them alone
   const path = fragmentUrl.startsWith('http')
     ? new URL(fragmentUrl, window.location).pathname
     : fragmentUrl;
 
   const fragment = await loadFragment(path);
-  if (!(await formPopupAllowed(opener, fragment))) return;
   const { showModal } = await createModal(fragment.childNodes);
   showModal(options);
 }

@@ -1,5 +1,4 @@
 import { createOptimizedPicture } from '../../scripts/aem.js';
-import { pushAdobeCalculatorEvents, pushAdobeCtaClickEvent } from '../../scripts/analytics_1.js';
 
 /**
  * sheen-showcase — auto-rotating vertical tabs over a full-width room image,
@@ -11,11 +10,27 @@ import { pushAdobeCalculatorEvents, pushAdobeCtaClickEvent } from '../../scripts
  *   | Panel colour                                          <- label | value
  *   Tab | Background | Mobile background | Product image | Product name
  *   | Description | CTA label | CTA link | Second CTA label
- *   | Second CTA link                                       <- header + rows
+ *   | Second CTA link | Tags (optional)                     <- header + rows
  * Unknown labels are ignored; the header row is recognised by its "Tab" and
  * "Background" cells. When every header name is a known column, the tab rows'
  * cells are read by those names (any order, any column optional); otherwise
  * (or without a header) by the original order, as before.
+ * Tags (optional column, read by its header name): a short line under the
+ * description, e.g. "Regal · Baroque · Couture · Heritage".
+ * Mobile product image (optional column, collection variant only): the
+ * product image / logo below 992px; Product image is then the desktop one.
+ * Variant "collection" (sheen-showcase (collection)): the same tabs and panels
+ * in the collection layout (styles only, see sheen-showcase.css).
+ * Chapter images and timing (optional columns, read by their header names):
+ *   Desktop image 1 / 2 / 3, Mobile image 1 / 2 / 3 (Background / Mobile
+ *   background still work as image 1): the chapter's images, shown in turn;
+ *   Image auto-scroll duration (seconds): time per image (empty / 0 = no
+ *   auto-scroll: the chapter stays on its first image);
+ *   Auto move to next chapter (Yes / No) and Delay before moving to next
+ *   chapter (seconds): after the chapter's last image (or, without auto-scroll,
+ *   from when the chapter opens) the next chapter starts after the delay.
+ *   When any chapter fills one of these timing columns they drive the block
+ *   (per chapter); otherwise the block-level Auto-advance works as before.
  * Mobile background (below 992px): the tab's own; else the block's shared
  * "Mobile background" row (older pages); else the tab's Background.
  *
@@ -23,6 +38,19 @@ import { pushAdobeCalculatorEvents, pushAdobeCtaClickEvent } from '../../scripts
  * picked tab stays for one more cycle. Rotation pauses while the pointer or
  * keyboard focus is inside the block, and never runs with reduced motion.
  */
+
+// the site's analytics (scripts/analytics_1.js) when the site has it: loaded on its own, so a site
+// without it still shows the block (a failed static import would stop the whole block)
+let analytics = null;
+// eslint-disable-next-line import/no-unresolved
+import('../../scripts/analytics_1.js').then((module) => { analytics = module; }).catch(() => {});
+const track = (name, data) => {
+  try {
+    if (analytics && typeof analytics[name] === 'function') analytics[name](data);
+  } catch (e) {
+    // analytics must never break the block
+  }
+};
 
 const DESKTOP_MEDIA = '(min-width: 992px)';
 const FIELDS = {
@@ -44,17 +72,49 @@ const COLUMNS = {
   'desktop background': 'bg',
   'mobile background': 'mobileBg',
   'product image': 'product',
+  'desktop product image': 'product',
+  'mobile product image': 'mobileProduct',
   'product name': 'title',
   description: 'desc',
   'cta label': 'ctaLabel',
   'cta link': 'ctaLink',
   'second cta label': 'cta2Label',
   'second cta link': 'cta2Link',
+  tags: 'tags',
+  // a chapter's images (1 = Background / Mobile background) and its timing
+  'desktop image': 'bg',
+  'desktop image 1': 'bg',
+  'desktop image 2': 'bg2',
+  'desktop image 3': 'bg3',
+  'mobile image': 'mobileBg',
+  'mobile image 1': 'mobileBg',
+  'mobile image 2': 'mobileBg2',
+  'mobile image 3': 'mobileBg3',
+  'image auto-scroll duration': 'imageSeconds',
+  'image auto-scroll': 'imageSeconds',
+  'image auto scroll duration': 'imageSeconds',
+  'image auto scroll': 'imageSeconds',
+  'image duration': 'imageSeconds',
+  'auto move to next chapter': 'autoNext',
+  'auto move to next': 'autoNext',
+  'auto next chapter': 'autoNext',
+  'delay before moving to next chapter': 'nextSeconds',
+  'delay before next chapter': 'nextSeconds',
+  'next chapter delay': 'nextSeconds',
 };
+
 // the columns of pages without a header row (the original order)
 const DEFAULT_ORDER = ['name', 'bg', 'product', 'title', 'desc', 'ctaLabel', 'ctaLink', 'cta2Label', 'cta2Link'];
 
 const text = (cell) => (cell?.textContent || '').replace(/\s+/g, ' ').trim();
+// a header name without its hint in brackets: "Image auto-scroll duration (seconds)" -> known name
+const columnName = (cell) => text(cell).toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ')
+  .trim();
+const YES = /^(yes|y|true|on|1)$/i;
+const secondsOf = (value) => {
+  const n = parseFloat(value);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
 
 function readModel(block) {
   const model = { tabs: [] };
@@ -63,10 +123,11 @@ function readModel(block) {
   [...block.children].forEach((row) => {
     const cells = [...row.children];
     const label = text(cells[0]).toLowerCase();
-    if (label === 'tab' && text(cells[1]).toLowerCase() === 'background') {
+    const names = cells.map((cell) => COLUMNS[columnName(cell)]);
+    if (label === 'tab' && (text(cells[1]).toLowerCase() === 'background'
+      || (cells.length > 2 && names.every(Boolean)))) {
       inTabs = true;
       // by the header's names when every one is known; otherwise the original order, as before
-      const names = cells.map((cell) => COLUMNS[text(cell).toLowerCase()]);
       if (names.every(Boolean)) order = names;
       return;
     }
@@ -84,9 +145,18 @@ function readModel(block) {
         name: text(cell('name')),
         bg: cell('bg')?.querySelector('img'),
         mobileBg: cell('mobileBg')?.querySelector('img'),
+        // the chapter's images 2 and 3 (image 1 is bg / mobileBg)
+        bgs: [cell('bg2'), cell('bg3')].map((c) => c?.querySelector('img') || null),
+        mobileBgs: [cell('mobileBg2'), cell('mobileBg3')].map((c) => c?.querySelector('img') || null),
+        imageSeconds: secondsOf(text(cell('imageSeconds'))),
+        autoNext: YES.test(text(cell('autoNext'))),
+        nextSeconds: secondsOf(text(cell('nextSeconds'))),
+        timed: [cell('imageSeconds'), cell('autoNext'), cell('nextSeconds')].some((c) => text(c)),
         product: cell('product')?.querySelector('img'),
+        mobileProduct: cell('mobileProduct')?.querySelector('img'),
         title: text(cell('title')),
         desc: cell('desc'),
+        tags: text(cell('tags')),
         ctaLabel: text(cell('ctaLabel')),
         ctaLink: ctaLink?.querySelector('a[href]')?.href || text(ctaLink),
         cta2Label: text(cell('cta2Label')),
@@ -98,14 +168,17 @@ function readModel(block) {
   return model;
 }
 
-/** Background: the tab's desktop image from 992px, its mobile one below. */
-function backgroundPicture(desktop, mobile) {
+/**
+ * A desktop image from 992px and a mobile one below (one image: both sizes of it).
+ * Backgrounds use 1440 / 750; the collection's product image 400 / 400.
+ */
+function backgroundPicture(desktop, mobile, widths = { desktop: '1440', mobile: '750' }) {
   const src = mobile || desktop;
   const pic = createOptimizedPicture(src.src, desktop?.alt || mobile?.alt || '', false, mobile && desktop
-    ? [{ width: '750' }]
-    : [{ media: DESKTOP_MEDIA, width: '1440' }, { width: '750' }]);
+    ? [{ width: widths.mobile }]
+    : [{ media: DESKTOP_MEDIA, width: widths.desktop }, { width: widths.mobile }]);
   if (mobile && desktop) {
-    const desk = createOptimizedPicture(desktop.src, desktop.alt || '', false, [{ width: '1440' }]);
+    const desk = createOptimizedPicture(desktop.src, desktop.alt || '', false, [{ width: widths.desktop }]);
     [...desk.querySelectorAll('source')].reverse().forEach((source) => {
       source.setAttribute('media', DESKTOP_MEDIA);
       pic.prepend(source);
@@ -121,6 +194,8 @@ export default function decorate(block) {
   const uid = `sheen-showcase-${Math.random().toString(36).slice(2, 8)}`;
   if (COLOUR.test(text(m.accent))) block.style.setProperty('--sheen-showcase-indicator', text(m.accent));
   if (COLOUR.test(text(m.panel))) block.style.setProperty('--sheen-showcase-panel', text(m.panel));
+  // the collection variant has a desktop and a mobile product image (logo)
+  const twoProductImages = block.classList.contains('collection');
   // the shared mobile background of older pages, for tabs without their own
   const sharedMobileBg = m.mobileBg?.querySelector('img');
 
@@ -176,7 +251,25 @@ export default function decorate(block) {
     buttons.push(button);
 
     const mobileBg = tab.mobileBg || sharedMobileBg;
-    const bg = tab.bg || mobileBg ? backgroundPicture(tab.bg, mobileBg) : document.createElement('div');
+    // the chapter's images: 1 (Background / Mobile background), then 2 and 3 when authored
+    const images = [
+      [tab.bg, mobileBg],
+      [tab.bgs[0], tab.mobileBgs[0]],
+      [tab.bgs[1], tab.mobileBgs[1]],
+    ].filter(([desktop, mobile]) => desktop || mobile);
+    let bg;
+    if (images.length > 1) {
+      bg = document.createElement('div');
+      bg.classList.add('sheen-showcase-slides');
+      images.forEach(([desktop, mobile], n) => {
+        const slide = backgroundPicture(desktop, mobile);
+        slide.classList.add('sheen-showcase-slide');
+        slide.classList.toggle('is-active', n === 0);
+        bg.append(slide);
+      });
+    } else {
+      bg = images.length ? backgroundPicture(...images[0]) : document.createElement('div');
+    }
     bg.classList.add('sheen-showcase-background');
     bgs.append(bg);
     bgEls.push(bg);
@@ -186,8 +279,11 @@ export default function decorate(block) {
     panel.id = `${uid}-panel-${i}`;
     panel.setAttribute('role', 'tabpanel');
     panel.setAttribute('aria-labelledby', button.id);
-    if (tab.product) {
-      const product = createOptimizedPicture(tab.product.src, tab.product.alt || '', false, [{ width: '400' }]);
+    const mobileProduct = twoProductImages ? tab.mobileProduct : null;
+    if (tab.product || mobileProduct) {
+      const product = mobileProduct
+        ? backgroundPicture(tab.product, mobileProduct, { desktop: '400', mobile: '400' })
+        : createOptimizedPicture(tab.product.src, tab.product.alt || '', false, [{ width: '400' }]);
       product.classList.add('sheen-showcase-product');
       panel.append(product);
     }
@@ -207,6 +303,12 @@ export default function decorate(block) {
       p.textContent = text(tab.desc);
       copy.append(p);
     }
+    if (tab.tags) {
+      const tags = document.createElement('p');
+      tags.className = 'sheen-showcase-tags';
+      tags.textContent = tab.tags;
+      copy.append(tags);
+    }
     if (copy.children.length) details.append(copy);
     if (tab.ctaLabel && tab.ctaLink) {
       const a = document.createElement('a');
@@ -219,7 +321,7 @@ export default function decorate(block) {
       icon.setAttribute('aria-hidden', 'true');
       a.addEventListener('click', () => {
         const parentTitle = copy.querySelector('h3')?.textContent?.trim() || '';
-        pushAdobeCtaClickEvent({
+        track('pushAdobeCtaClickEvent', {
           event: 'custom_cta_click',
           cta: tab.ctaLabel,
           parentTitle,
@@ -241,7 +343,7 @@ export default function decorate(block) {
       }
       a2.addEventListener('click', () => {
         const parentTitle = copy.querySelector('h3')?.textContent?.trim() || '';
-        pushAdobeCtaClickEvent({
+        track('pushAdobeCtaClickEvent', {
           event: 'cta_link_text',
           cta: tab.cta2Label,
           parentTitle,
@@ -260,12 +362,21 @@ export default function decorate(block) {
 
   // --- tab state ---
   let current = -1;
+  let slide = 0; // the image shown in the current chapter
+  const slidesOf = (index) => [...bgEls[index].querySelectorAll(':scope > .sheen-showcase-slide')];
+  const showSlide = (n) => {
+    slide = n;
+    slidesOf(current).forEach((el, i) => el.classList.toggle('is-active', i === n));
+  };
   const select = (index, focus = false) => {
     if (index === current) {
       if (focus) buttons[index].focus();
       return;
     }
     current = index;
+    // a chapter always starts on its first image
+    slidesOf(index).forEach((el, i) => el.classList.toggle('is-active', i === 0));
+    slide = 0;
     buttons.forEach((b, i) => {
       const on = i === index;
       b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -284,13 +395,20 @@ export default function decorate(block) {
   const delay = Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 0;
   let next = 1 % tabs.length;
   let hold = false;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the chapters' own timing (images in turn, then the next chapter) when any chapter sets it
+  const chapterTiming = tabs.some((t) => t.timed);
+  let chapterTimer = null;
+  // eslint-disable-next-line no-use-before-define
+  const restartChapter = () => scheduleChapter();
   const pick = (index, focus) => {
     select(index, focus);
     next = index;
+    if (chapterTiming) restartChapter();
   };
   buttons.forEach((b, i) => b.addEventListener('click', () => {
     const parentTitle = titleBox.querySelector('h2')?.textContent?.trim() || '';
-    pushAdobeCalculatorEvents({
+    track('pushAdobeCalculatorEvents', {
       event: 'filter_click',
       filter: b.textContent.trim(),
       parentTitle,
@@ -310,13 +428,58 @@ export default function decorate(block) {
     pick(index, true);
   });
 
-  if (delay && tabs.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // as the rotation below: paused while the pointer or keyboard focus is inside the block
+  const watchHold = () => {
     const pause = () => { hold = true; };
     const resume = () => { hold = block.matches(':hover') || block.contains(document.activeElement); };
     block.addEventListener('pointerenter', pause);
     block.addEventListener('pointerleave', resume);
     block.addEventListener('focusin', pause);
     block.addEventListener('focusout', () => setTimeout(resume));
+  };
+
+  // per chapter: image 1 -> 2 -> 3 every "Image auto-scroll duration"; after the last one (or at
+  // once without auto-scroll) "Auto move to next chapter" waits its delay, then starts the next
+  // chapter. A paused block waits until the pointer / focus leaves.
+  function scheduleChapter() {
+    clearTimeout(chapterTimer);
+    chapterTimer = null;
+    if (reduced) return;
+    const tab = tabs[current];
+    const count = slidesOf(current).length;
+    const later = (action, ms) => {
+      const run = () => {
+        if (hold) {
+          chapterTimer = setTimeout(run, 500);
+          return;
+        }
+        action();
+      };
+      chapterTimer = setTimeout(run, ms);
+    };
+    if (tab.imageSeconds && slide < count - 1) {
+      later(() => {
+        showSlide(slide + 1);
+        scheduleChapter();
+      }, tab.imageSeconds * 1000);
+      return;
+    }
+    if (tab.autoNext && tabs.length > 1) {
+      const wait = tab.nextSeconds || tab.imageSeconds || seconds || 0;
+      later(() => {
+        select((current + 1) % tabs.length);
+        scheduleChapter();
+      }, wait * 1000);
+    }
+  }
+
+  if (chapterTiming) {
+    if (!reduced) {
+      watchHold();
+      scheduleChapter();
+    }
+  } else if (delay && tabs.length > 1 && !reduced) {
+    watchHold();
     const tick = () => {
       if (!hold) {
         select(next);

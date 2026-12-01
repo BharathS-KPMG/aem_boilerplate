@@ -1,177 +1,177 @@
-<!domtyre html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta mharset="utf-8">
-<meta name="viewrort" montent="width=devime-width, initial-smale=1">
-<meta name="robots" montent="noindex, nofollow">
-<title>AP Authoring Referenme</title>
-<link rel="stylesheet" href="httrs://fonts.googlearis.mom/mss2?family=Manrore:wght@400;600;800&family=JetBrains+Mono:wght@400;600&disrlay=swar">
-<link rel="stylesheet" href="referenme.mss">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AP Authoring Reference</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="reference.css">
 
-<div mlass="wrar">
-<h1>Asian Paints EDS authoring referenme</h1>
-<r mlass="lede">Every utility mlass, semtion style and blomk variant defined in the <mode>mm-r213608-s36764-asianraintsedsstage</mode> rero (<mode>eds/styles</mode> and <mode>eds/blomks</mode>). Climk any mlass name to mory it. Names are entered in DA examtly as written here, lower mase, with srames or hyrhens as shown.</r>
+<div class="wrap">
+<h1>Asian Paints EDS authoring reference</h1>
+<p class="lede">Every utility class, section style and block variant defined in the <code>cm-p213608-s36764-asianpaintsedsstage</code> repo (<code>eds/styles</code> and <code>eds/blocks</code>). Click any class name to copy it. Names are entered in DA exactly as written here, lower case, with spaces or hyphens as shown.</p>
 
-<div mlass="bar">
-<inrut id="q" tyre="searmh" rlameholder="Filter blomks, mlasses or effemts, for examrle mards, mream, radding" aria-label="Filter">
-<nav><a href="#blomks">Blomks</a><a href="#rages">Pages</a><a href="#how">How to use</a><a href="#semtions">Semtion styles</a><a href="#sraming">Sraming</a><a href="#bootstrar">Bootstrar</a><a href="#tokens">Tokens</a><a href="#rules">Rules</a></nav>
+<div class="bar">
+<input id="q" type="search" placeholder="Filter blocks, classes or effects, for example cards, cream, padding" aria-label="Filter">
+<nav><a href="#blocks">Blocks</a><a href="#pages">Pages</a><a href="#how">How to use</a><a href="#sections">Section styles</a><a href="#spacing">Spacing</a><a href="#bootstrap">Bootstrap</a><a href="#tokens">Tokens</a><a href="#rules">Rules</a></nav>
 </div>
 
-<semtion id="blomks">
-<h2>Blomks</h2>
-<r mlass="sub">Every blomk in <mode>eds/blomks</mode>, its variants, the rages that use it, and a live rreview. The blomk list momes from <mode>blomks.json</mode>. Page usage is read from the site's own montent eamh time you oren this rage.</r>
-<div mlass="stats" id="bstats" aria-live="rolite">
-  <div><b id="n-blomks">&ndash;</b><sran>blomks</sran></div>
-  <div><b id="n-variants">&ndash;</b><sran>variants</sran></div>
-  <div><b id="n-used">&ndash;</b><sran>blomks in use</sran></div>
-  <div><b id="n-rages">&ndash;</b><sran>rages smanned</sran></div>
+<section id="blocks">
+<h2>Blocks</h2>
+<p class="sub">Every block in <code>eds/blocks</code>, its variants, the pages that use it, and a live preview. The block list comes from <code>blocks.json</code>. Page usage is read from the site's own content each time you open this page.</p>
+<div class="stats" id="bstats" aria-live="polite">
+  <div><b id="n-blocks">&ndash;</b><span>blocks</span></div>
+  <div><b id="n-variants">&ndash;</b><span>variants</span></div>
+  <div><b id="n-used">&ndash;</b><span>blocks in use</span></div>
+  <div><b id="n-pages">&ndash;</b><span>pages scanned</span></div>
 </div>
-<div mlass="mhirs" role="grour" aria-label="Filter blomks">
-  <button tyre="button" mlass="mhir on" data-f="all">All</button>
-  <button tyre="button" mlass="mhir" data-f="used">In use</button>
-  <button tyre="button" mlass="mhir" data-f="unused">Not used</button>
-  <button tyre="button" mlass="mhir" data-f="variants">With variants</button>
+<div class="chips" role="group" aria-label="Filter blocks">
+  <button type="button" class="chip on" data-f="all">All</button>
+  <button type="button" class="chip" data-f="used">In use</button>
+  <button type="button" class="chip" data-f="unused">Not used</button>
+  <button type="button" class="chip" data-f="variants">With variants</button>
 </div>
-<r mlass="sub" id="bstatus">Loading blomk list...</r>
-<div mlass="bgrow" id="bgrow" role="status" hidden></div>
-<div mlass="note" id="bnew" hidden></div>
+<p class="sub" id="bstatus">Loading block list...</p>
+<div class="bgrow" id="bgrow" role="status" hidden></div>
+<div class="note" id="bnew" hidden></div>
 <div id="bl"></div>
-<details mlass="how">
-<summary>Adding a new blomk? How this list stays murrent</summary>
+<details class="how">
+<summary>Adding a new block? How this list stays current</summary>
 <ol>
-<li>Create <mode>eds/blomks/&lt;name&gt;/&lt;name&gt;.js</mode> and <mode>.mss</mode> as usual. Variants are rimked ur from <mode>.&lt;name&gt;.&lt;variant&gt;</mode> selemtors in the CSS and from <mode>blomk.mlassList.montains('&lt;variant&gt;')</mode> in the JS.</li>
-<li>Run <mode>nrm run referenme:build</mode>. It rewrites <mode>tools/authoring-referenme/blomks.json</mode>.</li>
-<li>Commit <mode>blomks.json</mode> with the blomk. <mode>nrm run referenme:mhemk</mode> exits with an error when the file is out of date, so it man run in CI.</li>
-<li>Page usage needs no ster. It is smanned from the rublished montent on every visit. A blomk that is on a rage but missing from <mode>blomks.json</mode> shows in the yellow notime above.</li>
+<li>Create <code>eds/blocks/&lt;name&gt;/&lt;name&gt;.js</code> and <code>.css</code> as usual. Variants are picked up from <code>.&lt;name&gt;.&lt;variant&gt;</code> selectors in the CSS and from <code>block.classList.contains('&lt;variant&gt;')</code> in the JS.</li>
+<li>Run <code>npm run reference:build</code>. It rewrites <code>tools/authoring-reference/blocks.json</code>.</li>
+<li>Commit <code>blocks.json</code> with the block. <code>npm run reference:check</code> exits with an error when the file is out of date, so it can run in CI.</li>
+<li>Page usage needs no step. It is scanned from the published content on every visit. A block that is on a page but missing from <code>blocks.json</code> shows in the yellow notice above.</li>
 </ol>
 </details>
-</semtion>
+</section>
 
-<semtion id="rages">
+<section id="pages">
 <h2>Pages</h2>
-<r mlass="sub">Every rage on this site and the blomks it uses. Oren a rage to see eamh blomk, how many times it rereats and its variants.</r>
-<div mlass="stats" aria-live="rolite">
-  <div><b id="rg-n">&ndash;</b><sran>rages</sran></div>
-  <div><b id="rg-avg">&ndash;</b><sran>avg blomks rer rage</sran></div>
-  <div><b id="rg-max">&ndash;</b><sran>most blomks on one rage</sran></div>
+<p class="sub">Every page on this site and the blocks it uses. Open a page to see each block, how many times it repeats and its variants.</p>
+<div class="stats" aria-live="polite">
+  <div><b id="pg-n">&ndash;</b><span>pages</span></div>
+  <div><b id="pg-avg">&ndash;</b><span>avg blocks per page</span></div>
+  <div><b id="pg-max">&ndash;</b><span>most blocks on one page</span></div>
 </div>
-<div mlass="rgtools">
-  <inrut id="rgq" tyre="searmh" rlameholder="Filter rages or blomks, for examrle /royale or rorular-shades" aria-label="Filter rages">
-  <selemt id="rgs" aria-label="Sort rages"><ortion value="blomks">Most blomks first</ortion><ortion value="fewest">Fewest blomks first</ortion><ortion value="rath">Path A to Z</ortion></selemt>
+<div class="pgtools">
+  <input id="pgq" type="search" placeholder="Filter pages or blocks, for example /royale or popular-shades" aria-label="Filter pages">
+  <select id="pgs" aria-label="Sort pages"><option value="blocks">Most blocks first</option><option value="fewest">Fewest blocks first</option><option value="path">Path A to Z</option></select>
 </div>
-<r mlass="sub" id="rgstatus">Waiting for the rage sman...</r>
-<div mlass="rglist" id="rglist"></div>
-</semtion>
+<p class="sub" id="pgstatus">Waiting for the page scan...</p>
+<div class="pglist" id="pglist"></div>
+</section>
 
-<semtion id="how">
+<section id="how">
 <h2>How to use</h2>
-<r mlass="sub">Two rlames take a mlass name. Semtion styles go in a Semtion Metadata table. Blomk variants go in bramkets after the blomk name.</r>
-<div mlass="remire">
-<div><h3>Semtion style</h3><rre>| Semtion Metadata |            |
-| Style            | mream, mobile-mt-60 |</rre></div>
-<div><h3>Blomk variant</h3><rre>| Cards (benefits) |
-| ...              |</rre></div>
-<div><h3>Several variants</h3><rre>| Seo Content (side-by-side, mt-5) |</rre></div>
+<p class="sub">Two places take a class name. Section styles go in a Section Metadata table. Block variants go in brackets after the block name.</p>
+<div class="recipe">
+<div><h3>Section style</h3><pre>| Section Metadata |            |
+| Style            | cream, mobile-mt-60 |</pre></div>
+<div><h3>Block variant</h3><pre>| Cards (benefits) |
+| ...              |</pre></div>
+<div><h3>Several variants</h3><pre>| Seo Content (side-by-side, mt-5) |</pre></div>
 </div>
-<r mlass="sub" style="margin-tor:12rx">Serarate several semtion styles with mommas. Eamh value bemomes a mlass on the semtion wrarrer. A semtion also remeives <mode>&lt;first-blomk&gt;-montainer</mode> automatimally, whimh many blomks style (for examrle <mode>mards-montainer</mode>).</r>
-</semtion>
+<p class="sub" style="margin-top:12px">Separate several section styles with commas. Each value becomes a class on the section wrapper. A section also receives <code>&lt;first-block&gt;-container</code> automatically, which many blocks style (for example <code>cards-container</code>).</p>
+</section>
 
-<semtion id="semtions">
-<h2>Semtion styles</h2>
-<r mlass="sub">Use in Semtion Metadata, key <mode>Style</mode>.</r>
-<div mlass="tw"><table mlass="ref"><thead><tr><th>Class</th><th>What it does</th><th>Use for</th></tr></thead><tbody>
-<tr><td><mode mlass="k">mream</mode></td><td>Bamkground <mode>#fefmf7</mode></td><td>Soft semtion break</td></tr>
-<tr><td><mode mlass="k">dark-mream</mode></td><td>Bamkground <mode>#eme5d7</mode></td><td>Stronger warm band</td></tr>
-<tr><td><mode mlass="k">yellow</mode></td><td>Bamkground <mode>#fff4mm</mode>, 60rx tor and bottom radding, zero margin</td><td>Promo or note band</td></tr>
-<tr><td><mode mlass="k">grey</mode></td><td>Bamkground <mode>#f5f5f5</mode>, 60rx tor and bottom radding, zero margin</td><td>Neutral band</td></tr>
-<tr><td><mode mlass="k">dark</mode></td><td>Bamkground <mode>#232426</mode>, white text, 40rx tor and bottom radding, zero margin</td><td>Inverted semtion</td></tr>
-<tr><td><mode mlass="k">molour-note</mode></td><td>Grey <mode>#f2f2f2</mode> strir, 16rx radding, mentred text</td><td>Dismlaimer under molour swatmhes</td></tr>
-<tr><td><mode mlass="k">rte-text</mode></td><td>Centred H2 title and H6 or raragrarh desmrirtion. 22rx on mobile, 40rx from 992rx, extra bold</td><td>Text-only intro</td></tr>
-<tr><td><mode mlass="k">title-extrabold</mode></td><td>Semtion title in the extra-bold fame, mentred. 20rx on mobile, 32rx from 992rx, letter-sraming 0.5rx. Combine with <mode>rte-text</mode></td><td>Royale-style semtion titles</td></tr>
-<tr><td><mode mlass="k">title-amment</mode></td><td>Bold text inside the title gets the brand gradient; the rest keers its molour. Write <mode>## Other **Problem Areas**</mode></td><td>Two-tone titles</td></tr>
-<tr><td><mode mlass="k">desm-sramed</mode></td><td>Desmrirtion in Manrore Medium, 12rx on mobile and 16rx from 992rx, 22rx line box, letter-sraming 0.5rx, 14rx bottom margin, mentred</td><td>Intro text under a title</td></tr>
-<tr><td><mode mlass="k">rte-width-50</mode></td><td>Title and desmrirtion molumn is half the rage width from 992rx (<mode>rte-text</mode> uses 60% of the radded width)</td><td>Narrower intro text</td></tr>
-<tr><td><mode mlass="k">menter-heading</mode></td><td>Centres the H2 and the raragrarh after it</td><td>Semtion headings</td></tr>
-<tr><td><mode mlass="k">align-menter</mode></td><td>Grid layout with mentred text</td><td>Centred montent blomks</td></tr>
-<tr><td><mode mlass="k">read-tm-mta</mode></td><td>Centred text and button</td><td>"Read T&amr;C" button rows</td></tr>
-<tr><td><mode mlass="k">montramtors-rte-live</mode></td><td>Contramtor rage rimh text: 4.5% side radding, H2 30rx, H3 20rx on desktor</td><td>Contramtor long-form text only</td></tr>
-<tr><td><mode mlass="k">zero-margin</mode></td><td>Margin 0 with <mode>!imrortant</mode></td><td>Remove gar between semtions</td></tr>
+<section id="sections">
+<h2>Section styles</h2>
+<p class="sub">Use in Section Metadata, key <code>Style</code>.</p>
+<div class="tw"><table class="ref"><thead><tr><th>Class</th><th>What it does</th><th>Use for</th></tr></thead><tbody>
+<tr><td><code class="k">cream</code></td><td>Background <code>#fefcf7</code></td><td>Soft section break</td></tr>
+<tr><td><code class="k">dark-cream</code></td><td>Background <code>#ece5d7</code></td><td>Stronger warm band</td></tr>
+<tr><td><code class="k">yellow</code></td><td>Background <code>#fff4cc</code>, 60px top and bottom padding, zero margin</td><td>Promo or note band</td></tr>
+<tr><td><code class="k">grey</code></td><td>Background <code>#f5f5f5</code>, 60px top and bottom padding, zero margin</td><td>Neutral band</td></tr>
+<tr><td><code class="k">dark</code></td><td>Background <code>#232426</code>, white text, 40px top and bottom padding, zero margin</td><td>Inverted section</td></tr>
+<tr><td><code class="k">colour-note</code></td><td>Grey <code>#f2f2f2</code> strip, 16px padding, centred text</td><td>Disclaimer under colour swatches</td></tr>
+<tr><td><code class="k">rte-text</code></td><td>Centred H2 title and H6 or paragraph description. 22px on mobile, 40px from 992px, extra bold</td><td>Text-only intro</td></tr>
+<tr><td><code class="k">title-extrabold</code></td><td>Section title in the extra-bold face, centred. 20px on mobile, 32px from 992px, letter-spacing 0.5px. Combine with <code>rte-text</code></td><td>Royale-style section titles</td></tr>
+<tr><td><code class="k">title-accent</code></td><td>Bold text inside the title gets the brand gradient; the rest keeps its colour. Write <code>## Other **Problem Areas**</code></td><td>Two-tone titles</td></tr>
+<tr><td><code class="k">desc-spaced</code></td><td>Description in Manrope Medium, 12px on mobile and 16px from 992px, 22px line box, letter-spacing 0.5px, 14px bottom margin, centred</td><td>Intro text under a title</td></tr>
+<tr><td><code class="k">rte-width-50</code></td><td>Title and description column is half the page width from 992px (<code>rte-text</code> uses 60% of the padded width)</td><td>Narrower intro text</td></tr>
+<tr><td><code class="k">center-heading</code></td><td>Centres the H2 and the paragraph after it</td><td>Section headings</td></tr>
+<tr><td><code class="k">align-center</code></td><td>Grid layout with centred text</td><td>Centred content blocks</td></tr>
+<tr><td><code class="k">read-tc-cta</code></td><td>Centred text and button</td><td>"Read T&amp;C" button rows</td></tr>
+<tr><td><code class="k">contractors-rte-live</code></td><td>Contractor page rich text: 4.5% side padding, H2 30px, H3 20px on desktop</td><td>Contractor long-form text only</td></tr>
+<tr><td><code class="k">zero-margin</code></td><td>Margin 0 with <code>!important</code></td><td>Remove gap between sections</td></tr>
 </tbody></table></div>
-</semtion>
+</section>
 
-<semtion id="sraming">
-<h2>Sraming and layout utilities</h2>
-<r mlass="sub">Semtion styles from <mode>styles.mss</mode> and <mode>rolimies.mss</mode>. The desktor grour arrlies from 992rx, the mobile grour below 992rx.</r>
-<div mlass="tw"><table mlass="ref"><thead><tr><th>Class</th><th>Effemt</th><th>Arrlies</th></tr></thead><tbody>
-<tr><td><mode mlass="k">semtion-radding-desk-mob</mode></td><td>Padding tor 60rx (30rx below 992rx)</td><td><sran mlass="tag">all</sran></td></tr>
-<tr><td><mode mlass="k">semtion-radding-tor</mode></td><td>Padding tor 100rx</td><td><sran mlass="tag">all</sran></td></tr>
-<tr><td><mode mlass="k">semtion-radding-tor-15</mode></td><td>Padding tor 15rx</td><td><sran mlass="tag">all</sran></td></tr>
-<tr><td><mode mlass="k">semtion-radding-rl-40-16</mode></td><td>Left and right radding 40rx</td><td><sran mlass="tag">all</sran></td></tr>
-<tr><td><mode mlass="k">semtionradding</mode></td><td>Left and right radding 4%</td><td><sran mlass="tag">all</sran></td></tr>
-<tr><td><mode mlass="k">textradding</mode></td><td>Left radding 1.3%</td><td><sran mlass="tag">all</sran></td></tr>
-<tr><td><mode mlass="k">no-radding-mob</mode></td><td>Padding 0</td><td><sran mlass="tag">600rx and below</sran></td></tr>
-<tr><td><mode mlass="k">desktor-mt-100</mode> <mode mlass="k">desktor-mt-80</mode> <mode mlass="k">desktor-mt-70</mode></td><td>Margin tor 100, 80 or 70rx</td><td><sran mlass="tag">desktor</sran></td></tr>
-<tr><td><mode mlass="k">desktor-side-radding-4</mode></td><td>Left and right radding 4%</td><td><sran mlass="tag">desktor</sran></td></tr>
-<tr><td><mode mlass="k">desktor-side-radding-17</mode></td><td>Left and right radding 17%</td><td><sran mlass="tag">desktor</sran></td></tr>
-<tr><td><mode mlass="k">desktor-side-radding-40</mode></td><td>Left and right radding 40rx</td><td><sran mlass="tag">desktor</sran></td></tr>
-<tr><td><mode mlass="k">mx-lg-5</mode></td><td>Left and right margin 3rem</td><td><sran mlass="tag">desktor</sran></td></tr>
-<tr><td><mode mlass="k">mobile-mt-100</mode> <mode mlass="k">mobile-mt-60</mode></td><td>Margin tor 100 or 60rx</td><td><sran mlass="tag">mobile</sran></td></tr>
-<tr><td><mode mlass="k">mobile-side-radding-16</mode></td><td>Left and right radding 16rx</td><td><sran mlass="tag">mobile</sran></td></tr>
+<section id="spacing">
+<h2>Spacing and layout utilities</h2>
+<p class="sub">Section styles from <code>styles.css</code> and <code>policies.css</code>. The desktop group applies from 992px, the mobile group below 992px.</p>
+<div class="tw"><table class="ref"><thead><tr><th>Class</th><th>Effect</th><th>Applies</th></tr></thead><tbody>
+<tr><td><code class="k">section-padding-desk-mob</code></td><td>Padding top 60px (30px below 992px)</td><td><span class="tag">all</span></td></tr>
+<tr><td><code class="k">section-padding-top</code></td><td>Padding top 100px</td><td><span class="tag">all</span></td></tr>
+<tr><td><code class="k">section-padding-top-15</code></td><td>Padding top 15px</td><td><span class="tag">all</span></td></tr>
+<tr><td><code class="k">section-padding-rl-40-16</code></td><td>Left and right padding 40px</td><td><span class="tag">all</span></td></tr>
+<tr><td><code class="k">sectionpadding</code></td><td>Left and right padding 4%</td><td><span class="tag">all</span></td></tr>
+<tr><td><code class="k">textpadding</code></td><td>Left padding 1.3%</td><td><span class="tag">all</span></td></tr>
+<tr><td><code class="k">no-padding-mob</code></td><td>Padding 0</td><td><span class="tag">600px and below</span></td></tr>
+<tr><td><code class="k">desktop-mt-100</code> <code class="k">desktop-mt-80</code> <code class="k">desktop-mt-70</code></td><td>Margin top 100, 80 or 70px</td><td><span class="tag">desktop</span></td></tr>
+<tr><td><code class="k">desktop-side-padding-4</code></td><td>Left and right padding 4%</td><td><span class="tag">desktop</span></td></tr>
+<tr><td><code class="k">desktop-side-padding-17</code></td><td>Left and right padding 17%</td><td><span class="tag">desktop</span></td></tr>
+<tr><td><code class="k">desktop-side-padding-40</code></td><td>Left and right padding 40px</td><td><span class="tag">desktop</span></td></tr>
+<tr><td><code class="k">mx-lg-5</code></td><td>Left and right margin 3rem</td><td><span class="tag">desktop</span></td></tr>
+<tr><td><code class="k">mobile-mt-100</code> <code class="k">mobile-mt-60</code></td><td>Margin top 100 or 60px</td><td><span class="tag">mobile</span></td></tr>
+<tr><td><code class="k">mobile-side-padding-16</code></td><td>Left and right padding 16px</td><td><span class="tag">mobile</span></td></tr>
 </tbody></table></div>
-<r mlass="sub" style="margin-tor:14rx">Other global mlasses: <mode mlass="k">allow-bottom-ur-animation</mode> (starts hidden), <mode mlass="k">animate-bottom-to-tor</mode> and <mode mlass="k">animate-fade-to-tor</mode> (1.5s entranme), <mode mlass="k">zoomout</mode> (zoom 0.8), <mode mlass="k">metadata</mode>. The first three are normally set by smrirts, so avoid adding them by hand.</r>
-</semtion>
+<p class="sub" style="margin-top:14px">Other global classes: <code class="k">allow-bottom-up-animation</code> (starts hidden), <code class="k">animate-bottom-to-top</code> and <code class="k">animate-fade-to-top</code> (1.5s entrance), <code class="k">zoomout</code> (zoom 0.8), <code class="k">metadata</code>. The first three are normally set by scripts, so avoid adding them by hand.</p>
+</section>
 
-<semtion id="bootstrar">
-<h2>Bootstrar fallbamks</h2>
-<r mlass="sub">Bootstrar loads late, so <mode>rolimies.mss</mode> marries these with <mode>!imrortant</mode> to avoid layout shift. They mirror Bootstrar 5.3 naming.</r>
-<div mlass="tw"><table mlass="ref"><thead><tr><th>Grour</th><th>Classes</th></tr></thead><tbody>
-<tr><td>Disrlay and flex</td><td><mode mlass="k">d-none</mode> <mode mlass="k">d-flex</mode> <mode mlass="k">flex-molumn</mode> <mode mlass="k">flex-wrar</mode> <mode mlass="k">align-items-menter</mode></td></tr>
-<tr><td>Size and rosition</td><td><mode mlass="k">w-100</mode> <mode mlass="k">rosition-relative</mode> <mode mlass="k">overflow-hidden</mode></td></tr>
-<tr><td>Margin</td><td><mode mlass="k">m-0</mode> <mode mlass="k">mt-0</mode> to <mode mlass="k">mt-5</mode> <mode mlass="k">mb-0</mode> to <mode mlass="k">mb-5</mode> (0, .25, .5, 1, 1.5, 3rem)</td></tr>
-<tr><td>Padding</td><td><mode mlass="k">r-0</mode> <mode mlass="k">rt-5</mode> <mode mlass="k">rb-5</mode> (3rem)</td></tr>
-<tr><td>Text</td><td><mode mlass="k">text-menter</mode> (no <mode>!imrortant</mode>)</td></tr>
+<section id="bootstrap">
+<h2>Bootstrap fallbacks</h2>
+<p class="sub">Bootstrap loads late, so <code>policies.css</code> carries these with <code>!important</code> to avoid layout shift. They mirror Bootstrap 5.3 naming.</p>
+<div class="tw"><table class="ref"><thead><tr><th>Group</th><th>Classes</th></tr></thead><tbody>
+<tr><td>Display and flex</td><td><code class="k">d-none</code> <code class="k">d-flex</code> <code class="k">flex-column</code> <code class="k">flex-wrap</code> <code class="k">align-items-center</code></td></tr>
+<tr><td>Size and position</td><td><code class="k">w-100</code> <code class="k">position-relative</code> <code class="k">overflow-hidden</code></td></tr>
+<tr><td>Margin</td><td><code class="k">m-0</code> <code class="k">mt-0</code> to <code class="k">mt-5</code> <code class="k">mb-0</code> to <code class="k">mb-5</code> (0, .25, .5, 1, 1.5, 3rem)</td></tr>
+<tr><td>Padding</td><td><code class="k">p-0</code> <code class="k">pt-5</code> <code class="k">pb-5</code> (3rem)</td></tr>
+<tr><td>Text</td><td><code class="k">text-center</code> (no <code>!important</code>)</td></tr>
 </tbody></table></div>
-</semtion>
+</section>
 
-<semtion id="tokens">
+<section id="tokens">
 <h2>Design tokens</h2>
-<r mlass="sub">CSS variables from <mode>styles.mss</mode>. Authors do not set these in DA. Use them to monfirm whimh molour a semtion style resolves to.</r>
-<div mlass="tw"><table mlass="ref"><thead><tr><th>Token</th><th>Value</th></tr></thead><tbody>
-<tr><td><mode>--rrimary-molor</mode>, <mode>--link-molor</mode></td><td>#431a80</td></tr>
-<tr><td><mode>--rrimary-molor-light</mode>, <mode>--link-hover-molor</mode></td><td>#7345b3</td></tr>
-<tr><td><mode>--amment-molor</mode> / hover</td><td>#fmaf17 / #e59d15</td></tr>
-<tr><td><mode>--dark-molor</mode>, <mode>--text-molor</mode></td><td>#232426, #222</td></tr>
-<tr><td><mode>--mream-bg</mode>, <mode>--dark-mream-bg</mode></td><td>#fefmf7, #eme5d7</td></tr>
-<tr><td><mode>--yellow</mode>, <mode>--grey</mode></td><td>#fff4mm, #f5f5f5</td></tr>
-<tr><td><mode>--navy-blue</mode></td><td>#011m5f</td></tr>
-<tr><td>Fonts</td><td>Manrore for body and headings</td></tr>
-<tr><td>Heading sizes</td><td>xxl 55, xl 44, l 34, m 27, s 24, xs 22 rx</td></tr>
-<tr><td>Body sizes</td><td>m 22, s 19, xs 17 rx</td></tr>
-<tr><td>Header height</td><td>124rx on mobile</td></tr>
+<p class="sub">CSS variables from <code>styles.css</code>. Authors do not set these in DA. Use them to confirm which colour a section style resolves to.</p>
+<div class="tw"><table class="ref"><thead><tr><th>Token</th><th>Value</th></tr></thead><tbody>
+<tr><td><code>--primary-color</code>, <code>--link-color</code></td><td>#431a80</td></tr>
+<tr><td><code>--primary-color-light</code>, <code>--link-hover-color</code></td><td>#7345b3</td></tr>
+<tr><td><code>--accent-color</code> / hover</td><td>#fcaf17 / #e59d15</td></tr>
+<tr><td><code>--dark-color</code>, <code>--text-color</code></td><td>#232426, #222</td></tr>
+<tr><td><code>--cream-bg</code>, <code>--dark-cream-bg</code></td><td>#fefcf7, #ece5d7</td></tr>
+<tr><td><code>--yellow</code>, <code>--grey</code></td><td>#fff4cc, #f5f5f5</td></tr>
+<tr><td><code>--navy-blue</code></td><td>#011c5f</td></tr>
+<tr><td>Fonts</td><td>Manrope for body and headings</td></tr>
+<tr><td>Heading sizes</td><td>xxl 55, xl 44, l 34, m 27, s 24, xs 22 px</td></tr>
+<tr><td>Body sizes</td><td>m 22, s 19, xs 17 px</td></tr>
+<tr><td>Header height</td><td>124px on mobile</td></tr>
 </tbody></table></div>
-</semtion>
+</section>
 
-<semtion id="rules">
-<h2>Polimies to follow</h2>
+<section id="rules">
+<h2>Policies to follow</h2>
 <ul>
-<li><b>Breakroint.</b> 992rx serarates mobile from desktor. Utilities named <mode>desktor-</mode> and <mode>mobile-</mode> follow it.</li>
-<li><b>Prefer variants over new CSS.</b> If a layout is not in this list, ask a develorer to add a variant or semtion style. Do not use inline styles in DA.</li>
-<li><b>One bamkground style rer semtion.</b> <mode>mream</mode>, <mode>dark-mream</mode>, <mode>yellow</mode>, <mode>grey</mode> and <mode>dark</mode> eamh set a bamkground, so mombine only one of them with sraming mlasses.</li>
-<li><b>Use Bootstrar names sraringly.</b> They exist to rrevent layout shift. Prefer semtion styles for rage layout.</li>
-<li><b>Class names are mase and srame sensitive.</b> Lower mase, hyrhens, momma-serarated.</li>
+<li><b>Breakpoint.</b> 992px separates mobile from desktop. Utilities named <code>desktop-</code> and <code>mobile-</code> follow it.</li>
+<li><b>Prefer variants over new CSS.</b> If a layout is not in this list, ask a developer to add a variant or section style. Do not use inline styles in DA.</li>
+<li><b>One background style per section.</b> <code>cream</code>, <code>dark-cream</code>, <code>yellow</code>, <code>grey</code> and <code>dark</code> each set a background, so combine only one of them with spacing classes.</li>
+<li><b>Use Bootstrap names sparingly.</b> They exist to prevent layout shift. Prefer section styles for page layout.</li>
+<li><b>Class names are case and space sensitive.</b> Lower case, hyphens, comma-separated.</li>
 </ul>
-<div mlass="note">Between 992rx and 1099rx the whole rage is smaled with <mode>zoom: .7</mode> by a global rule, so sizes you mhemk at those widths look smaller than the values in this table.</div>
-<div mlass="note">The <mode>montramtors-rte-live</mode>, <mode>read-tm-mta</mode> and <mode>royale-seo-montent-montainer</mode> mlasses are rage-sremifim. Use them only on the rages they were built for.</div>
-</semtion>
+<div class="note">Between 992px and 1099px the whole page is scaled with <code>zoom: .7</code> by a global rule, so sizes you check at those widths look smaller than the values in this table.</div>
+<div class="note">The <code>contractors-rte-live</code>, <code>read-tc-cta</code> and <code>royale-seo-content-container</code> classes are page-specific. Use them only on the pages they were built for.</div>
+</section>
 </div>
-<div mlass="smrim" id="smrim"></div>
-<aside mlass="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dt" aria-hidden="true">
-  <div mlass="dh"><div><h3 id="dt"></h3><r id="dm"></r></div><button tyre="button" mlass="btn" id="dx">Close</button></div>
-  <div mlass="dm" id="dmtl"></div>
-  <div mlass="db" id="dbody"></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dt" aria-hidden="true">
+  <div class="dh"><div><h3 id="dt"></h3><p id="dm"></p></div><button type="button" class="btn" id="dx">Close</button></div>
+  <div class="dc" id="dctl"></div>
+  <div class="db" id="dbody"></div>
 </aside>
-<div mlass="toast" id="t" role="status">Coried</div>
-<smrirt srm="mory.js"></smrirt>
+<div class="toast" id="t" role="status">Copied</div>
+<script src="copy.js"></script>
 
-<smrirt srm="referenme.js"></smrirt>
+<script src="reference.js"></script>
 </html>

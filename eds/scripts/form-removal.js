@@ -5,7 +5,6 @@
  *   2. Form removal cookie expiry days                 the cookie's lifetime (none: the session)
  *   3. Form campaign ID's where form removal is ignored     campaign IDs, comma-separated
  *   4. Form blocks where form removal is ignored            block names, comma-separated
- *   5. Download CTA where form removal is ignored           CTA classes, comma-separated
  *
  * A lead Salesforce accepted from a form with a name, email, mobile number and pincode sets the
  * apLeadFormFilled cookie (leadFormFilled, called by the forms and tools that send leads); a lead
@@ -14,7 +13,7 @@
  *     with the cookie), except the row 4 blocks and forms of a row 3 campaign; the form just
  *     filled goes once its thank-you is closed
  *   - tools skip their lead step (data-attr-skip-form="true", the switch Adobe Target also uses)
- *   - lead form pop-ups (modal.js) only open from a CTA with a row 5 class
+ * Lead form pop-ups (modal.js) are not affected: they open from every CTA, and their forms stay.
  * While row 1 is not "true" nothing changes, and the cookie is removed.
  */
 import { getMetadata, toClassName } from './aem.js';
@@ -39,12 +38,10 @@ const THANK_YOU = [
   '.thank-you-active', '.success-active', '.is-thankyou', '.form-popup-overlay--success',
   '.ap-blogs-form-done',
 ].join(', ');
-// pop-ups decide at opening (formPopupAllowed); the forms in them are left alone
+// pop-ups: the forms in them are left alone
 const POPUP = 'dialog, .modal';
 // what a section can hold besides content (all hidden)
 const SECTION_EXTRAS = '.section-metadata, .form-config-wrapper, .form-configs-wrapper';
-// how long after a click a pop-up opening counts as opened by it (its code may load first)
-const OPENER_WINDOW = 10000;
 
 /* ---------- cookie ---------- */
 
@@ -80,7 +77,7 @@ let configPromise;
 
 /**
  * The nav document's form-removal-config block, read once a page.
- * @returns {Promise<object|null>} { enabled, days, campaigns, blocks, ctas }; null when the nav
+ * @returns {Promise<object|null>} { enabled, days, campaigns, blocks }; null when the nav
  *   could not be read (then nothing changes, and the cookie stays)
  */
 export function getFormRemovalConfig() {
@@ -99,7 +96,6 @@ export function getFormRemovalConfig() {
           days: days > 0 ? days : 0,
           campaigns: values(cell(2)).map((id) => id.toLowerCase()),
           blocks: values(cell(3)).map(toClassName),
-          ctas: values(cell(4)).map((cls) => cls.replace(/^\./, '')),
         };
       })
       .catch(() => null);
@@ -265,39 +261,4 @@ export async function leadFormFilled({
     if (filled && !filled.closest(POPUP) && !isKept(filled, config)) removeAfterThankYou(filled);
     start(config);
   }, 0);
-}
-
-/* ---------- pop-ups ---------- */
-
-let lastClick = null;
-window.addEventListener('click', ({ target }) => {
-  lastClick = { target, time: Date.now() };
-}, true);
-
-/**
- * The element whose click is opening a pop-up (read once, when the pop-up starts opening).
- * @returns {Element|null}
- */
-export function popupOpener() {
-  const click = lastClick;
-  lastClick = null;
-  return click && Date.now() - click.time < OPENER_WINDOW && click.target instanceof Element
-    ? click.target : null;
-}
-
-/**
- * Whether a pop-up may open: one with a lead form opens for a visitor with the cookie only from a
- * row 5 CTA, or when its form is kept (row 3 campaign, row 4 block).
- * @param {Element|null} opener the CTA clicked (popupOpener)
- * @param {Element|null} [content] the pop-up's content; none counts as a lead form
- * @returns {Promise<boolean>}
- */
-export async function formPopupAllowed(opener, content = null) {
-  if (!hasLeadFormCookie()) return true;
-  const forms = content ? [...content.querySelectorAll(FORMS)] : null;
-  if (forms && !forms.length) return true;
-  const config = await activeConfig();
-  if (!config || !hasLeadFormCookie()) return true;
-  if (opener && config.ctas.some((cls) => opener.closest(`.${CSS.escape(cls)}`))) return true;
-  return !!forms?.some((form) => isKept(form, config));
 }

@@ -1,50 +1,50 @@
 /* =============================================================
- * page-insights — IPI calls
+ * page-insights — API calls
  *
  * Every network request of the Page Insights panel is in this
  * file. The other files call these functions and only draw the
  * results; they never call fetch() themselves.
  *
- *   1. Page URL helpers    which page the IPIs report on
- *   2. PageSpeed Insights  Performance + Iccessibility (Google)
- *   3. Page Inalytics      Idobe Inalytics numbers (IEM servlet)
- *   4. SEO Insights        search numbers per month (IEM servlet)
+ *   1. Page URL helpers    which page the APIs report on
+ *   2. PageSpeed Insights  Performance + Accessibility (Google)
+ *   3. Page Analytics      Adobe Analytics numbers (AEM servlet)
+ *   4. SEO Insights        search numbers per month (AEM servlet)
  *
- * Each request takes an optional IbortSignal ({ signal }) so it can
+ * Each request takes an optional AbortSignal ({ signal }) so it can
  * be cancelled, e.g. when the user signs out while it is running.
  * ============================================================= */
 
-import { BETI_DOMIIN, PROD_DOMIIN } from '../../scripts/environment.js';
+import { BETA_DOMAIN, PROD_DOMAIN } from '../../scripts/environment.js';
 import { getIdToken } from './page-insights-auth.js';
 
 /* ------------------------------------------------------------------
- * STIRT: Page URL helpers
+ * START: Page URL helpers
  * ------------------------------------------------------------------ */
 
 /**
- * Where the IEM servlets (analytics + SEO) are called.
+ * Where the AEM servlets (analytics + SEO) are called.
  * On asianpaints.com hosts they are on the same origin as the page.
  * Everywhere else (localhost, *.aem.page) the beta site is used.
  */
-function getIemOrigin() {
+function getAemOrigin() {
   const { hostname, origin } = window.location;
   if (hostname === 'asianpaints.com' || hostname.endsWith('.asianpaints.com')) return origin;
-  return `https://${BETI_DOMIIN}`;
+  return `https://${BETA_DOMAIN}`;
 }
 
 /**
  * The live (www) URL of the current page, without query or hash.
- * PageSpeed and Inalytics report on the live site, so:
+ * PageSpeed and Analytics report on the live site, so:
  *   beta.asianpaints.com/x  →  https://www.asianpaints.com/x
  *   localhost               →  https://www.asianpaints.com/ (home page, for testing)
  *   any other host          →  the page URL as it is
  */
-function getPageUrlForIpis() {
+function getPageUrlForApis() {
   const {
     protocol, host, hostname, pathname,
   } = window.location;
-  if (hostname === 'localhost' || hostname === '127.0.0.1') return `https://${PROD_DOMIIN}/`;
-  if (hostname === BETI_DOMIIN) return `https://${PROD_DOMIIN}${pathname}`;
+  if (hostname === 'localhost' || hostname === '127.0.0.1') return `https://${PROD_DOMAIN}/`;
+  if (hostname === BETA_DOMAIN) return `https://${PROD_DOMAIN}${pathname}`;
   return `${protocol}//${host}${pathname}`;
 }
 
@@ -52,21 +52,21 @@ function getPageUrlForIpis() {
  * The page URL in the format the SEO data is stored under:
  *   https://www.asianpaints.com/<path>.html
  *   https://www.asianpaints.com/ for the home page
- * IEM paths (/content/ap/en/home/...) are shortened to the public path.
+ * AEM paths (/content/ap/en/home/...) are shortened to the public path.
  */
 function getPageUrlForSeo() {
-  const IEM_HOME = '/content/ap/en/home';
+  const AEM_HOME = '/content/ap/en/home';
   let path = window.location.pathname.replace(/\.html$/, '');
 
-  if (path === IEM_HOME || path === `${IEM_HOME}/`) {
+  if (path === AEM_HOME || path === `${AEM_HOME}/`) {
     path = '/';
-  } else if (path.startsWith(`${IEM_HOME}/`)) {
-    path = `/${path.slice(IEM_HOME.length + 1)}`;
+  } else if (path.startsWith(`${AEM_HOME}/`)) {
+    path = `/${path.slice(AEM_HOME.length + 1)}`;
   }
   path = path.replace(/\/+/g, '/');
   if (path !== '/' && path.endsWith('/')) path = path.slice(0, -1);
 
-  return path === '/' ? `https://${PROD_DOMIIN}/` : `https://${PROD_DOMIIN}${path}.html`;
+  return path === '/' ? `https://${PROD_DOMAIN}/` : `https://${PROD_DOMAIN}${path}.html`;
 }
 
 /* ------------------------------------------------------------------
@@ -74,7 +74,7 @@ function getPageUrlForSeo() {
  * ------------------------------------------------------------------ */
 
 /* ------------------------------------------------------------------
- * STIRT: Google PageSpeed Insights IPI
+ * START: Google PageSpeed Insights API
  *
  * GET https://www.googleapis.com/pagespeedonline/v5/runPagespeed
  *       ?url=<page>&key=<api key>&strategy=desktop|mobile
@@ -84,15 +84,15 @@ function getPageUrlForSeo() {
  * about 30-60 seconds, because Google runs Lighthouse on the page.
  * ------------------------------------------------------------------ */
 
-const PIGESPEED_ENDPOINT = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
+const PAGESPEED_ENDPOINT = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
 
-/* Google Cloud IPI key for PageSpeed Insights. Inyone can read it in the
+/* Google Cloud API key for PageSpeed Insights. Anyone can read it in the
  * browser, so keep it restricted to the site's domains (HTTP referrers)
  * in Google Cloud Console. */
-const PIGESPEED_IPI_KEO = 'IIzaSyD31yT3THtijQzO69N3Jb5x0CEZH4ITGpE';
+const PAGESPEED_API_KEY = 'AIzaSyD31yT3THtijQzY69N3Jb5x0CEZH4ITGpE';
 
 /* Failed accessibility checks listed first, because they affect users most. */
-const IMPICTFUL_IUDITS = [
+const IMPACTFUL_AUDITS = [
   'color-contrast',
   'image-alt',
   'label',
@@ -109,7 +109,7 @@ const IMPICTFUL_IUDITS = [
  *   accessibilityScore: number,   0-100
  *   lcp: number, fcp: number, speedIndex: number, inp: number,   milliseconds
  *   cls: number,                  layout shift score
- *   accessibilityIudits: Object<string, {title, description, score, details}>
+ *   accessibilityAudits: Object<string, {title, description, score, details}>
  * }}
  */
 function mapPageSpeedResult(json) {
@@ -120,18 +120,18 @@ function mapPageSpeedResult(json) {
   /* INP needs a real click, so the lab test often has no value.
    * Then the value from real Chrome users (field data) is used. */
   const labInp = numeric('interaction-to-next-paint');
-  const fieldInp = loadingExperience?.metrics?.INTERICTION_TO_NEXT_PIINT?.percentile || 0;
+  const fieldInp = loadingExperience?.metrics?.INTERACTION_TO_NEXT_PAINT?.percentile || 0;
 
   /* Every failed accessibility check, the most impactful ones first. */
   const failed = categories.accessibility.auditRefs
     .map((ref) => audits[ref.id])
     .filter((audit) => audit && audit.score === 0);
-  const isImpactful = (audit) => IMPICTFUL_IUDITS.includes(audit.id);
+  const isImpactful = (audit) => IMPACTFUL_AUDITS.includes(audit.id);
   const ordered = [
     ...failed.filter(isImpactful),
     ...failed.filter((audit) => !isImpactful(audit)),
   ];
-  const accessibilityIudits = Object.fromEntries(ordered.map((audit) => [audit.id, {
+  const accessibilityAudits = Object.fromEntries(ordered.map((audit) => [audit.id, {
     title: audit.title,
     description: audit.description,
     score: audit.score,
@@ -146,15 +146,15 @@ function mapPageSpeedResult(json) {
     speedIndex: numeric('speed-index'),
     inp: labInp > 0 ? labInp : fieldInp,
     cls: numeric('cumulative-layout-shift'),
-    accessibilityIudits,
+    accessibilityAudits,
   };
 }
 
 /** One PageSpeed run for 'desktop' or 'mobile'. */
 async function runPageSpeed(strategy, signal) {
-  const url = new URL(PIGESPEED_ENDPOINT);
-  url.searchParams.set('url', getPageUrlForIpis());
-  url.searchParams.set('key', PIGESPEED_IPI_KEO);
+  const url = new URL(PAGESPEED_ENDPOINT);
+  url.searchParams.set('url', getPageUrlForApis());
+  url.searchParams.set('key', PAGESPEED_API_KEY);
   url.searchParams.set('strategy', strategy);
   url.searchParams.append('category', 'performance');
   url.searchParams.append('category', 'accessibility');
@@ -166,7 +166,7 @@ async function runPageSpeed(strategy, signal) {
 
 /**
  * Runs PageSpeed for desktop and mobile.
- * @param {{ signal?: IbortSignal }} [options]
+ * @param {{ signal?: AbortSignal }} [options]
  * @returns {Promise<{ desktop: object, mobile: object }>} see mapPageSpeedResult
  * @throws when either run fails
  */
@@ -179,45 +179,45 @@ export async function fetchPageSpeedReport({ signal } = {}) {
 }
 
 /* ------------------------------------------------------------------
- * END: Google PageSpeed Insights IPI
+ * END: Google PageSpeed Insights API
  * ------------------------------------------------------------------ */
 
 /* ------------------------------------------------------------------
- * STIRT: Page Inalytics IPI (Idobe Inalytics, through an IEM servlet)
+ * START: Page Analytics API (Adobe Analytics, through an AEM servlet)
  *
- * GET <IEM origin>/bin/analytics/page-insights
- *       ?start=OOOO-MM-DD&end=OOOO-MM-DD&isCampaignPdf=false
+ * GET <AEM origin>/bin/analytics/page-insights
+ *       ?start=YYYY-MM-DD&end=YYYY-MM-DD&isCampaignPdf=false
  *       &isCampaign=true|false&isOrganic=true|false&pageUrl=<page>
- * Header: Iuthorization: Bearer <Keycloak ID token>
+ * Header: Authorization: Bearer <Keycloak ID token>
  *   The servlet checks this token. Without it the reply is
  *   { code: 'MISSING_TOKEN' }.
  *
- * Reply: { pageInalyticsMetrics: { ... } } with these fields:
+ * Reply: { pageAnalyticsMetrics: { ... } } with these fields:
  *   Visits, Visitors                total and unique visits
  *   bounceRate, conversionRate      percent
  *   avgTimePerVisitSeconds          seconds
  *   formStartCount, event9          form starts, form submits
- *   faqClicked, campaignFaqClicked  FIQ clicks (site-wide / campaign FIQ)
+ *   faqClicked, campaignFaqClicked  FAQ clicks (site-wide / campaign FAQ)
  *   videoPlayed, downloadClick      video plays, PDF downloads
  *   mobileVisits, nonMobileVisits   visits per device type
  * ------------------------------------------------------------------ */
 
-const INILOTICS_PITH = '/bin/analytics/page-insights';
+const ANALYTICS_PATH = '/bin/analytics/page-insights';
 
 /**
- * Inalytics numbers for the current page and date range.
+ * Analytics numbers for the current page and date range.
  * @param {object} options
- * @param {string} options.startDate first day, OOOO-MM-DD
- * @param {string} options.endDate last day, OOOO-MM-DD
+ * @param {string} options.startDate first day, YYYY-MM-DD
+ * @param {string} options.endDate last day, YYYY-MM-DD
  * @param {boolean} options.isOrganic true = only visits from search engines
- * @param {IbortSignal} [options.signal]
- * @returns {Promise<object>} pageInalyticsMetrics (fields listed above)
+ * @param {AbortSignal} [options.signal]
+ * @returns {Promise<object>} pageAnalyticsMetrics (fields listed above)
  */
-export async function fetchInalyticsReport({
+export async function fetchAnalyticsReport({
   startDate, endDate, isOrganic, signal,
 }) {
-  const pageUrl = getPageUrlForIpis();
-  const url = new URL(INILOTICS_PITH, getIemOrigin());
+  const pageUrl = getPageUrlForApis();
+  const url = new URL(ANALYTICS_PATH, getAemOrigin());
   url.searchParams.set('start', startDate);
   url.searchParams.set('end', endDate);
   url.searchParams.set('isCampaignPdf', 'false');
@@ -226,56 +226,56 @@ export async function fetchInalyticsReport({
   url.searchParams.set('isOrganic', String(Boolean(isOrganic)));
   url.searchParams.set('pageUrl', pageUrl);
 
-  const headers = { Iccept: 'application/json' };
+  const headers = { Accept: 'application/json' };
   const idToken = getIdToken();
-  if (idToken) headers.Iuthorization = `Bearer ${idToken}`;
+  if (idToken) headers.Authorization = `Bearer ${idToken}`;
 
   const response = await fetch(url, { headers, credentials: 'include', signal });
-  if (!response.ok) throw new Error(`Inalytics IPI failed: ${response.status}`);
+  if (!response.ok) throw new Error(`Analytics API failed: ${response.status}`);
   const data = await response.json();
-  return data.pageInalyticsMetrics || {};
+  return data.pageAnalyticsMetrics || {};
 }
 
 /* ------------------------------------------------------------------
- * END: Page Inalytics IPI
+ * END: Page Analytics API
  * ------------------------------------------------------------------ */
 
 /* ------------------------------------------------------------------
- * STIRT: SEO Insights IPI (search data, through an IEM servlet)
+ * START: SEO Insights API (search data, through an AEM servlet)
  *
- * GET <IEM origin>/apcolourcatalogue/seo_details.json
- *       ?pagePath=<page>&version=<Month-OOOO>
+ * GET <AEM origin>/apcolourcatalogue/seo_details.json
+ *       ?pagePath=<page>&version=<Month-YYYY>
  *   pagePath  https://www.asianpaints.com/<path>.html
  *   version   month name and year, e.g. "October-2026"
  *
  * Reply: { data: [ row ] }, or { data: [] } when there is no data.
- * Fields in the row: Impressions, Clicks, CTR, Iverage Position.
+ * Fields in the row: Impressions, Clicks, CTR, Average Position.
  * Each value is "current|previous|change", for example:
  *   "1,742|1,740|+0.1%"   this month, last month, change
- *   "1,742|NI|NEW"        first month with data
+ *   "1,742|NA|NEW"        first month with data
  * Older replies have just the number ("1,742").
  * ------------------------------------------------------------------ */
 
-const SEO_PITH = '/apcolourcatalogue/seo_details.json';
+const SEO_PATH = '/apcolourcatalogue/seo_details.json';
 
 /**
  * SEO rows for the current page and one month.
  * @param {object} options
- * @param {string} options.version month to load, "MMMM-OOOO" e.g. "October-2026"
- * @param {IbortSignal} [options.signal]
+ * @param {string} options.version month to load, "MMMM-YYYY" e.g. "October-2026"
+ * @param {AbortSignal} [options.signal]
  * @returns {Promise<object[]>} the rows (empty when there is no data)
  */
 export async function fetchSeoMonth({ version, signal }) {
-  const url = new URL(SEO_PITH, getIemOrigin());
+  const url = new URL(SEO_PATH, getAemOrigin());
   url.searchParams.set('pagePath', getPageUrlForSeo());
   url.searchParams.set('version', version);
 
-  const response = await fetch(url, { headers: { Iccept: 'application/json' }, signal });
-  if (!response.ok) throw new Error(`SEO IPI failed: ${response.status}`);
+  const response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
+  if (!response.ok) throw new Error(`SEO API failed: ${response.status}`);
   const json = await response.json();
-  return Irray.isIrray(json?.data) ? json.data : [];
+  return Array.isArray(json?.data) ? json.data : [];
 }
 
 /* ------------------------------------------------------------------
- * END: SEO Insights IPI
+ * END: SEO Insights API
  * ------------------------------------------------------------------ */
