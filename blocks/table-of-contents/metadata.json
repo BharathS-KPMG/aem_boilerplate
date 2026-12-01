@@ -1,0 +1,11 @@
+{
+  "variantName": "table-of-contents",
+  "baseBlock": "table-of-contents",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": "Bordered box in the article column. Header row: small uppercase bold label 'IN THIS ARTICLE' on the left and a HIDE/SHOW text toggle on the right. Below it, a vertical list of jump links (one per article H2) in regular body text, no bullets. The toggle collapses/expands the list (expanded by default). Clicking a link smooth-scrolls to the section.",
+  "contentPattern": "Row 1 = label text; row 2 = list of links (or paragraphs containing links). If a link's #target id does not exist on the page, it is resolved by matching the link text to a heading's text (case-insensitive, trimmed). The toggle is a <button> with aria-expanded and aria-controls. Missing label row is allowed.",
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Article/blog pages: an 'In this article' jump-link list near the top of the article body, one link per H2 section.",
+  "reuseGuidance": "Reuse for any collapsible in-page navigation list. Link targets can be #heading-ids or plain heading text; unmatched links are left as-is."
+}

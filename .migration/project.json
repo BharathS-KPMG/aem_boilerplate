@@ -1,8 +1,10 @@
 {
+  "type": "da",
   "sites": {
     "aem_boilerplate": {
       "previewOrg": "BharathS-KPMG",
-      "previewSite": "aem_boilerplate"
+      "previewSite": "aem_boilerplate",
+      "libraryUrl": "https://main--sta-boilerplate--aemdemos.aem.page/tools/sidekick/library.json"
     }
   }
 }

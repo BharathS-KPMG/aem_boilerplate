@@ -1,0 +1,53 @@
+.cards-promo > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(257px, 1fr));
+  gap: 24px;
+}
+
+.cards-promo .cards-promo-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.cards-promo .cards-promo-card-image {
+  line-height: 0;
+}
+
+.cards-promo .cards-promo-card-image img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.cards-promo .cards-promo-card-image + .cards-promo-card-body {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 48px 24px 24px;
+  color: #fff;
+  background: linear-gradient(to top, rgb(0 0 0 / 70%), rgb(0 0 0 / 0%));
+}
+
+.cards-promo .cards-promo-card-no-image .cards-promo-card-body {
+  padding: 24px;
+}
+
+.cards-promo .cards-promo-card-image + .cards-promo-card-body a {
+  color: inherit;
+}
+
+.cards-promo .cards-promo-card-body > :first-child {
+  margin-top: 0;
+}
+
+.cards-promo .cards-promo-card-body > :last-child {
+  margin-bottom: 0;
+}
+
+.cards-promo .cards-promo-card-eyebrow,
+.cards-promo .cards-promo-card-cta {
+  text-transform: uppercase;
+}

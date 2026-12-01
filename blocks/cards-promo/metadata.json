@@ -1,0 +1,11 @@
+{
+  "variantName": "cards-promo",
+  "baseBlock": "cards",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": "Single tall portrait photo card used as a promo teaser. Eyebrow (small uppercase), title and CTA overlaid at the bottom of the image in white over a dark gradient for legibility; CTA is an uppercase text link/button. Rounded corners.",
+  "contentPattern": "One row per card: cell 1 = image, cell 2 = text (eyebrow p, heading, link). Several rows render as a grid of promo cards. A missing image renders the text as a plain card; a missing CTA is allowed.",
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Sidebar or in-article promo teaser linking to a product or catalogue page (e.g. 'Royale Play special effects for the interior').",
+  "reuseGuidance": "Use for image-led teaser cards with overlaid text. For cards with text below the image use the base cards block."
+}

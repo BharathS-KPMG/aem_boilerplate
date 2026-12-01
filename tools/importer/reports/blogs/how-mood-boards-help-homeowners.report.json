@@ -1,0 +1,26 @@
+{
+  "status": "success",
+  "url": "https://beta.asianpaints.com/blogs/how-mood-boards-help-homeowners.html",
+  "path": "blogs/how-mood-boards-help-homeowners",
+  "timestamp": "2026-11-24T08:23:26.573Z",
+  "title": "How Mood Boards Help Homeowners Design Better | Asian Paints",
+  "template": "blog-article",
+  "blocks": [
+    "table-of-contents",
+    "columns",
+    "columns",
+    "columns",
+    "columns",
+    "columns",
+    "columns",
+    "columns",
+    "columns",
+    "columns",
+    "columns",
+    "columns",
+    "accordion-faq",
+    "cards-promo",
+    "cards-inspiration-popular"
+  ],
+  "importScript": "159482bd7e62"
+}

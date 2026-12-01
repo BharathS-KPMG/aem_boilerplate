@@ -1,0 +1,42 @@
+.table-of-contents {
+  border: 1px solid currentcolor;
+  padding: 16px 24px;
+}
+
+.table-of-contents .table-of-contents-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.table-of-contents .table-of-contents-label {
+  margin: 0;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.table-of-contents .table-of-contents-toggle {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.table-of-contents .table-of-contents-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.table-of-contents .table-of-contents-list[hidden] {
+  display: none;
+}
+
+.table-of-contents .table-of-contents-list li + li {
+  margin-top: 8px;
+}
