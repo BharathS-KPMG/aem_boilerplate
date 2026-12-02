@@ -668,3 +668,104 @@ main > .section > .expert-tips-wrapper:has(> .expert-tips.blogs-preview-variant)
 /* stylelint-enable no-descending-specificity */
 
 /* ==================== blogs-preview-variant : end ==================== */
+
+/* ==================== blogs-revamp : start ==================== */
+
+/* grouped by part of the tip, like the variant above */
+/* stylelint-disable no-descending-specificity */
+
+/* the "Expert Tip" box inside a blog article (Blogs-Revamp PDP design, values estimated from the
+   Figma): bulb in a soft orange circle, title and text in a cream box with an orange left border.
+   It spans the article column; the blog layout (table-of-contents sidebar) sets the page gutter,
+   and outside it the block's usual wrapper insets apply. Overrides the card-rail grid above. */
+.expert-tips:is(.blogs-revamp, .blogs-revamp) {
+  --revamp-bg: #fff6ec;
+  --revamp-accent: #e8763a;
+  --revamp-icon-bg: #fde6cf;
+  --revamp-ink: #1f1f1f;
+  --revamp-text: #3d3d3d;
+  --revamp-link: #c2410c;
+
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin: 0 0 40px;
+  padding: 18px 20px;
+  border-left: 3px solid var(--revamp-accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--revamp-bg);
+  color: var(--revamp-text);
+  font-family: var(--body-font-family, manrope, manrope-fallback, sans-serif);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.expert-tips:is(.blogs-revamp, .blogs-revamp) .expert-tips-revamp-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--revamp-icon-bg);
+  color: var(--revamp-accent);
+}
+
+.expert-tips:is(.blogs-revamp, .blogs-revamp) .expert-tips-revamp-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.expert-tips:is(.blogs-revamp, .blogs-revamp) .expert-tips-revamp-title {
+  margin: 5px 0 8px;
+  color: var(--revamp-ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* paragraphs never carry a top margin, so the editor's per-paragraph wrappers change nothing */
+.expert-tips:is(.blogs-revamp, .blogs-revamp) .expert-tips-revamp-content p {
+  margin: 0 0 10px;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.expert-tips:is(.blogs-revamp, .blogs-revamp) .expert-tips-revamp-content ul,
+.expert-tips:is(.blogs-revamp, .blogs-revamp) .expert-tips-revamp-content ol {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.expert-tips:is(.blogs-revamp, .blogs-revamp) .expert-tips-revamp-content li {
+  margin: 4px 0;
+}
+
+.expert-tips:is(.blogs-revamp, .blogs-revamp) .expert-tips-revamp-content strong {
+  color: var(--revamp-ink);
+  font-weight: 600;
+}
+
+.expert-tips:is(.blogs-revamp, .blogs-revamp) .expert-tips-revamp-content a:any-link {
+  color: var(--revamp-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (width >= 992px) {
+  .expert-tips:is(.blogs-revamp, .blogs-revamp) {
+    gap: 16px;
+    margin-bottom: 56px;
+    padding: 20px 28px 16px 20px;
+  }
+}
+
+/* stylelint-enable no-descending-specificity */
+
+/* ==================== blogs-revamp : end ==================== */

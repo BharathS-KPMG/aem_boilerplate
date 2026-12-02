@@ -21,6 +21,12 @@
  *                      "Topic | Topic"), a clamped description, "Read more" + a save heart; the
  *                      title's last word (or the bold words) in the brand gradient. The CSS
  *                      orders the card and draws the heart, so it also works without this JS
+ *   blogs-revamp        (also: blogs-revamp) the "Expert Tip" box inside a blog article
+ *                      (Blogs-Revamp PDP design): bulb icon, title and text in a cream box with an
+ *                      orange left border; no cards, no slider. Rows (label | value):
+ *                        Title   | Expert Tip          (default when empty)
+ *                        Content | the tip: paragraphs, lists, links
+ *                      Without labels: a first bold-only line or heading is the title.
  */
 import { createOptimizedPicture } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
@@ -49,6 +55,8 @@ const ICONS = {
   next: { viewBox: '0 0 36 36', paths: [RING, 'M18 24L24 18L18 12', 'M12 18H24'] },
   external: 'M7 17L17 7M9 7h8v8',
   heart: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z',
+  // blogs-revamp: the tip's bulb
+  bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z',
 };
 const HEADINGS = 'h1, h2, h3, h4, h5, h6';
 const DESKTOP_MEDIA = '(min-width: 992px)';
@@ -304,7 +312,64 @@ async function setupSwiper(viewport, controls) {
   controls.hidden = swiper.isLocked;
 }
 
+/* ==================== blogs-revamp : start ==================== */
+// the variant's class (blogs-revamp accepted too) and its row labels, lower-cased
+const REVAMP_CLASSES = ['blogs-revamp'];
+const REVAMP_TITLE_LABELS = ['title', 'block title', 'heading', 'tip title'];
+const REVAMP_CONTENT_LABELS = ['content', 'text', 'tip', 'description'];
+const REVAMP_DEFAULT_TITLE = 'Expert Tip';
+
+/**
+ * blogs-revamp: the "Expert Tip" box of a blog article. Title | … and Content | … rows; a block
+ * without labels takes a first bold-only line (or heading) as its title. Not an article section,
+ * so the blog's "In this article" list leaves it out.
+ */
+function decorateRevampTip(block) {
+  let titleRow = null;
+  let contentRow = null;
+  const loose = [];
+  [...block.children].forEach((row) => {
+    const cells = [...row.children];
+    const label = cells.length > 1 ? text(cells[0]).toLowerCase() : '';
+    if (!titleRow && REVAMP_TITLE_LABELS.includes(label)) titleRow = row;
+    else if (!contentRow && REVAMP_CONTENT_LABELS.includes(label)) contentRow = row;
+    else loose.push(...cells);
+  });
+
+  let title = titleRow ? text(titleRow.children[1]) : '';
+  let parts = contentRow ? cellBlocks(contentRow.children[1]) : [];
+  if (!contentRow) {
+    parts = loose.flatMap((cell) => cellBlocks(cell));
+    const first = parts[0];
+    const boldOnly = first?.matches('p') && first.children.length === 1
+      && first.firstElementChild.matches('strong, b') && text(first) === text(first.firstElementChild);
+    if (first && (first.matches(HEADINGS) || boldOnly)) {
+      if (!title) title = text(first);
+      parts = parts.slice(1);
+    }
+  }
+
+  const icon = el('span', 'expert-tips-revamp-icon');
+  icon.append(createIcon('bulb'));
+  const body = el('div', 'expert-tips-revamp-body');
+  const heading = el('p', 'expert-tips-revamp-title', title || REVAMP_DEFAULT_TITLE);
+  if (titleRow) moveInstrumentation(titleRow, heading);
+  const content = el('div', 'expert-tips-revamp-content');
+  if (contentRow) moveInstrumentation(contentRow, content);
+  content.append(...parts);
+  body.append(heading, content);
+
+  block.setAttribute('role', 'note');
+  block.setAttribute('aria-label', heading.textContent);
+  block.replaceChildren(icon, body);
+}
+/* ==================== blogs-revamp : end ==================== */
+
 export default function decorate(block) {
+  if (REVAMP_CLASSES.some((name) => block.classList.contains(name))) {
+    decorateRevampTip(block);
+    return;
+  }
   instances += 1;
   const id = `expert-tips-${instances}`;
   const blog = block.classList.contains('blogs-preview-variant');
