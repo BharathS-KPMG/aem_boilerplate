@@ -109,9 +109,27 @@
 /*
  * Page layout for blog articles (strictly-blocks rule: lives with the block that needs it).
  * From 900px the page becomes two columns: every section on the left, the section holding this
- * block on the right, sticky while the article scrolls. On mobile the section stays in place,
- * after the article header.
+ * block on the right. On mobile the section stays in place, after the article header.
+ * It sits under the site's fixed header: sticky offsets use --header-height (else --nav-height),
+ * and main's own top margin (the header offset) is left alone. Side gutters follow the
+ * production pages: 16px on mobile, 40px on desktop. --blog-gutter tells the other blog blocks
+ * (article-header) how far to bleed to the screen edge.
  */
+main:has(.table-of-contents.sidebar) {
+  --blog-gutter: 16px;
+  --blog-sticky-top: calc(var(--header-height, var(--nav-height, 0px)) + 16px);
+}
+
+main:has(.table-of-contents.sidebar) > .section > div {
+  max-width: none;
+  padding-inline: var(--blog-gutter);
+}
+
+/* whatever follows the list (the enquiry form Fragment block) on mobile */
+main > .section:has(.table-of-contents.sidebar) > :not(.table-of-contents-wrapper) {
+  margin: 32px 0 0;
+}
+
 @media (width >= 900px) {
   .table-of-contents.sidebar {
     padding-top: 24px;
@@ -126,14 +144,16 @@
   }
 
   main:has(.table-of-contents.sidebar) {
+    --blog-gutter: 0px;
+
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
     column-gap: 40px;
     align-items: start;
     box-sizing: border-box;
-    max-width: 1380px;
-    margin: 0 auto;
-    padding: 24px 32px 0;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 24px 40px 0;
   }
 
   main:has(.table-of-contents.sidebar) > .section {
@@ -143,25 +163,23 @@
   }
 
   main:has(.table-of-contents.sidebar) > .section > div {
-    max-width: none;
     margin: 0;
-    padding: 0;
   }
 
   main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) {
     position: sticky;
-    top: 16px;
+    top: var(--blog-sticky-top);
     grid-column: 2;
     grid-row: 1 / span 60;
     margin: 0;
   }
 
   /*
-   * With more below the list (the enquiry form fragment), the column is taller than the screen:
-   * it runs the full height of the article instead, the list scrolls away and the last part
-   * (the form) stays in view.
+   * With more below the list (the enquiry form Fragment block), the column is taller than the
+   * screen: it runs the full height of the article instead, the list scrolls away and the last
+   * part (the form) stays in view under the header.
    */
-  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar):has(.section) {
+  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar):has(> :not(.table-of-contents-wrapper)) {
     position: static;
     align-self: stretch;
     display: flex;
@@ -169,16 +187,9 @@
     gap: 40px;
   }
 
-  /* a fragment lands inside the section's default-content wrapper (or straight in the section) */
-  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > :has(> .section),
-  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > .section {
+  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > :not(.table-of-contents-wrapper):last-child {
     position: sticky;
-    top: 16px;
+    top: var(--blog-sticky-top);
     margin: 0;
   }
-}
-
-/* the enquiry form fragment below the list on mobile */
-main > .section:has(.table-of-contents.sidebar) .section {
-  margin: 32px 0 0;
 }

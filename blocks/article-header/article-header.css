@@ -9,8 +9,10 @@
   --ah-radius: 8px;
 
   position: relative;
-  margin: 0 -24px;
-  padding: 24px 24px 20px;
+
+  /* full width on mobile: bleed over the page gutter set by the blog layout (table-of-contents) */
+  margin: 0 calc(-1 * var(--blog-gutter, 0px));
+  padding: 24px 16px 20px;
   background: var(--ah-bg);
   color: var(--ah-ink);
   font-family: manrope, manrope-fallback, sans-serif;
@@ -78,7 +80,7 @@
 /* hero image: full bleed on mobile */
 .article-header .article-header-media {
   position: relative;
-  margin: 0 -24px;
+  margin: 0 -16px;
 }
 
 .article-header .article-header-media picture,
@@ -104,7 +106,7 @@
 .article-header.no-image .article-header-actions {
   position: static;
   flex-direction: row;
-  padding: 0 24px;
+  padding: 0;
 }
 
 .article-header .article-header-action {
