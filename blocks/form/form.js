@@ -1,7 +1,6 @@
-/* eslint-disable */
-﻿/*
+/*
 ** Authoring format **
-Form block (ported from the Asian Paints EDS project; variants: white, blue, diwali, vertical)
+Form block
 Row 1, col 1–3 → used for form-description-cell
 Row 2, col 1–4 → used as form-field-label
 Row 2, col 5 → used as submit button label
@@ -70,25 +69,18 @@ Row 3, col 1-2 → BH Interested campaign ID (to pass as form parameter campaign
 Two variant: White form, Blue form
 */
 
-// PORTED FROM THE ASIAN PAINTS EDS PROJECT (blocks/form) START
-// The project's shared scripts (lead submit, analytics, pixels, environment) are loaded when the
-// site has them; on a site without them (this workspace) the calls are no-ops, so the form
-// renders and validates but nothing is submitted. On the EDS project this behaves as the
-// original static imports did. Only this block of lines differs from the project's form.js.
+// Shared project scripts (lead submit, analytics, pixels). This repo doesn't have them, so they're
+// loaded only when present: without them the form renders and validates but submits nothing.
+// On the EDS project this behaves like the static imports. Only these lines differ from stage.
 const projectScripts = {};
+/* eslint-disable import/no-unresolved -- these scripts exist only on the EDS project */
 const projectReady = Promise.all([
-  // eslint-disable-next-line import/no-unresolved
   import('../../scripts/form-submit-common.js'),
-  // eslint-disable-next-line import/no-unresolved
   import('../../scripts/analytics_1.js'),
-  // eslint-disable-next-line import/no-unresolved
   import('../../scripts/third-party-pixels.js'),
-  // eslint-disable-next-line import/no-unresolved
-  import('../../scripts/environment.js'),
-].map((p) => p.catch(() => ({})))).then(([submit, analytics, pixels, environment]) => {
-  Object.assign(projectScripts, {
-    submit, analytics, pixels, environment,
-  });
+/* eslint-enable import/no-unresolved */
+].map((p) => p.catch(() => ({})))).then(([submit, analytics, pixels]) => {
+  Object.assign(projectScripts, { submit, analytics, pixels });
 });
 const later = (mod, name) => (...args) => projectReady
   .then(() => projectScripts[mod]?.[name]?.(...args));
@@ -101,13 +93,6 @@ const pushAdobeFormEvents = later('analytics', 'pushAdobeFormEvents');
 const firePixelConversion = later('pixels', 'firePixelConversion');
 const fallbackDigitalData = {};
 const getDigitalData = () => projectScripts.analytics?.getDigitalData?.() || fallbackDigitalData;
-// DIWALI THEME START
-// `form diwali` variant: black festive card with a gold heading. To remove the
-// theme, search this file and form.css for "DIWALI THEME" and delete each
-// marked block (marker lines included).
-const STATIC_DOMAIN = 'static.asianpaints.com';
-// DIWALI THEME END
-// PORTED FROM THE ASIAN PAINTS EDS PROJECT (blocks/form) END
 
 // Thank-you "Book FREE site visit" CTA — label + banner title used for
 // custom_cta_click (event132). parentTitle (eVar67) must be the banner
@@ -128,8 +113,8 @@ let ERROR_DOWNLOAD_LINK = '';
 let THANK_YOU_TWO_DESKTOP = '';
 let THANK_YOU_TWO_MOB = '';
 
-let formName = "";
-let campaignId = "";
+let formName = '';
+let campaignId = '';
 let formNodePath = '';
 let bhInterestedCampaignId = '';
 let formStarted = false;
@@ -217,20 +202,19 @@ function applyConsentLinkAttributes(container) {
 
       const parentTitle = small || large || '';
 
-      pushAdobeCtaClickEvent ({
-        event : 'cta_link_text',
+      pushAdobeCtaClickEvent({
+        event: 'cta_link_text',
         parentTitle,
         cta: link.textContent?.trim(),
-        destinationUrl : link ? link.href : ''
-      })
-
+        destinationUrl: link ? link.href : '',
+      });
     };
 
     // Open on pointerdown so it fires before any layout shift (blur
     // validation error line, GTM injection) can move the link out from
     // under the pointer and make the click miss.
     link.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;          // primary button only
+      if (e.button !== 0) return; // primary button only
       link.dataset.opened = 'true';
       setTimeout(() => { delete link.dataset.opened; }, 300);
       open(e);
@@ -332,8 +316,8 @@ function findNearestFormConfigBlock(block) {
   while (previous) {
     const candidate = previous.querySelector?.('.form-config, .form-configs');
     if (
-      candidate &&
-      !previous.classList.contains('form-banner-container')
+      candidate
+      && !previous.classList.contains('form-banner-container')
     ) {
       return candidate;
     }
@@ -344,8 +328,8 @@ function findNearestFormConfigBlock(block) {
   while (next) {
     const candidate = next.querySelector?.('.form-config, .form-configs');
     if (
-      candidate &&
-      !next.classList.contains('form-banner-container')
+      candidate
+      && !next.classList.contains('form-banner-container')
     ) {
       return candidate;
     }
@@ -403,7 +387,7 @@ function extractFormConfig(block) {
   // Prioritize utm_campaign from URL over configured campaign ID
   const urlParams = new URLSearchParams(window.location.search);
   const utmCampaign = urlParams.get('utm_campaign');
-  
+
   campaignId = utmCampaign || configuredCampaignId;
   formNodePath = configuredNodePath;
   bhInterestedCampaignId = configuredBhInterestedCampaignId;
@@ -413,7 +397,6 @@ function extractFormConfig(block) {
  * Ensure bootstrap utility classes where useful
  */
 function applyBootstrapHelpers(block) {
-  const section = block.closest('.section.form-container');
   const wrapper = block.closest('.form-wrapper');
 
   // section?.classList.add('bg-transparent');
@@ -618,12 +601,9 @@ function createDefaultField(cell, rowIdx, cellIdx, labelText, placeholderText) {
   const label = document.createElement('label');
   label.className = 'form-field-label';
   label.setAttribute('for', inputId);
-  const displayLabel =
-    lowerLabel.includes('phone') || lowerLabel.includes('mobile')
-      ? 'Mobile Number'
-      : lowerLabel.includes('pincode') || lowerLabel.includes('pin')
-        ? 'PIN Code'
-        : (labelText || placeholderText);
+  let displayLabel = labelText || placeholderText;
+  if (lowerLabel.includes('phone') || lowerLabel.includes('mobile')) displayLabel = 'Mobile Number';
+  else if (isPincode) displayLabel = 'PIN Code';
 
   label.innerHTML = `${displayLabel}<span class="form-field-required">*</span>`;
 
@@ -631,7 +611,6 @@ function createDefaultField(cell, rowIdx, cellIdx, labelText, placeholderText) {
   let inputType = 'text';
 
   if (labelText) {
-    const lowerLabel = labelText.toLowerCase();
     if (lowerLabel.includes('phone') || lowerLabel.includes('mobile')) {
       inputType = 'tel';
     } else if (lowerLabel.includes('email')) {
@@ -648,7 +627,6 @@ function createDefaultField(cell, rowIdx, cellIdx, labelText, placeholderText) {
   input.noValidate = true;
 
   const errorEl = createErrorMessageElement();
-
 
   const updateFieldState = () => {
     const isFocused = document.activeElement === input;
@@ -1150,11 +1128,10 @@ function createCloseButton(labelText) {
 }
 
 function trackInterestCTA(currentCampaignId, currentFormName) {
-
   pushAdobeFormEvents({
     formCampaignId: currentCampaignId,
     formName: currentFormName,
-    event : 'Form_thank_you_pop_up'
+    event: 'Form_thank_you_pop_up',
   });
 }
 
@@ -1171,7 +1148,7 @@ function trackExploreNowCTA(ctaLink) {
     cta: 'Explore now',
     parentTitle: bannerTitle,
     destinationUrl: ctaLink,
-    event : 'cta_link_text'
+    event: 'cta_link_text',
   });
 }
 
@@ -1213,20 +1190,22 @@ function createThankYouScreen(block, row) {
       cta: 'Explore now',
       parentTitle: THANK_YOU_BANNER_TITLE,
       destinationUrl: cta.href,
-      event : 'custom_cta_click'
+      event: 'custom_cta_click',
     });
   });
 
   const ins = document.createElement('a');
   ins.className = 'intereseted-cta';
+  // eslint-disable-next-line no-script-url -- placeholder href; the click handler does the work
   ins.href = 'javascript:void(0)';
   ins.setAttribute('aria-label', 'Yes I am Interseted');
   ins.addEventListener('click', () => {
     trackInterestCTA(bhInterestedCampaignId, formName);
-    //Added chnages for form submission on click of interested CTA and BHPS campaignID need to pass
+    // Added chnages for form submission on click of interested CTA and BHPS campaignID need to pass
     submitLeadFromForm(row, {
       resourcePath: row.getAttribute('data-attr-resourcePath') || formNodePath || window.location.pathname || '',
-      campaignId: bhInterestedCampaignId});
+      campaignId: bhInterestedCampaignId,
+    });
     const parent = ins.closest('.form-popup-overlay');
     if (!parent) return;
 
@@ -1335,7 +1314,7 @@ function createErrorScreen(block) {
     pushAdobeCtaClickEvent({
       destinationUrl: cta.getAttribute('href') || '',
       title: cta.textContent.trim(),
-      parentTitle: parentTitle,
+      parentTitle,
       event: 'custom_cta_click',
     });
   });
@@ -1344,7 +1323,7 @@ function createErrorScreen(block) {
     const href = e.currentTarget.getAttribute('href') || '';
     const pdfName = href.split('/').pop().replace(/\.[^.]+$/, '') || e.currentTarget.textContent.trim();
     pushAdobeCtaClickEvent({
-      event: 'download_form_pdf', cta: e.currentTarget.textContent.trim() || '', destinationUrl: href, title: pdfName
+      event: 'download_form_pdf', cta: e.currentTarget.textContent.trim() || '', destinationUrl: href, title: pdfName,
     });
   });
 
@@ -1395,7 +1374,7 @@ function getDisclaimerAnswer(form, radioName, checkboxName) {
   }
 
   const checkbox = form.querySelector(`[name="${checkboxName}"]`);
-  return checkbox ? (checkbox.checked ? 'Yes' : 'No') : 'No';
+  return checkbox?.checked ? 'Yes' : 'No';
 }
 
 function trackFormSubmission(form) {
@@ -1408,27 +1387,27 @@ function trackFormSubmission(form) {
   const contruction = getDisclaimerAnswer(form, 'NEW_CUSTOM_CHECKBOX_customer_response_one', 'constructionWorkGoingOn');
   const localpainter = getDisclaimerAnswer(form, 'NEW_CUSTOM_CHECKBOX_customer_response_two', 'localPainterHired');
   const formData = {
-    "formName": formName,
-    "campaignId": campaignId,
+    formName,
+    campaignId,
     // Send explicit 'unchecked' (not undefined) so eVar108 always reflects the
     // undefined-filter. QA relies on the presence of the value for reporting.
-    "whatsappOptIn": isWhatsappChecked ? 'checked' : 'unchecked',
-    "contruction": contruction,
-    "localpainter": localpainter,
+    whatsappOptIn: isWhatsappChecked ? 'checked' : 'unchecked',
+    contruction,
+    localpainter,
     // Spec field — see lead-form.js for rationale. Default 'both'.
-    "dataDestination": form.dataset?.dataDestination || 'both'
+    dataDestination: form.dataset?.dataDestination || 'both',
   };
   getDigitalData().form = formData;
 
   pushAdobeFormEvents({
     formCampaignId: campaignId,
-    formName: formName,
-    event : 'form_submit',
+    formName,
+    event: 'form_submit',
     whatsappOptIn: isWhatsappChecked ? 'checked' : 'unchecked',
     construction: contruction,
     language: 'en',
     localPainter: localpainter,
-    dataDestination: form.dataset?.dataDestination || 'both'
+    dataDestination: form.dataset?.dataDestination || 'both',
   });
   // Mirror to marketing pixels via image beacons — no SDK library load
   firePixelConversion('form_submit', {
@@ -1592,7 +1571,8 @@ function renderForm(block) {
 
     const desktopImgEl = errorImagesCells[0]?.querySelector('img');
     const desktopLinkEl = errorImagesCells[0]?.querySelector('a');
-    const desktopErrorImage = desktopImgEl?.src || desktopLinkEl?.href || errorImagesCells[0]?.textContent?.trim();
+    const desktopErrorImage = desktopImgEl?.src || desktopLinkEl?.href
+      || errorImagesCells[0]?.textContent?.trim();
 
     if (desktopErrorImage) {
       ERROR_DESKTOP_IMAGE = desktopErrorImage;
@@ -1600,7 +1580,8 @@ function renderForm(block) {
 
     const mobileImgEl = errorImagesCells[1]?.querySelector('img');
     const mobileLinkEl = errorImagesCells[1]?.querySelector('a');
-    const mobileErrorImage = mobileImgEl?.src || mobileLinkEl?.href || errorImagesCells[1]?.textContent?.trim();
+    const mobileErrorImage = mobileImgEl?.src || mobileLinkEl?.href
+      || errorImagesCells[1]?.textContent?.trim();
 
     if (mobileErrorImage) {
       ERROR_MOBILE_IMAGE = mobileErrorImage;
@@ -1635,12 +1616,12 @@ function renderForm(block) {
   const inputsGrid = document.createElement('div');
   inputsGrid.className = 'form-inputs-grid';
 
-  for (let i = 0; i < 4; i += 1) {
+  [0, 1, 2, 3].forEach((i) => {
     const labelCell = labelCells[i];
     const inputSourceCell = inputCellsSource[i];
     const content = inputSourceCell?.textContent.trim();
 
-    if (!content) continue;
+    if (!content) return;
 
     const inputCell = document.createElement('div');
     inputCell.className = 'form-input-cell';
@@ -1655,7 +1636,7 @@ function renderForm(block) {
     }
 
     inputsGrid.appendChild(inputCell);
-  }
+  });
 
   const buttonCell = document.createElement('div');
   buttonCell.className = 'form-button-cell';
@@ -1712,13 +1693,13 @@ function renderForm(block) {
   formRow.appendChild(descriptionCell);
   formRow.appendChild(fieldsArea);
 
-  formRow.addEventListener('focusin',  (e) => {
+  formRow.addEventListener('focusin', (e) => {
     if (!formStarted && e.target.tagName === 'INPUT') {
       formStarted = true;
       pushAdobeFormEvents({
         formCampaignId: campaignId,
-        formName: formName,
-        event : 'form_start'
+        formName,
+        event: 'form_start',
       });
       // Mirror to marketing pixels via image beacons — no SDK library load
       firePixelConversion('form_start', {
@@ -1731,13 +1712,13 @@ function renderForm(block) {
   // Spec: form_start must fire when the user clicks ANYWHERE on the form
   // to start (not only when an input gains focus). Guarded by the same
   // formStarted flag so it never double-fires with the focusin handler.
-  formRow.addEventListener('click',  () => {
+  formRow.addEventListener('click', () => {
     if (!formStarted) {
       formStarted = true;
       pushAdobeFormEvents({
         formCampaignId: campaignId,
-        formName: formName,
-        event : 'Form start'
+        formName,
+        event: 'Form start',
       });
       // Mirror to marketing pixels via image beacons — no SDK library load
       firePixelConversion('form_start', {
@@ -1763,21 +1744,7 @@ function renderForm(block) {
   });
 }
 
-// DIWALI THEME START
-// Background art for the `form diwali` card, read by form.css. CSS picks the
-// mobile or desktop image at the 992px layout switch, so each device
-// downloads only one of them.
-function applyDiwaliTheme(block) {
-  const assets = `https://${STATIC_DOMAIN}/content/dam/eds/home-page`;
-  block.style.setProperty('--diwali-form-bg-mobile', `url("${assets}/form-m.png")`);
-  block.style.setProperty('--diwali-form-bg-desktop', `url("${assets}/form-d.png")`);
-}
-// DIWALI THEME END
-
 export default function decorate(block) {
   applyBootstrapHelpers(block);
-  // DIWALI THEME START
-  if (block.classList.contains('diwali')) applyDiwaliTheme(block);
-  // DIWALI THEME END
   renderForm(block);
 }
