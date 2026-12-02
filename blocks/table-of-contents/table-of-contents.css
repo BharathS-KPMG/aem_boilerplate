@@ -125,9 +125,25 @@ main:has(.table-of-contents.sidebar) > .section > div {
   padding-inline: var(--blog-gutter);
 }
 
-/* whatever follows the list (the enquiry form Fragment block) on mobile */
-main > .section:has(.table-of-contents.sidebar) > :not(.table-of-contents-wrapper) {
-  margin: 32px 0 0;
+/*
+ * The sidebar column (this block's section): every block in it, the list, the enquiry form
+ * Fragment and anything authors add below, is stacked with the same gap between them
+ * (--blog-sidebar-gap: 32px on mobile, 40px on desktop), whatever their own margins are.
+ */
+main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) {
+  --blog-sidebar-gap: 32px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--blog-sidebar-gap);
+}
+
+main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > * {
+  margin-block: 0;
+}
+
+main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > :empty {
+  display: none;
 }
 
 @media (width >= 900px) {
@@ -166,7 +182,10 @@ main > .section:has(.table-of-contents.sidebar) > :not(.table-of-contents-wrappe
     margin: 0;
   }
 
+  /* the list alone: the whole column stays in view under the header */
   main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) {
+    --blog-sidebar-gap: 40px;
+
     position: sticky;
     top: var(--blog-sticky-top);
     grid-column: 2;
@@ -175,21 +194,17 @@ main > .section:has(.table-of-contents.sidebar) > :not(.table-of-contents-wrappe
   }
 
   /*
-   * With more below the list (the enquiry form Fragment block), the column is taller than the
-   * screen: it runs the full height of the article instead, the list scrolls away and the last
-   * part (the form) stays in view under the header.
+   * With more blocks below the list (the enquiry form Fragment and any others), the column is
+   * taller than the screen: it runs the full height of the article instead, the blocks above
+   * scroll away and the last one (the form) stays in view under the header.
    */
   main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar):has(> :not(.table-of-contents-wrapper)) {
     position: static;
     align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
   }
 
   main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > :not(.table-of-contents-wrapper):last-child {
     position: sticky;
     top: var(--blog-sticky-top);
-    margin: 0;
   }
 }
