@@ -181,7 +181,6 @@
   gap: 2px;
   padding: 0 4px;
   background: #fff;
-  color: #b0b1b3;
   font-size: 12px;
   font-weight: 500;
   line-height: 18px;
@@ -189,6 +188,7 @@
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.2s ease, visibility 0.2s ease;
+  color: #727578;
 }
 
 .form.block .form-field.show-label .form-field-label {
@@ -377,12 +377,13 @@
 }
 
 .form.block .form-consent-note {
-  color: #8c8e90;
+  /* color: #8c8e90; */
   font-size: 11px;
   line-height: 16.3px;
   max-width: 920px;
   font-weight: 400;
   letter-spacing: .5px;
+  color: #56595C;
 }
 
 .form.block .form-consent-note .form-consent-note-link {
@@ -1339,7 +1340,7 @@
     font-size: inherit;
     line-height: inherit;
     font-weight: inherit;
-    overflow-wrap: break-word;
+    word-wrap: break-word;
     letter-spacing: 0.5px;
   }
 
@@ -1429,7 +1430,7 @@
   font-size: 20px;
   font-weight: 400;
   line-height: 30px;
-  overflow-wrap: break-word;
+  word-wrap: break-word;
   max-width: 90%;
   margin: 15px 0;
 }
@@ -1553,7 +1554,7 @@
     font-size: 18px !important;
     font-weight: 400 !important;
     line-height: 25.8px !important;
-    color: #75787b !important;
+    color: #727578 !important;
     letter-spacing: 0 !important;
   }
 
@@ -1750,7 +1751,7 @@
   font-size: 13px;
   font-weight: 400;
   line-height: 19px;
-  opacity: .6;
+  opacity: .8;
 }
 
 /* Consent note + submit button row (BHPS form only) */
@@ -2547,147 +2548,6 @@
 
 
 /* Variant: pdp-form ends here */
-
-/* DIWALI THEME START
-   Variant: form diwali — black festive card with a gold heading.
-   Background images come from form.js (--diwali-form-bg-mobile,
-   --diwali-form-bg-desktop). To remove the theme, delete everything between
-   the DIWALI THEME markers here and in form.js (marker lines included).
-   :not(.popup-active) keeps the thank-you / error popups on the usual
-   white card. */
-
-/* Card. Mobile art has the rangoli in the top-right corner. */
-.form.block.diwali:not(.popup-active) {
-  border: 0;
-  background: #000 var(--diwali-form-bg-mobile) no-repeat right top / cover;
-}
-
-/* Heading: gold gradient text (mobile gradient; desktop one is in the
-   media query below). text-fill-color (not color) so it wins over the
-   !important heading colours earlier in this file. */
-.form.block.diwali .form-title-small,
-.form.block.diwali .form-title-large {
-  background: linear-gradient(180deg, #fff3a6 17.48%, #f9df7b 30.27%, #e5c25b 57.12%, #f9df7b 62.23%, #fff3a6 76.3%, #f9df7b 91.65%, #b57e10 112.1%);
-  /* stylelint-disable-next-line property-no-vendor-prefix -- Chrome < 120 */
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* !important: the desktop .form-subtitle colour is !important */
-.form.block.diwali .form-subtitle,
-.form.block.diwali .form-subtitle p {
-  color: #feda94 !important;
-}
-
-/* Fields: white outline, label and text. Error borders stay red (!important
-   rule above). */
-.form.block.diwali .form-field-label {
-  background: #000;
-  color: #fff;
-}
-
-/* Solid fill so the background art doesn't show through the fields */
-.form.block.diwali .form-input,
-.form.block.diwali .form-control.form-input,
-.form.block.diwali .form-field.is-focused .form-input,
-.form.block.diwali .form-control.form-input:focus {
-  border-color: #eceff4;
-  background-color: #000;
-  color: #eceff4;
-}
-
-.form.block.diwali .form-input::placeholder {
-  color: #fff;
-  opacity: 0.8;
-}
-
-.form.block.diwali .form-input-prefix {
-  color: #fff;
-}
-
-/* Browser autofill: keep the field black instead of its light fill */
-.form.block.diwali .form-input:autofill {
-  box-shadow: 0 0 0 100px #000 inset;
-  -webkit-text-fill-color: #eceff4;
-  caret-color: #eceff4;
-}
-
-/* Questions, WhatsApp checkbox and consent options */
-.form.block.diwali .disclaimer-group legend,
-.form.block.diwali .form-whatsapp-consent .form-global__custom-label-text,
-.form.block.diwali .form-consent-text {
-  color: #fff;
-}
-
-.form.block.diwali .disclaimer-group .form-global__custom-label-text {
-  color: #fff;
-  opacity: 0.5;
-}
-
-.form.block.diwali .disclaimer-group .form-radio-input__field:checked ~ .form-global__custom-label-text {
-  opacity: 0.8;
-}
-
-.form.block.diwali .form-consent-note .form-consent-note-link {
-  color: #feda94;
-}
-
-@media (width > 991px) {
-  /* Lets the card's background size itself from the card width (cqw) */
-  .form-wrapper:has(> .form.block.diwali) {
-    container-type: inline-size;
-  }
-
-  /* The desktop art (5428 × 1360, ~4:1) places the diyas, swirl and both
-     rangolis for a ~4:1 card, so its width always matches the card. A card
-     taller than 4:1 (most widths up to ~1600px, at most ~15% off) stretches
-     the art to its height rather than cropping the diyas off the left edge.
-     A wider card keeps the art's shape and crops top and bottom, like cover.
-     The first background-size is the fallback for browsers without
-     container units.
-     The black strip on top (45–90% of the width, from 155px down) ends the
-     thread at the mobile-number field: 155px is the card's 35px top padding
-     + first input row (52px) + row gap (42px) + half the second row, so the
-     strip's edge sits behind that solid field. Nothing else of the art is
-     in that strip. */
-  .form.block.diwali:not(.popup-active) {
-    background-image:
-      linear-gradient(90deg, transparent 45%, #000 45% 90%, transparent 90%),
-      var(--diwali-form-bg-desktop);
-    background-position: bottom, center;
-    background-size: 100% calc(100% - 155px), cover;
-    background-size: 100% calc(100% - 155px), 100% max(100%, 100cqw * 1360 / 5428);
-  }
-
-  /* Keep the copy clear of the diyas and the fields (incl. the consent note)
-     clear of both rangolis. The art's bottom rangoli ends at ~41% of the card
-     width and the right one starts at ~92%. Padding is a share of the card;
-     gap and the 30% copy column are shares of the row's inner width (83%),
-     so the fields run from ~42% to ~91% of the card. */
-  .section.form-container .form.block.diwali:not(.blue-form) .form-row {
-    padding-inline: 8% 9%;
-    gap: 11%;
-  }
-
-  .form.block.diwali .form-title-small,
-  .form.block.diwali .form-title-large {
-    background-image: linear-gradient(180deg, #b57e10 -15.77%, #e5c25b -4.26%, #f9df7b 2.13%, #fff3a6 17.48%, #f9df7b 30.27%, #b57e10 46.89%, #e5c25b 57.12%, #f9df7b 62.23%, #fff3a6 76.3%, #f9df7b 91.65%, #b57e10 112.1%);
-  }
-
-  .form.block.diwali .form-title-large {
-    text-wrap: balance;
-  }
-
-  /* ~42px between the two input rows (incl. the error line under each
-     field), as in the design. Makes the card taller so the thread's second
-     loop shows in full between the rows instead of behind the second row. */
-  .form.block.diwali .form-inputs-grid {
-    row-gap: 37px;
-  }
-}
-
-/* DIWALI THEME END */
 
 /* ===== FIX START: img-h thank-you in place of the banner, as on the source ===== */
 
