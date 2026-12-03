@@ -14,3 +14,57 @@ indices:
       robots:
         select: head > meta[name="robots"]
         value: attribute(el, "content")
+
+  # the blog article pages (/blogs/*): one row per published article, from its metadata (the
+  # blog-article template's Metadata rows: Category, Author, Publication Date, Blog Id...) and the
+  # Article Header's Title row; read by the blog listing (category filter, sort by publicationDate)
+  blog-listing:
+    include:
+      - '/blogs/**'
+    exclude:
+      - '/blogs'
+      - '/blogs/index'
+      - '/blogs/fragments/**'
+      - '/blogs/drafts/**'
+      - '/**.json'
+    target: /blogs/query-index.json
+    properties:
+      headline:
+        select: main .article-header > div:first-child > div:nth-child(2)
+        value: textContent(el)
+      title:
+        select: head > meta[property="og:title"]
+        value: attribute(el, "content")
+      description:
+        select: head > meta[name="description"]
+        value: attribute(el, "content")
+      image:
+        select: head > meta[property="og:image"]
+        value: match(attribute(el, "content"), "https:\/\/[^/]+(\/.*)")
+      imageAlt:
+        select: head > meta[property="og:image:alt"]
+        value: attribute(el, "content")
+      category:
+        select: head > meta[name="category"]
+        value: attribute(el, "content")
+      tags:
+        select: head > meta[property="article:tag"]
+        values: attribute(el, "content")
+      author:
+        select: head > meta[name="author"]
+        value: attribute(el, "content")
+      publicationDate:
+        select: head > meta[name="publication-date"]
+        value: attribute(el, "content")
+      blogId:
+        select: head > meta[name="blog-id"]
+        value: attribute(el, "content")
+      template:
+        select: head > meta[name="template"]
+        value: attribute(el, "content")
+      robots:
+        select: head > meta[name="robots"]
+        value: attribute(el, "content")
+      lastModified:
+        select: none
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
