@@ -115,7 +115,9 @@ function trackActive(links, sections) {
     const line = window.innerHeight * 0.4;
     let current = 0;
     blocks.forEach((b, i) => {
-      if (b && b.getBoundingClientRect().top <= line) current = i;
+      // skip sections without layout (hidden/not loaded yet): their rect top is 0
+      if (!b || !b.getClientRects().length) return;
+      if (b.getBoundingClientRect().top <= line) current = i;
     });
     setActive(current);
   }, { rootMargin: '0px 0px -60% 0px', threshold: [0, 1] });
