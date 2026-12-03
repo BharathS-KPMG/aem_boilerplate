@@ -182,7 +182,11 @@ main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) 
     margin: 0;
   }
 
-  /* the list alone: the whole column stays in view under the header */
+  /*
+   * The whole column (the list and the enquiry form Fragment or any blocks below it) stays in
+   * view under the header while the article scrolls. It only moves on, with the page, once the
+   * last section of the article body has scrolled past.
+   */
   main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) {
     --blog-sidebar-gap: 40px;
 
@@ -191,23 +195,5 @@ main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) 
     grid-column: 2;
     grid-row: 1 / span 60;
     margin: 0;
-  }
-
-  /*
-   * With more blocks below the list (the enquiry form Fragment and any others), the column is
-   * taller than the screen: it runs the full height of the article instead. The list stays in
-   * view under the header while the blocks below it (the form) scroll with the page.
-   */
-  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar):has(> :not(.table-of-contents-wrapper)) {
-    position: static;
-    align-self: stretch;
-  }
-
-  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > .table-of-contents-wrapper {
-    position: sticky;
-    top: var(--blog-sticky-top);
-    z-index: 1;
-    align-self: flex-start;
-    width: 100%;
   }
 }
