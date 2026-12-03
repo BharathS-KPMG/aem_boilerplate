@@ -109,19 +109,37 @@ function trackActive(links, sections) {
     if (i === index) a.setAttribute('aria-current', 'true');
     else a.removeAttribute('aria-current');
   });
-  setActive(0);
-  const observer = new IntersectionObserver(() => {
+  // Behaviour on load, while the top of the page (banner) is shown and no section has been
+  // reached yet: true  = the first item is highlighted (current requirement)
+  //                false = nothing is highlighted until a section is reached
+  // UAT may ask for "no default selection on load": set this to false (one-line change).
+  const SELECT_FIRST_ON_LOAD = true;
+  const NONE_REACHED = SELECT_FIRST_ON_LOAD ? 0 : -1;
+
+  const update = () => {
     // the current section: the last one whose top is above 40% of the viewport
     const line = window.innerHeight * 0.4;
-    let current = 0;
+    let current = NONE_REACHED;
     blocks.forEach((b, i) => {
       // skip sections without layout (hidden/not loaded yet): their rect top is 0
       if (!b || !b.getClientRects().length) return;
       if (b.getBoundingClientRect().top <= line) current = i;
     });
     setActive(current);
-  }, { rootMargin: '0px 0px -60% 0px', threshold: [0, 1] });
+  };
+
+  update();
+  // IntersectionObserver only fires on threshold crossings, so layout shifts while the page
+  // loads (banner, images, lazy sections) would leave a stale result: recompute on those too.
+  const observer = new IntersectionObserver(update, {
+    rootMargin: '0px 0px -60% 0px',
+    threshold: [0, 1],
+  });
   blocks.filter(Boolean).forEach((b) => observer.observe(b));
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  window.addEventListener('load', update);
+  if ('ResizeObserver' in window) new ResizeObserver(update).observe(document.body);
 }
 
 /**
