@@ -195,16 +195,19 @@ main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) 
 
   /*
    * With more blocks below the list (the enquiry form Fragment and any others), the column is
-   * taller than the screen: it runs the full height of the article instead, the blocks above
-   * scroll away and the last one (the form) stays in view under the header.
+   * taller than the screen: it runs the full height of the article instead. The list stays in
+   * view under the header while the blocks below it (the form) scroll with the page.
    */
   main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar):has(> :not(.table-of-contents-wrapper)) {
     position: static;
     align-self: stretch;
   }
 
-  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > :not(.table-of-contents-wrapper):last-child {
+  main:has(.table-of-contents.sidebar) > .section:has(.table-of-contents.sidebar) > .table-of-contents-wrapper {
     position: sticky;
     top: var(--blog-sticky-top);
+    z-index: 1;
+    align-self: flex-start;
+    width: 100%;
   }
 }
