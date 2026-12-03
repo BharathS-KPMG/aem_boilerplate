@@ -69,30 +69,11 @@ Row 3, col 1-2 → BH Interested campaign ID (to pass as form parameter campaign
 Two variant: White form, Blue form
 */
 
-// Shared project scripts (lead submit, analytics, pixels). This repo doesn't have them, so they're
-// loaded only when present: without them the form renders and validates but submits nothing.
-// On the EDS project this behaves like the static imports. Only these lines differ from stage.
-const projectScripts = {};
-/* eslint-disable import/no-unresolved -- these scripts exist only on the EDS project */
-const projectReady = Promise.all([
-  import('../../scripts/form-submit-common.js'),
-  import('../../scripts/analytics_1.js'),
-  import('../../scripts/third-party-pixels.js'),
-/* eslint-enable import/no-unresolved */
-].map((p) => p.catch(() => ({})))).then(([submit, analytics, pixels]) => {
-  Object.assign(projectScripts, { submit, analytics, pixels });
-});
-const later = (mod, name) => (...args) => projectReady
-  .then(() => projectScripts[mod]?.[name]?.(...args));
-const submitLeadFromForm = later('submit', 'submitLeadFromForm');
-const checkCookieValues = later('submit', 'checkCookieValues');
-const setFormFieldsToCookie = later('submit', 'setFormFieldsToCookie');
-const trackFormError = later('analytics', 'trackFormError');
-const pushAdobeCtaClickEvent = later('analytics', 'pushAdobeCtaClickEvent');
-const pushAdobeFormEvents = later('analytics', 'pushAdobeFormEvents');
-const firePixelConversion = later('pixels', 'firePixelConversion');
-const fallbackDigitalData = {};
-const getDigitalData = () => projectScripts.analytics?.getDigitalData?.() || fallbackDigitalData;
+import { submitLeadFromForm, checkCookieValues, setFormFieldsToCookie } from '../../scripts/form-submit-common.js';
+import {
+  getDigitalData, trackFormError, pushAdobeCtaClickEvent, pushAdobeFormEvents,
+} from '../../scripts/analytics_1.js';
+import { firePixelConversion } from '../../scripts/third-party-pixels.js';
 
 // Thank-you "Book FREE site visit" CTA — label + banner title used for
 // custom_cta_click (event132). parentTitle (eVar67) must be the banner
