@@ -1,28 +1,22 @@
 /* stylelint-disable no-descending-specificity */
 
 /*
-
  * Asian Paints Wallpaper Collection
  * Faithful port of the "Asian Paints Wallpaper Finder" prototype. Every selector is scoped to the
  * block; the prototype's :root variables and body styles live on the block element itself.
  * Media queries are max-width based as in the source (written in range notation for stylelint).
- 
  */
-
-/* 
 
 @font-face {
   font-family: AP;
   src: url('./ap-font.woff2') format('woff2');
   font-display: swap;
   font-weight: 400 800;
-} */
+}
 
 /* --- Page level: only on pages that contain this block --- */
 
-
 /* the block renders its own header (utility bar + site header), so the site header is hidden */
-
 body:has(.asian-paints-wallpaper-collection.has-own-header) > header {
   display: none;
 }
@@ -96,7 +90,6 @@ html:has(.asian-paints-wallpaper-collection) {
   color: inherit;
 
   /* reset the host site link styles */
-
   text-decoration: underline;
   overflow-wrap: normal;
   transition: none;
@@ -481,6 +474,16 @@ html:has(.asian-paints-wallpaper-collection) {
 
 .asian-paints-wallpaper-collection .recommendations {
   padding-top: 29px;
+}
+
+/* results stay hidden until the visitor submits the form (Show Results = On submit) */
+.asian-paints-wallpaper-collection .recommendations[hidden] {
+  display: none;
+}
+
+/* the results heading takes focus after submit; no focus ring for that programmatic focus */
+.asian-paints-wallpaper-collection .recommendations h2[tabindex='-1']:focus {
+  outline: none;
 }
 
 .asian-paints-wallpaper-collection .recommendation-header {

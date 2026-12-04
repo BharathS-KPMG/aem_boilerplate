@@ -280,3 +280,29 @@ main > .section > div:has(> .tabs-image-carousel) {
 }
 
 /* ===== HEADING END ===== */
+
+
+/* title 32px desktop and mobile 28px for Wallpaper Landing page */
+
+.tabs-image-carousel.wallpaper-lp-font .tabs-image-carousel-heading {
+  color: #232426;
+}
+
+@media (width >=992px) {
+  .tabs-image-carousel.wallpaper-lp-font .tabs-image-carousel-heading {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 41.6px;
+    letter-spacing: 0;
+  }
+
+}
+
+@media (width <=991px) {
+  .tabs-image-carousel.wallpaper-lp-font .tabs-image-carousel-heading {
+    font-size: 24px;
+    line-height: 28.6px;
+    letter-spacing: 0;
+  }
+
+}

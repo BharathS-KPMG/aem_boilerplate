@@ -81,7 +81,7 @@ const ICONS = {
   generate: svg('<rect x="4" y="4" width="16" height="16" rx="3" stroke="#222" stroke-width="1.6"/><path d="M4.5 16.5l4.2-4.2a1.5 1.5 0 0 1 2.1 0l2.4 2.4 1.4-1.4a1.5 1.5 0 0 1 2.1 0l2.8 2.8" stroke="#222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="9" r="1.4" fill="#222"/>', `${P}-btn-icon`),
   prev: svg('<path d="M19 12H5M11 6l-6 6 6 6" stroke="#222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'),
   next: svg('<path d="M5 12h14M13 6l6 6-6 6" stroke="#222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'),
-  heart: svg('<path d="M12 20.3s-7.8-4.6-7.8-10.3A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.8 2.4c0 5.7-7.8 10.3-7.8 10.3z" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>'),
+  heart: svg('<path d="M12 20.3s-7.8-4.6-7.8-10.3A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.8 2.4c0 5.7-7.8 10.3-7.8 10.3z" stroke="#4F5466" stroke-width="1.5" stroke-linejoin="round"/>'),
   share: svg('<circle cx="18" cy="5.5" r="2.5" stroke="#222" stroke-width="1.5"/><circle cx="6" cy="12" r="2.5" stroke="#222" stroke-width="1.5"/><circle cx="18" cy="18.5" r="2.5" stroke="#222" stroke-width="1.5"/><path d="M8.3 10.8l7.4-4.1M8.3 13.2l7.4 4.1" stroke="#222" stroke-width="1.5"/>'),
   download: svg('<path d="M12 4v10M7.5 9.5 12 14l4.5-4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" stroke="#222" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'),
   cart: svg('<circle cx="9" cy="20" r="1" fill="#222"/><circle cx="17" cy="20" r="1" fill="#222"/><path d="M2 3h2l2.4 12.2a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.6L20 7H5.2" stroke="#222" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'),

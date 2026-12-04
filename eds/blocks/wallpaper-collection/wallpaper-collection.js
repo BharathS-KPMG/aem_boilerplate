@@ -8,6 +8,9 @@
  *     greyed out. Applied values show as removable pills and are kept in the address
  *     (?f=collection:replay,medley&design style:floral), as on the source.
  *   - optional Room type options (Room Type 1 / 2 / 3), which switch every card's photo
+ *   - Price (hardcoded; between the Price filter START / END comments): radio options
+ *     < ₹3000 / 5000 / 8000 / 10000 and > ₹20000 on the offer price (else the MRP), last;
+ *     ?price=<3000 in the address (the price-carousel's CTA) chooses that band on load
  *   - sort (popularity, latest, price high to low, low to high), a grid of wallpaper cards (photo,
  *     wishlist heart, name, MRP and offer price, up to three shade dots that switch the photo,
  *     "+more", Add to cart, which becomes a − 1 + quantity stepper), and Load more (100 at a time;
@@ -639,6 +642,32 @@ const copySelection = (selection) => new Map([...selection].map(([g, v]) => [g, 
 const amount = (value) => Number(String(value || '').replace(/[^\d.]/g, '')) || 0;
 const hasDiscount = (discount) => /[1-9]/.test(String(discount || ''));
 
+/* Price filter START (hardcoded, not from DA or the API): radio options under the other filters,
+   on each wallpaper's offer (discounted) price, else its MRP */
+const PRICE_GROUP = 'Price';
+const PRICE_BANDS = [
+  ['< ₹3000', (n) => n < 3000],
+  ['< ₹5000', (n) => n < 5000],
+  ['< ₹8000', (n) => n < 8000],
+  ['< ₹10000', (n) => n < 10000],
+  ['> ₹20000', (n) => n > 20000],
+];
+// the bands a wallpaper's price falls in (none without a price)
+const priceBands = (product) => {
+  const n = amount(product.price) || amount(product.mrp);
+  return n ? PRICE_BANDS.filter(([, inBand]) => inBand(n)).map(([band]) => band) : [];
+};
+// ?price= in the address (the price-carousel's CTA adds its DA Price, e.g. "<3000"): the band
+// with that sign and amount ("<3000", "< ₹3,000"), or with that amount ("3000")
+const PRICE_PARAM = 'price';
+const bandKey = (text) => String(text || '').replace(/[^<>\d]/g, '');
+const linkedPriceBand = () => {
+  const key = bandKey(new URLSearchParams(window.location.search).get(PRICE_PARAM));
+  return key ? PRICE_BANDS.map(([band]) => band)
+    .find((band) => bandKey(band) === key || bandKey(band).slice(1) === key) : undefined;
+};
+/* Price filter END */
+
 export default async function decorate(block) {
   instances += 1;
   const id = `wallpaper-collection-${instances}`;
@@ -889,6 +918,32 @@ export default async function decorate(block) {
     });
     accordion(settings.roomsTitle || 'Room type', false, fieldset);
   }
+
+  /* Price filter START: each wallpaper's price bands as one more filter group, so a band works as
+     the other groups' values do (pills, Clear all, Apply on mobile, the address, greyed out when no
+     wallpaper would match); shown when some wallpaper has a price in a band, open when ?price=
+     chooses a band */
+  const linkedBand = linkedPriceBand();
+  data.products = data.products.map((product) => ({
+    ...product, filters: { ...product.filters, [PRICE_GROUP]: priceBands(product) },
+  }));
+  if (data.products.some((product) => product.filters[PRICE_GROUP].length)) {
+    const fieldset = el('fieldset', 'wallpaper-collection-options wallpaper-collection-price-bands');
+    fieldset.append(el('legend', 'wallpaper-collection-sr-only', PRICE_GROUP));
+    PRICE_BANDS.forEach(([band]) => {
+      const label = el('label', 'wallpaper-collection-option');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = `${id}-price`;
+      input.value = band;
+      input.dataset.group = PRICE_GROUP;
+      label.append(input, el('span', 'wallpaper-collection-radio-mark'), el('span', '', band));
+      fieldset.append(label);
+      options.push(input);
+    });
+    groupCounts.set(PRICE_GROUP, accordion(PRICE_GROUP, Boolean(linkedBand), fieldset));
+  }
+  /* Price filter END */
   panel.append(actions);
 
   // results: Filter button (mobile), pills, sort, grid, load more
@@ -934,6 +989,15 @@ export default async function decorate(block) {
   /* ---- state ---- */
   const products = data.products.map((product, i) => ({ ...product, index: i }));
   let applied = readSelection();
+  /* Price filter START: ?price= chooses its band (over a Price in ?f=), then leaves the address,
+     which keeps the choice in ?f= like the other filters (a later change survives a reload) */
+  if (linkedBand) applied.set(PRICE_GROUP, new Set([linkedBand]));
+  const address = new URL(window.location.href);
+  if (address.searchParams.has(PRICE_PARAM)) {
+    address.searchParams.delete(PRICE_PARAM);
+    window.history.replaceState(window.history.state, '', address.href);
+  }
+  /* Price filter END */
   let draft = copySelection(applied);
   // on mobile every card shows at once (no Load more), as on the source; else the authored page
   const firstPage = () => (MOBILE.matches ? Infinity : config.pageSize);
@@ -1401,6 +1465,9 @@ export default async function decorate(block) {
 
     const { group } = input.dataset;
     if (!draft.has(group)) draft.set(group, new Set());
+    /* Price filter START: a radio group keeps one value */
+    if (input.type === 'radio') draft.get(group).clear();
+    /* Price filter END */
     if (input.checked) draft.get(group).add(input.value);
     else draft.get(group).delete(input.value);
     const filterString = [...draft.entries()]

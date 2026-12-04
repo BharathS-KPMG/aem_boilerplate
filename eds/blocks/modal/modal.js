@@ -4,7 +4,7 @@ import {
   buildBlock, decorateBlock, loadBlock, loadCSS,
 } from '../../scripts/aem.js';
 import { getCookieValues, checkCookieValues } from '../../scripts/form-submit-common.js';
-import { pushAdobeSingleEvent } from '../../scripts/analytics_1.js';
+import { pushAdobeCtaClickEvent, pushAdobeSingleEvent } from '../../scripts/analytics_1.js';
 /*
   This is not a traditional block, so there is no decorate function.
   Instead, links to a /modals/ path are automatically transformed into a modal.
@@ -138,13 +138,27 @@ export async function createModal(contentNodes) {
     phoneNumber.classList.add('mob-num');
     phoneNumber.textContent = displayPhone;
 
+    const trackCallUsClick = (link) => {
+      pushAdobeCtaClickEvent({
+        event: 'cta_link_text',
+        cta: displayPhone,
+        destinationUrl: link.href,
+        parentTitle: dialogContent.querySelector('#let-our-experts-help-you, .let-our-experts-help-you')?.textContent?.trim()
+          || dialogContent.querySelector('form')?.dataset.formName
+          || 'lead-form',
+      });
+    };
+
     phoneLink.append(phoneIcon, phoneNumber);
+    phoneLink.addEventListener('click', () => trackCallUsClick(phoneLink));
     iconWrapper.append(phoneLink);
 
     if (isLeaveSoonModal) {
       callUsText.innerHTML = `${titleText} <a class="call-us-number" href="tel:${telPhone}"> ${displayPhone}
   </a>
 `;
+      const leaveSoonLink = callUsText.querySelector('a.call-us-number');
+      leaveSoonLink.addEventListener('click', () => trackCallUsClick(leaveSoonLink));
     } else {
       callUsText.replaceChildren(titleSpan, iconWrapper);
     }
@@ -390,6 +404,11 @@ export async function createModal(contentNodes) {
         }
       }
 
+      // a pop-up every page has (header CTA, exit intent, leave soon), not a page block's: its
+      // lead counts for form removal on the pages whose own forms don't (scripts/form-removal.js)
+      dialog.toggleAttribute('data-sitewide-popup', !!options.sitewide);
+      // a pop-up a tool opens for its lead: a "Tool Form" for analytics (scripts/form-removal.js)
+      dialog.toggleAttribute('data-tool-popup', !!options.tool);
       dialog.show();
       block.classList.add('modal-open');
       if (isLeaveSoonModal) {

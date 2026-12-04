@@ -1732,9 +1732,8 @@ function getHomepageExperience() {
   const journey = journeyMatch ? decodeURIComponent(journeyMatch[1]).trim() : '';
   let journeyData = {};
   try { journeyData = JSON.parse(journey) || {}; } catch (e) { /* ignore malformed cookie */ }
-  // Highest priority first
-  const priority = ['isPQCCompleted', 'visitedPaintsAndTextures', 'isHCGCompleted', 'visitedCC'];
-  return priority.find((k) => Number(journeyData[k]) === 1) || 'Default';
+  const lastJourney = journeyData && journeyData.lastJourneyTaken;
+  return (typeof lastJourney === 'string' && lastJourney.trim()) || 'Default';
 }
 
 export function getAdobeBasePayload() {

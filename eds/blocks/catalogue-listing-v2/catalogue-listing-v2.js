@@ -9,8 +9,9 @@ can change and every row is optional.
 "Show Fandeck" → "true" puts the Catalogue | Fandeck toggle in the filter bar, left of the top
   filter chips, with the breadcrumb and title on a row of their own above. Fandeck shows the
   fandeck block of the page in place of the catalogue, without changing the URL: its title, its
-  search (right of the breadcrumb) and its colour family chips (beside the toggle) take the bar's
-  title and chips' place (scripts/catalogue-views.js). No fandeck block → the toggle only switches.
+  search (right of the breadcrumb) and its own top filter chips (the same chips, filtering the fan;
+  beside the toggle) take the bar's title and chips' place (scripts/catalogue-views.js). No
+  fandeck block → the toggle only switches.
   Empty, no row or anything else → false: no toggle.
 
 "API URL" → colourCatalogue.json endpoint, e.g.
@@ -819,7 +820,7 @@ export default function decorate(block) {
   const chips = el('div', { className: 'cl2-chips' }, ...chipButtons);
 
   // "Show Fandeck": the Catalogue | Fandeck toggle (see setView). The fandeck block, when on the
-  // page, brings its title, search (right of the breadcrumb) and colour family chips (beside the
+  // page, brings its title, search (right of the breadcrumb) and top filter chips (beside the
   // toggle) into this bar.
   const viewButtons = config.showFandeck
     ? Object.entries(TEMP_CONTENT.views).map(([view, label]) => el('button', {

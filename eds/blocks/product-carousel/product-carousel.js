@@ -158,8 +158,6 @@ const DATA_TIMEOUT = 8000; // a JSON source slower than this: the product rows a
 
 const svg = (body, size = 20) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false">${body}</svg>`;
 const ICON_ARROW = svg('<path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>');
-const ICON_CART = svg('<path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.4a1.5 1.5 0 0 0 1.4-1.1L20.5 8H6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.3" fill="currentColor"/><circle cx="17" cy="19.5" r="1.3" fill="currentColor"/>', 18);
-const ICON_HEART = svg('<path d="M12 20.3s-7.8-4.6-7.8-10.3A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.8 2.4c0 5.7-7.8 10.3-7.8 10.3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>', 24);
 const ICON_MINUS = svg('<path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>', 18);
 const ICON_PLUS = svg('<path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>', 18);
 const ICON_BIN = svg('<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0 1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>', 18);
@@ -557,7 +555,7 @@ function buildCard(data, settings) {
   head.append(title);
 
   if (data.sku) {
-    const wishlist = create('button', 'wishlist', ICON_HEART);
+    const wishlist = create('button', 'wishlist'); // heart from icons/ in the CSS
     wishlist.type = 'button';
     wishlist.setAttribute('aria-pressed', 'false');
     wishlist.setAttribute('aria-label', joinLabel(settings.wishlistLabel, name));
@@ -601,7 +599,8 @@ function buildCard(data, settings) {
     addText.textContent = settings.addLabel;
     add.append(addText);
     if (name) add.append(srOnly(`, ${name}`));
-    add.append(create('span', 'add-to-cart-icon', ICON_CART), create('span', 'spinner'));
+    // cart from icons/ in the CSS
+    add.append(create('span', 'add-to-cart-icon'), create('span', 'spinner'));
 
     const stepper = create('div', 'stepper');
     stepper.setAttribute('role', 'group');
@@ -1110,7 +1109,6 @@ function setupWishlist(block, settings) {
           price: old.dataset.attrPrice || '',
           className: `${BLOCK}-wishlist`,
         });
-        heart.innerHTML = ICON_HEART;
         heart.setAttribute('aria-label', old.getAttribute('aria-label'));
         old.replaceWith(heart);
       });

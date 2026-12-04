@@ -5,20 +5,31 @@
  *   2. Form removal cookie expiry days                 the cookie's lifetime (none: the session)
  *   3. Form campaign ID's where form removal is ignored     campaign IDs, comma-separated
  *   4. Form blocks where form removal is ignored            block names, comma-separated
+ *   5. Pages where form removal needs to be ignored         page paths, comma-separated
  *
  * A lead Salesforce accepted from a form with a name, email, mobile number and pincode sets the
  * apLeadFormFilled cookie (leadFormFilled, called by the forms and tools that send leads); a lead
- * of a row 3 campaign leaves the cookie as it is. While the cookie is set:
- *   - lead form blocks are removed from every page (scripts.js loads this module for visitors
- *     with the cookie), except the row 4 blocks and forms of a row 3 campaign; the form just
- *     filled goes once its thank-you is closed
+ * of a row 3 campaign leaves the cookie as it is, and so does a lead sent on a row 5 page from
+ * the page's own forms and tools. On those pages only the pop-ups every page has count: the
+ * header CTA's, exit intent and leave soon (modal.js marks them data-sitewide-popup).
+ * Such a lead also sets apLeadFormSubmittedAnalytics, for analytics, with the same lifetime:
+ * "<page URL>:<campaign ID>:<form type>", the page URL in full and the campaign ID as sent; the
+ * form type is "Tool Form" (a tool's form, or a pop-up a tool opens: data-tool-popup),
+ * "Exit Intent Form" (any other pop-up), "Banner Form" (form-banner, hero-form) or "White Form"
+ * (any other form on the page). A newer lead overwrites it.
+ * While the cookie is set, on every page but the row 5 pages (where forms and tools stay as
+ * they are):
+ *   - lead form blocks are removed (scripts.js loads this module for visitors with the cookie),
+ *     except the row 4 blocks and forms of a row 3 campaign; the form just filled goes once its
+ *     thank-you is closed
  *   - tools skip their lead step (data-attr-skip-form="true", the switch Adobe Target also uses)
  * Lead form pop-ups (modal.js) are not affected: they open from every CTA, and their forms stay.
- * While row 1 is not "true" nothing changes, and the cookie is removed.
+ * While row 1 is not "true" nothing changes, and both cookies are removed.
  */
 import { getMetadata, toClassName } from './aem.js';
 
 export const COOKIE = 'apLeadFormFilled';
+export const ANALYTICS_COOKIE = 'apLeadFormSubmittedAnalytics';
 
 // lead form blocks: removed while the cookie is set
 const FORM_BLOCKS = ['form', 'lead-form', 'form-banner', 'hero-form', 'form-consultation'];
@@ -33,6 +44,8 @@ const TOOL_BLOCKS = [
 const blocks = (names) => names.map((name) => `.block[data-block-name="${name}"]`);
 const FORMS = [...blocks(FORM_BLOCKS), ...INNER_FORMS].join(', ');
 const TOOLS = blocks(TOOL_BLOCKS).join(', ');
+// banner forms (analytics form type)
+const BANNERS = blocks(['form-banner', 'hero-form']).join(', ');
 // a form's thank-you (or other result) screen is showing
 const THANK_YOU = [
   '.thank-you-active', '.success-active', '.is-thankyou', '.form-popup-overlay--success',
@@ -45,24 +58,37 @@ const SECTION_EXTRAS = '.section-metadata, .form-config-wrapper, .form-configs-w
 
 /* ---------- cookie ---------- */
 
-function readCookie() {
+function readCookie(name = COOKIE) {
   const entry = document.cookie.split(';').map((c) => c.trim())
-    .find((c) => c.startsWith(`${COOKIE}=`));
-  return entry === undefined ? null : entry.slice(COOKIE.length + 1);
+    .find((c) => c.startsWith(`${name}=`));
+  return entry === undefined ? null : entry.slice(name.length + 1);
 }
 
 export const hasLeadFormCookie = () => readCookie() === 'true';
 
-function setCookie(days) {
+function setCookie(name, value, days) {
   const expires = days > 0 ? `;expires=${new Date(Date.now() + days * 864e5).toUTCString()}` : '';
-  document.cookie = `${COOKIE}=true${expires};path=/`;
+  document.cookie = `${name}=${value}${expires};path=/`;
 }
 
-function clearCookie() {
-  if (readCookie() !== null) document.cookie = `${COOKIE}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+function clearCookies() {
+  [COOKIE, ANALYTICS_COOKIE].forEach((name) => {
+    if (readCookie(name) !== null) document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+  });
 }
 
 /* ---------- config ---------- */
+
+/** a page's path as row 5 lists it: no origin, ".html", trailing slash or case */
+function pagePath(value) {
+  let path;
+  try {
+    path = new URL(value, window.location.origin).pathname;
+  } catch {
+    return '';
+  }
+  return path.toLowerCase().replace(/\.html$/, '').replace(/(.)\/+$/, '$1');
+}
 
 /** a cell's comma-separated values (also one per paragraph or list item) */
 function values(cell) {
@@ -77,7 +103,7 @@ let configPromise;
 
 /**
  * The nav document's form-removal-config block, read once a page.
- * @returns {Promise<object|null>} { enabled, days, campaigns, blocks }; null when the nav
+ * @returns {Promise<object|null>} { enabled, days, campaigns, blocks, pages }; null when the nav
  *   could not be read (then nothing changes, and the cookie stays)
  */
 export function getFormRemovalConfig() {
@@ -96,6 +122,7 @@ export function getFormRemovalConfig() {
           days: days > 0 ? days : 0,
           campaigns: values(cell(2)).map((id) => id.toLowerCase()),
           blocks: values(cell(3)).map(toClassName),
+          pages: values(cell(4)).map(pagePath).filter(Boolean),
         };
       })
       .catch(() => null);
@@ -103,10 +130,13 @@ export function getFormRemovalConfig() {
   return configPromise;
 }
 
-/** the config while form removal is on; with it off, the cookie is removed */
+/** a row 5 page: its forms stay, and their leads don't count */
+const onListedPage = (config) => config.pages.includes(pagePath(window.location.pathname));
+
+/** the config while form removal is on; with it off, the cookies are removed */
 async function activeConfig() {
   const config = await getFormRemovalConfig();
-  if (config && !config.enabled) clearCookie();
+  if (config && !config.enabled) clearCookies();
   return config?.enabled ? config : null;
 }
 
@@ -164,6 +194,21 @@ function isKept(el, config) {
     || campaignIds(el).some((id) => config.campaigns.includes(id));
 }
 
+/* ---------- analytics ---------- */
+
+/** the form type apLeadFormSubmittedAnalytics names, by where the form (or its block) is */
+function formType(el) {
+  if (el?.closest(`${TOOLS}, [data-tool-popup]`)) return 'Tool Form';
+  if (el?.closest(POPUP)) return 'Exit Intent Form';
+  if (el?.closest(BANNERS)) return 'Banner Form';
+  return 'White Form';
+}
+
+/** "<page URL>:<campaign ID>:<form type>"; a ";" would end the cookie value */
+const analyticsValue = (campaignId, el) => [window.location.href, campaignId, formType(el)]
+  .map((part) => String(part ?? '').trim().replace(/;/g, '%3B'))
+  .join(':');
+
 /* ---------- removal ---------- */
 
 const thankYouOpen = (el) => el.matches(THANK_YOU) || !!el.querySelector(THANK_YOU);
@@ -217,6 +262,8 @@ let observing = false;
 
 /** removes the forms on the page now, and those added later (fragments, lazy content) */
 function start(config) {
+  // a row 5 page keeps its forms, and its tools their lead step
+  if (onListedPage(config)) return;
   apply(document.body, config);
   if (observing) return;
   observing = true;
@@ -237,16 +284,18 @@ export default async function removeLeadForms() {
 }
 
 /**
- * A lead Salesforce accepted: with a name, email, mobile number and pincode, and not of a row 3
- * campaign, it sets the cookie, and the page's forms go (the one filled once its thank-you is
- * closed).
+ * A lead Salesforce accepted: with a name, email, mobile number and pincode, not of a row 3
+ * campaign, and on a row 5 page only from a site-wide pop-up, it sets the cookie, and the page's
+ * forms go (the one filled once its thank-you is closed; on a row 5 page they stay). It also sets
+ * apLeadFormSubmittedAnalytics.
  * @param {object} lead the values sent
  * @param {string} lead.name
  * @param {string} lead.email
  * @param {string} lead.mobile
  * @param {string} lead.pincode
  * @param {string} [lead.campaignId]
- * @param {Element} [form] the form filled
+ * @param {Element} [form] the form filled, or its block (for the form type and row 5; none: a
+ *   page block's form)
  */
 export async function leadFormFilled({
   name, email, mobile, pincode, campaignId,
@@ -254,7 +303,11 @@ export async function leadFormFilled({
   if (![name, email, mobile, pincode].every((value) => String(value ?? '').trim())) return;
   const config = await activeConfig();
   if (!config || config.campaigns.includes(String(campaignId ?? '').trim().toLowerCase())) return;
-  setCookie(config.days);
+  // a row 5 page: its own forms and tools don't count, the header CTA's pop-up and the other
+  // pop-ups every page has do
+  if (onListedPage(config) && !form?.closest('[data-sitewide-popup]')) return;
+  setCookie(COOKIE, 'true', config.days);
+  setCookie(ANALYTICS_COOKIE, analyticsValue(campaignId, form), config.days);
   // after this task, so the form shows its thank-you by then
   setTimeout(() => {
     const filled = form?.isConnected ? form.closest(FORMS) : null;

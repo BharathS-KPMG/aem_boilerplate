@@ -78,6 +78,9 @@ const session = {
   lead: null,
   // the lead's plain name, email, mobile and pincode (lead holds them encrypted)
   contact: null,
+  // the quiz block the lead was sent from, kept at submit (the form card is gone by the time
+  // Salesforce takes the lead): form removal's analytics form type
+  source: null,
   dbFlag: false,
   analyticsSent: false,
   quiz: {
@@ -196,7 +199,7 @@ function markLeadFormFilled() {
   import('../../scripts/form-removal.js')
     .then(({ leadFormFilled }) => leadFormFilled({
       ...session.contact, campaignId: session.lead?.campaignId,
-    }))
+    }, session.source))
     .catch(() => {});
 }
 
@@ -466,6 +469,7 @@ export function buildLeadForm(lead, { uid, settings, onDone }) {
         session.contact = {
           name, email: values.email, mobile: values.phone, pincode: values.pincode,
         };
+        session.source = form.closest('.block') || form;
         const saved = await saveLead(endpoint, session.lead);
         session.dbFlag = saved.ok;
         if (saved.ok && saved.rowId) {

@@ -53,6 +53,8 @@
     font-size:12px;
     line-height: 21px;
     text-decoration: underline;
+    display: inline-flex;
+    gap: 5px;
 }
 
 .leave-soon-column-wrapper .leave-soon-hero .leave-soon-loaction a::after {
@@ -60,7 +62,8 @@
     display: inline-block;
     width: 10px;
     height: 10px;
-background: url('../../icons/location-02.svg');
+    background: url('../../icons/location-02.svg');
+    align-self: center;
 }
 
 .leave-soon-column-wrapper .leave-soon-hero .leave-soon-hero-shades {
@@ -106,6 +109,15 @@ background: url('../../icons/location-02.svg');
      padding: 15px 8px 6px;
   }
 
+   .leave-soon-column-wrapper.location-view.location-view {
+    background-image: url('https://beta.asianpaints.com/content/dam/leave-soon/lll_mob.png');
+    background-repeat: no-repeat;
+    background-position: 84% 3%;
+    background-size: 95px auto;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+  }
+
   .leave-soon-column-wrapper .leave-soon-hero {
     display: block;
 }
@@ -117,6 +129,10 @@ background: url('../../icons/location-02.svg');
 
 .leave-soon-column-wrapper .leave-soon-hero .leave-soon-hero-shades {
     gap: 9px;
+}
+
+.book-free-site-visit-dialog  .leave-soon-form .question-field legend {
+  font-size: 11px !important;
 }
 
   .leave-soon-column-wrapper .leave-soon-hero .leave-soon-eyebrow {
@@ -136,7 +152,8 @@ background: url('../../icons/location-02.svg');
 }
 
 .leave-soon-column-wrapper .leave-soon-hero .leave-soon-loaction  {
-    margin-top:10px
+    margin-top:10px;
+    margin-bottom: 10px;
 }
 
 .leave-soon-column-wrapper .leave-soon-hero .leave-soon-loaction span {
@@ -407,6 +424,16 @@ background: url('../../icons/location-02.svg');
    the way cover scales the frame, so they sit exactly on the buttons drawn in it at every width
    (fixed % boxes drifted off them). */
 @media (width > 991px) {
+  .leave-soon-column-wrapper.location-view.location-view {
+    padding: 50px 33px 29px;
+    background-image: url('https://beta.asianpaints.com/content/dam/leave-soon/lll_Des.png');
+    background-repeat: no-repeat;
+    background-position: 35% 100%;
+    background-size: 257px auto;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+  }
+
   .book-free-site-visit-dialog.leave-soon-dialog .form-popup-overlay--success {
     container-type: size;
 
@@ -809,3 +836,8 @@ background: url('../../icons/location-02.svg');
 /* .book-free-site-visit-dialog .leave-soon-form .question-field {
   border: unset;
 } */
+
+.leave-soon-form-wrapper  .lead-form-fields fieldset.question-field {
+  border-width: 0;
+  padding-inline: 0;
+}

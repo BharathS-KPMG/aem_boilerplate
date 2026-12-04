@@ -1202,11 +1202,17 @@ function normalizeYesNo(value) {
   return value;
 }
 
+function getTrackingFormName(form) {
+  return form.dataset.formName === 'leave-soon'
+    ? 'Leaving so soon'
+    : (form.dataset.formName || 'lead-form');
+}
+
 function trackLeadFormStart(form) {
   if (form.dataset.formStarted === 'true') return;
 
   form.dataset.formStarted = 'true';
-  const formName = document.querySelector('h2#let-our-experts-help-you')?.textContent?.trim() || form.dataset.formName || 'lead-form';
+  const formName = getTrackingFormName(form);
   const campaignId = getCampaignId(form);
   pushAdobeFormEvents({
     event: 'form_start',
@@ -1235,12 +1241,7 @@ function trackLeadFormSubmission(form) {
     dataDestination: form.dataset.dataDestination || 'both',
   };
 
-  const formName = form.closest('.lead-form-container')
-    ?.querySelector('#let-our-experts-help-you')
-    ?.textContent
-    ?.trim()
-    || form.dataset.formName
-    || 'lead-form';
+  const formName = getTrackingFormName(form);
 
   getDigitalData().form = formData;
 
@@ -1637,7 +1638,7 @@ export default async function decorate(block) {
 
   <div class="leave-soon-loaction">
     <span>${titles[2] || ''}</span>
-    <a href="#">${titles[3] || ''}</a>
+    <a class="precise-location" href="#">${titles[3] || 'Use my location'}</a>
   </div>
 `;
 
@@ -1839,6 +1840,7 @@ export default async function decorate(block) {
 
     window.leaveSoonModal?.showModal({
       trackLeaveSoonImpression: true,
+      sitewide: true,
     });
   };
 }

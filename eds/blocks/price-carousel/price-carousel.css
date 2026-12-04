@@ -1,10 +1,9 @@
 /* Price Carousel: centred title + arrows, then a scrolling row of image cards (price shown in the image) */
 
 /*
- * Self-contained: every size, gap and colour is defined here (from the Figma design)
- * and every var() has a fallback, so the block renders the same on any site,
- * whatever global tokens that site has (or if these properties are removed).
- * No font-family is set: the block uses the host site's font.
+ * Every size, gap and colour is a custom property set on the block (from the Figma design);
+ * the breakpoints only change those properties. No font-family is set: the block uses the
+ * site's font.
  */
 .price-carousel {
   /* two-tone background: band behind the title and the top of the cards, bottom colour below
@@ -28,26 +27,12 @@
   /* how far the band reaches down the card image */
   --price-carousel-split: 206px;
 
-  display: block;
-  box-sizing: border-box;
   max-width: none;
+  margin: 0;
   padding: 0 0 32px;
   background: var(--price-carousel-bottom, #fff);
   color: var(--price-carousel-text, #fff);
   text-align: left;
-  width: 100%;
-  margin: 0;
-}
-
-/* the full-width block must not cause a horizontal page scrollbar (100vw includes the scrollbar) */
-.section:has(.price-carousel) {
-  overflow-x: clip;
-}
-
-.price-carousel *,
-.price-carousel *::before,
-.price-carousel *::after {
-  box-sizing: border-box;
 }
 
 /* --- Header: centred title, arrows on the right (desktop) --- */
@@ -56,7 +41,6 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
   align-items: center;
   column-gap: 16px;
-  margin: 0;
   padding: 40px var(--price-carousel-inset, 24px) 48px;
   background: var(--price-carousel-band, #232426);
 }
@@ -64,16 +48,12 @@
 .price-carousel .price-carousel-title {
   grid-column: 2;
   margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: 22px;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: normal;
+  font-weight: 800;
   color: var(--price-carousel-text, #fff);
   text-align: center;
-  text-transform: none;
+  font-size: 24px;
+  line-height: 28.6px;
+  letter-spacing: 0;
 }
 
 /* arrows are for desktop; mobile users swipe or use the dots */
@@ -82,8 +62,6 @@
   grid-column: 3;
   justify-self: end;
   gap: 20px;
-  margin: 0;
-  padding: 0;
 }
 
 .price-carousel .price-carousel-arrow {
@@ -92,18 +70,9 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
   border: 1px solid currentcolor;
   border-radius: 50%;
-  background: transparent;
-  box-shadow: none;
   color: var(--price-carousel-text, #fff);
-  font: inherit;
-  line-height: 1;
-  text-transform: none;
-  transform: none;
   cursor: pointer;
   transition: opacity 0.2s ease;
 }
@@ -114,15 +83,6 @@
 
 .price-carousel .price-carousel-arrow-previous svg {
   transform: rotate(180deg);
-}
-
-.price-carousel .price-carousel-arrow:hover,
-.price-carousel .price-carousel-arrow:active {
-  border: 1px solid currentcolor;
-  background: transparent;
-  box-shadow: none;
-  color: var(--price-carousel-text, #fff);
-  transform: none;
 }
 
 .price-carousel .price-carousel-arrow:disabled {
@@ -147,6 +107,7 @@
   list-style: none;
 }
 
+/* Safari before 18.2 has no scrollbar-width */
 .price-carousel .price-carousel-track::-webkit-scrollbar {
   display: none;
 }
@@ -161,25 +122,13 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 20px;
-  width: var(--price-carousel-card-width, 250px);
-  margin: 0;
-  padding: 0;
   scroll-snap-align: start;
-  list-style: none;
-}
-
-.price-carousel .price-carousel-card::before,
-.price-carousel .price-carousel-card::marker {
-  content: none;
 }
 
 .price-carousel .price-carousel-card-media {
-  position: relative;
   overflow: hidden;
   width: 100%;
   height: var(--price-carousel-media-height, 250px);
-  margin: 0;
-  padding: 0;
   border-radius: 8px;
   background: #3a3b3e;
 }
@@ -193,57 +142,42 @@
 .price-carousel .price-carousel-card-media img {
   display: block;
   width: 100%;
-  max-width: none;
   height: 100%;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
   object-fit: cover;
 }
 
 /* --- "Shop now" outlined pill --- */
-.price-carousel .price-carousel-button,
-.price-carousel .price-carousel-button:any-link {
+.price-carousel .price-carousel-button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   height: 38px;
-  margin: 0;
-  padding: 14px 20px;
+  padding: 0 20px;
   border: 1px solid var(--price-carousel-bottom-text, #000);
   border-radius: 999px;
-  background: transparent;
-  box-shadow: none;
   color: var(--price-carousel-bottom-text, #000);
   font-size: 14px;
   font-weight: 700;
   line-height: 140%;
-  text-decoration: none;
-  text-transform: none;
   white-space: nowrap;
-  transform: none;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-/* hover: Asian Paints yellow, dark text */
-.price-carousel .price-carousel-button:hover,
-.price-carousel .price-carousel-button:active {
-  border: 1px solid var(--price-carousel-button-hover-bg, #fcaf17);
-  background: var(--price-carousel-button-hover-bg, #fcaf17);
-  box-shadow: none;
-  color: var(--price-carousel-button-hover-text, #000);
-  text-decoration: none;
-  transform: none;
-  cursor: pointer;
+/* hover: Asian Paints yellow, dark text (links only: an unlinked CTA is a plain label) */
+.price-carousel .price-carousel-button:where(:any-link):hover,
+.price-carousel .price-carousel-button:where(:any-link):active {
+  border-color: #fcaf17;
+  background: #fcaf17;
+  color: #000;
 }
 
 .price-carousel .price-carousel-button-icon {
   display: inline-flex;
-  transition: all 0.2s ease-in;
+  transition: transform 0.2s ease-in;
 }
 
 /* arrow slides right on hover (and keyboard focus) */
-.price-carousel .price-carousel-button:hover .price-carousel-button-icon,
+.price-carousel .price-carousel-button:where(:any-link):hover .price-carousel-button-icon,
 .price-carousel .price-carousel-button:focus-visible .price-carousel-button-icon {
   transform: translateX(6px);
 }
@@ -257,8 +191,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
-  gap: 0;
   margin: 16px 0 0;
   padding: 0 var(--price-carousel-inset, 24px);
 }
@@ -270,16 +202,6 @@
   justify-content: center;
   width: 12px;
   height: 24px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: inherit;
-  font: inherit;
-  transform: none;
   cursor: pointer;
   transition: width 0.2s ease;
 }
@@ -290,16 +212,8 @@
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: var(--price-carousel-dot, #CACBCC);
+  background: var(--price-carousel-dot, #c9cacc);
   transition: width 0.2s ease, background-color 0.2s ease;
-}
-
-.price-carousel .price-carousel-dot:hover,
-.price-carousel .price-carousel-dot:active {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  transform: none;
 }
 
 .price-carousel .price-carousel-dot.is-active {
@@ -365,38 +279,13 @@
     --price-carousel-gap: 20px;
     --price-carousel-card-width: 300px;
     --price-carousel-media-height: 260px;
-    --price-carousel-split: 206px;
-  }
-
-  .price-carousel .price-carousel-header {
-    padding: 40px var(--price-carousel-inset, 32px) 48px;
-  }
-
-  .price-carousel .price-carousel-track {
-    gap: var(--price-carousel-gap, 20px);
-    scroll-padding-inline: var(--price-carousel-inset, 32px);
-    padding: 0 var(--price-carousel-inset, 32px);
-  }
-
-  .price-carousel .price-carousel-card {
-    flex-basis: var(--price-carousel-card-width, 300px);
-    width: var(--price-carousel-card-width, 300px);
-  }
-
-  .price-carousel .price-carousel-card-media {
-    height: var(--price-carousel-media-height, 260px);
-  }
-
-  .price-carousel .price-carousel-dots {
-    padding: 0 var(--price-carousel-inset, 32px);
   }
 }
 
 @media (width >= 900px) {
-  /* desktop: 38px on the left, cards run to the right screen edge, arrows 36px from it */
+  /* desktop: 38px on the left, cards run to the right screen edge, arrows 40px from it */
   .price-carousel {
     --price-carousel-inset: 38px;
-    --price-carousel-gap: 20px;
     --price-carousel-card-width: 440px;
     --price-carousel-media-height: 283px;
     --price-carousel-split: 200px;
@@ -405,7 +294,7 @@
   }
 
   .price-carousel .price-carousel-header {
-      padding: 48px 40px 40px var(--price-carousel-inset, 38px);
+    padding: 48px 40px 40px var(--price-carousel-inset, 38px);
   }
 
   .price-carousel .price-carousel-title {
@@ -417,20 +306,7 @@
     display: flex;
   }
 
-  .price-carousel .price-carousel-track {
-    gap: var(--price-carousel-gap, 20px);
-    scroll-padding-inline: var(--price-carousel-inset, 38px);
-    padding: 0 var(--price-carousel-inset, 38px);
-    background: linear-gradient(to bottom, var(--price-carousel-band, #232426) var(--price-carousel-split, 200px), var(--price-carousel-bottom, #fff) var(--price-carousel-split, 200px));
-  }
-
-  .price-carousel .price-carousel-card {
-    flex-basis: var(--price-carousel-card-width, 440px);
-    width: var(--price-carousel-card-width, 440px);
-  }
-
   .price-carousel .price-carousel-card-media {
-    height: var(--price-carousel-media-height, 283px);
     border-radius: 0;
   }
 

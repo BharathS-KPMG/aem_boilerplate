@@ -39,18 +39,25 @@
 
   /* The open panel covers the site header (see #pageInsightsMain below).
      It is anchored to the top only, so on the overview it is as tall as
-     its cards. max-height: 100% (not a vh unit) caps it at the viewport
-     whatever the browser counts as "viewport height"; the overview then
-     scrolls inside it. Detail screens span the full height (below). */
+     its cards; the overview then scrolls inside it.
+     --pi-panel-height is one viewport in the page's own zoomed px, like
+     the AEM panel's height: 100vh. At 992-1439px body is zoomed .7-.9
+     (styles.css) and the panel is drawn at that zoom, so it stops short
+     of the window bottom (85% at 1280-1365px), as on the AEM pages; from
+     1440px and on phones it is the full height. 100% (not a vh unit)
+     is whatever the browser counts as "viewport height". */
+  --pi-panel-height: calc(100% * var(--body-zoom, 1));
+
   top: 0;
   left: 0;
   width: 700px;
   max-width: 100%;
   height: auto;
-  max-height: 100%;
+  max-height: var(--pi-panel-height);
   display: flex;
   flex-direction: column;
   padding: 20px;
+  padding-bottom: 10px;
   box-sizing: border-box;
   box-shadow: 0 10px 40px rgb(0 0 0 / 35%);
   transform: translateX(-110%);
@@ -64,10 +71,11 @@
   z-index: 10005;
 }
 
-/* Detail screens keep the full-height panel: their bodies scroll inside
-   it, and switching tabs or loading data does not resize the panel. */
+/* Detail screens keep the panel at that height whatever their content:
+   their bodies scroll inside it, and switching tabs or loading data does
+   not resize the panel. */
 .sidebar:has(.metric-detail.active) {
-  bottom: 0;
+  height: var(--pi-panel-height);
 }
 
 /* The loader's host div has z-index 10, so everything inside it stacks
@@ -450,7 +458,7 @@
 
 .detail-title {
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 700;
   color: #2e2054;
 }
 
@@ -484,6 +492,11 @@
   height: auto;
   flex: 1 1 auto;
   min-height: 0;
+
+  /* No visible scrollbar, as on the AEM panel. body's scrollbar-color is
+     inherited, and Chrome ignores ::-webkit-scrollbar on any element that
+     has scrollbar-color, so the rule below alone no longer hides it. */
+  scrollbar-width: none;
 }
 
 

@@ -794,6 +794,9 @@ html:has(body.appear.eds-modal-open) {
 
   .book-free-site-visit-dialog .leave-soon-form .field-wrapper.field-whatsapp-consent {
     justify-content: left !important;
+    display: flex;
+    margin-top: 5px;
+    margin-bottom: 15px;
   }
 
   .modal dialog.book-free-site-visit-dialog.leave-soon-dialog .close-button {

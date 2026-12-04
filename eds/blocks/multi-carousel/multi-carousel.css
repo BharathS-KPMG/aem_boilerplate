@@ -760,3 +760,29 @@ main > .section:has(.multi-carousel.design-cards) > div:has(> .multi-carousel.de
 
 /* ===== FIX END ===== */
 
+/* title 32px desktop and mobile 28px for Wallpaper Landing page */
+
+@media (width >=992px) {
+  .multi-carousel-wrapper .multi-carousel.block.wallpaper-lp-font h2 {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 41.6px;
+    letter-spacing: 0;
+  }
+
+  .multi-carousel.design-cards.block.wallpaper-lp-font .multi-carousel-header {
+    margin: 0 0 31px;
+  }
+
+  .multi-carousel.wallpaper-lp-font.design-cards .multi-carousel-nav {
+    top: calc(100% - 41px);
+  }
+}
+
+@media (width <=991px) {
+  .multi-carousel-wrapper .multi-carousel.block.wallpaper-lp-font h2 {
+    font-size: 24px;
+    line-height: 28.6px;
+    letter-spacing: 0;
+  }
+}

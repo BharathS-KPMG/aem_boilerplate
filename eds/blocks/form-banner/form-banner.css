@@ -128,6 +128,11 @@
   box-shadow: 0 10px 30px rgb(0 0 0 / 10%);
 }
 
+.form-banner__card:has(#kf-form) {
+  padding: 0;
+  overflow: hidden;
+}
+
 .form-banner__card-title {
   margin: 0 0 18px;
   color: #000;

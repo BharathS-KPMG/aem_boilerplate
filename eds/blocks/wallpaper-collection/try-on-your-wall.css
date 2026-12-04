@@ -777,6 +777,11 @@
   cursor: pointer;
 }
 
+.wc-tryonwall-icon-btn[data-wishlist] svg {
+  width: 24px;
+  height: 24px;
+}
+
 .wc-tryonwall-icon-btn svg {
   width: 20px;
   height: 20px;

@@ -1224,13 +1224,14 @@ export default async function decorate(block) {
       sfFlag = false;
     }
     if (sfFlag) {
+      // the block: form removal's analytics form type
       markLeadFormFilled({
         name: `${lead.fName} ${lead.lName}`,
         email: lead.email,
         mobile: lead.mobileNo,
         pincode: lead.pinCode,
         campaignId,
-      });
+      }, block);
     }
     // if (!sfFlag) track.cc('formFailure', form);
     // else track.cc('FormSubmitENSite', form, dbFlag, sfFlag);

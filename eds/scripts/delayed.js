@@ -74,13 +74,19 @@ window.triggerExitIntentModal = async function triggerExitIntentModal(
 // exit-intent activities / data-attribute triggers), so it fires the
 // Exit Intent Pop-up Impression (event359). CTA-initiated opens (sticky
 // CTA, header CTA) go through openModal without this flag.
+// sitewide (also the header CTA's and leave soon): a pop-up every page has, whose lead counts on
+// form removal's row 5 pages too (scripts/form-removal.js); page blocks' pop-ups leave it out.
 window.triggerExitIntentPopupForm = function triggerExitIntentPopupForm() {
-  window.triggerExitIntentModal(EXIT_INTENT_PATH, { trackExitIntentImpression: true });
+  window.triggerExitIntentModal(EXIT_INTENT_PATH, {
+    trackExitIntentImpression: true,
+    sitewide: true,
+  });
 };
 
 window.triggerLeaveSoonPopupForm = function triggerLeaveSoonPopupForm() {
   window.leaveSoonModal?.showModal({
     trackLeaveSoonImpression: true,
+    sitewide: true,
   });
 };
 
@@ -124,7 +130,7 @@ function setupGlobalClickListener() {
     }
 
     const modalPath = trigger.dataset.modalPath || trigger.getAttribute('href') || EXIT_INTENT_PATH;
-    window.triggerExitIntentModal(modalPath);
+    window.triggerExitIntentModal(modalPath, { sitewide: !!trigger.closest('header') });
   }, true);
 }
 
@@ -342,14 +348,31 @@ if (getMetadata('back-to-top').toLowerCase() === 'true') {
 if (window.location.pathname.endsWith('/services/asian-paints-safe-painting-service.html')) {
   window.merchantInfo = {
     ...window.merchantInfo,
-    environment: 'sandbox',
-    mid: '<merchant_id>', // TODO: replace with the real GoKwik merchant id
+    environment: 'production',
+    mid: '19lh9d8h673u',
     integrationType: 'CUSTOM_HEADLESS',
     type: 'merchantInfo',
   };
   const kpScript = document.createElement('script');
-  kpScript.src = 'https://sandbox.pdp.gokwik.co/kwikpass/plugin/build/kp-custom-merchant.js';
+  kpScript.src = 'https://pdp.gokwik.co/kwikpass/plugin/build/kp-custom-merchant.js';
   kpScript.defer = true;
+  kpScript.onload = () => {
+    let attempts = 0;
+    const mount = () => {
+      if (window.__KP_LOGIN_SDK_INSTANCE__?.kwikForm && document.getElementById('kf-form')) {
+        window.__KP_LOGIN_SDK_INSTANCE__.kwikForm({
+          containerId: 'kf-form',
+          status: true,
+          minHeight: '540',
+          maxHeight: '750',
+        });
+      } else if (attempts < 50) {
+        attempts += 1;
+        setTimeout(mount, 200);
+      }
+    };
+    mount();
+  };
   document.head.appendChild(kpScript);
 }
 

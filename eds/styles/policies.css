@@ -7,6 +7,26 @@
       display: none !important;
    }
 
+   .desktop-mb-100 {
+      margin-bottom: 100px !important;
+   }
+
+   .desktop-mb-80 {
+      margin-bottom: 80px !important;
+   }
+
+   .desktop-mb-70 {
+      margin-bottom: 70px !important;
+   }
+
+   .desktop-mb-30 {
+      margin-bottom: 30px !important;
+   }
+
+   .desktop-mb-20 {
+      margin-bottom: 20px !important;
+   }
+
    .desktop-mt-100 {
       margin-top: 100px !important;
    }
@@ -85,6 +105,26 @@
 
    .mobile-mt-60 {
       margin-top: 60px;
+   }
+
+    .mobile-mb-100 {
+      margin-bottom: 100px;
+   }
+
+   .mobile-mb-60 {
+      margin-bottom: 60px;
+   }
+
+   .mobile-mb-50 {
+      margin-bottom: 50px;
+   }
+
+   .mobile-mb-30 {
+      margin-bottom: 30px;
+   }
+
+    .mobile-mb-20 {
+      margin-bottom: 20px;
    }
 
    .mobile-side-padding-16 {

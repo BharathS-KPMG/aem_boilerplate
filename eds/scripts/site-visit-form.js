@@ -173,7 +173,12 @@ async function post(base, path, form) {
  * Submits a lead like the source saveLeadsToDB, pushLeadToSalesforce and sendWhatsAppMessage.
  * @returns {Promise<boolean>} true when the lead was saved
  */
-async function submitLead(values, config) {
+/**
+ * @param {object} values the form's values
+ * @param {object} config the services' configuration
+ * @param {Element} form the form (pop-up or inline): form removal's analytics form type
+ */
+async function submitLead(values, config, form) {
   const params = new URLSearchParams(window.location.search);
   const utmCampaign = params.get('utm_campaign')?.trim();
   const formCampaign = campaignCookie() || config.campaign;
@@ -304,7 +309,7 @@ async function submitLead(values, config) {
           mobile: values.mobile,
           pincode: values.pincode,
           campaignId,
-        });
+        }, form);
       }
     }));
   }
@@ -540,7 +545,7 @@ function buildLeadForm(config, {
         remarks: questions[0].api.value,
         answer: questions[1].api.value,
         whatsapp: whatsapp.checked ? 'Y' : 'N',
-      }, config);
+      }, config, form);
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error('site-visit-form: submission failed', error);

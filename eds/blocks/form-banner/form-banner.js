@@ -1260,6 +1260,14 @@ function buildFormCard(block, labelsRow, inputsRow, consentNoteHtml, cardTitle, 
     || 'Let our experts help you!';
   formName = title.textContent?.trim() || 'Form Banner';
 
+  // KwikPass renders its own form into #kf-form (see scripts/delayed.js)
+  if (window.location.pathname.endsWith('/services/asian-paints-safe-painting-service.html')) {
+    const container = document.createElement('div');
+    container.id = 'kf-form';
+    formCard.append(container);
+    return formCard;
+  }
+
   const formRow = document.createElement('div');
   formRow.className = 'form-banner__form form-attributes';
   formRow.setAttribute('data-attr-resourcePath', formNodePath || window.location.pathname || '');

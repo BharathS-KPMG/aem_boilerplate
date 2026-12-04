@@ -37,7 +37,8 @@ async function openLeadPopup() {
     || getMetadata('site-visit-modal') || DEFAULT_LEAD_MODAL;
   try {
     const { openModal } = await import('../modal/modal.js');
-    await openModal(modalPath);
+    // tool: its lead is a "Tool Form" (scripts/form-removal.js)
+    await openModal(modalPath, { tool: true });
   } catch (e) {
     return 'error';
   }

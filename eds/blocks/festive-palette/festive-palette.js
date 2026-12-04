@@ -1049,7 +1049,8 @@ export default async function decorate(block) {
         )?.dataset.modalPath
         || getMetadata('site-visit-modal')
         || undefined;
-      window.triggerExitIntentModal(modalPath);
+      // tool: its lead is a "Tool Form" (scripts/form-removal.js)
+      window.triggerExitIntentModal(modalPath, { tool: true });
     });
     result.append(services);
   }
@@ -1366,7 +1367,8 @@ export default async function decorate(block) {
     if (!rowId) return false;
     let sent = false;
     try {
-      const sf = await leadApi.pushToSalesforce(lead, rowId);
+      // form: the block, for form removal and its analytics form type
+      const sf = await leadApi.pushToSalesforce(lead, rowId, { form: block });
       sent = Number(sf?.returnCode) === 201;
     } catch (err) {
       sent = false;

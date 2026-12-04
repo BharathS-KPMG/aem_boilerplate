@@ -24,7 +24,6 @@
 
   /* Asian Paints yellow call to action */
   --product-carousel-cta: #fcaf17;
-  --product-carousel-cta-hover: #fdbf45;
   --product-carousel-cta-text: #232426;
   --product-carousel-error: #d0021b;
 
@@ -284,36 +283,24 @@
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: transparent;
+  background: transparent url('../../icons/catalogue-heart.svg') center / contain no-repeat;
   box-shadow: none;
-  color: var(--product-carousel-muted, #5c5e61);
   font: inherit;
   line-height: 1;
   transform: none;
   cursor: pointer;
 }
 
-.product-carousel .product-carousel-wishlist svg {
-  display: block;
-  fill: none;
-  transition: fill 0.2s ease, transform 0.2s ease;
-}
-
 .product-carousel .product-carousel-wishlist:hover,
 .product-carousel .product-carousel-wishlist:active {
   border: 0;
-  background: transparent;
+  background-color: transparent;
   box-shadow: none;
-  color: var(--product-carousel-bottom-text, #000);
   transform: none;
 }
 
 .product-carousel .product-carousel-wishlist[aria-pressed='true'] {
-  color: var(--product-carousel-error, #d0021b);
-}
-
-.product-carousel .product-carousel-wishlist[aria-pressed='true'] svg {
-  fill: currentcolor;
+  background-image: url('../../icons/catalogue-heart-saved.svg');
 }
 
 .product-carousel .product-carousel-price {
@@ -347,7 +334,7 @@
 .product-carousel .product-carousel-add-to-cart {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   height: 32px;
   min-width: 0;
   margin: 0;
@@ -365,30 +352,14 @@
   white-space: nowrap;
   transform: none;
   cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.product-carousel .product-carousel-add-to-cart:hover,
-.product-carousel .product-carousel-add-to-cart:active {
-  border: 0;
-  background: var(--product-carousel-cta-hover, #fdbf45);
-  box-shadow: none;
-  color: var(--product-carousel-cta-text, #000);
-  transform: none;
 }
 
 .product-carousel .product-carousel-add-to-cart-icon {
-  display: inline-flex;
-  transition: transform 0.2s ease-in;
-}
-
-.product-carousel .product-carousel-add-to-cart:hover .product-carousel-add-to-cart-icon,
-.product-carousel .product-carousel-add-to-cart:focus-visible .product-carousel-add-to-cart-icon {
-  transform: translateX(3px);
-}
-
-.product-carousel .product-carousel-add-to-cart-icon svg {
-  display: block;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  background: url('../../icons/add-to-cart.svg') center / contain no-repeat;
 }
 
 /* spinner: shown instead of the cart icon while busy */
@@ -631,17 +602,9 @@
   }
 
   .product-carousel .product-carousel-arrow,
-  .product-carousel .product-carousel-add-to-cart,
-  .product-carousel .product-carousel-add-to-cart-icon,
-  .product-carousel .product-carousel-wishlist svg,
   .product-carousel .product-carousel-dot,
   .product-carousel .product-carousel-dot::before {
     transition: none;
-  }
-
-  .product-carousel .product-carousel-add-to-cart:hover .product-carousel-add-to-cart-icon,
-  .product-carousel .product-carousel-add-to-cart:focus-visible .product-carousel-add-to-cart-icon {
-    transform: none;
   }
 
   .product-carousel .product-carousel-spinner,

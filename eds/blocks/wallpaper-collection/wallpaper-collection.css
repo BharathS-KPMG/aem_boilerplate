@@ -570,7 +570,7 @@ body:has(.wallpaper-collection)::-webkit-scrollbar-thumb {
 }
 
 .wallpaper-collection .wallpaper-collection-sort select:focus-visible {
-  outline-offset: -2px;
+  outline-offset: 0;
 }
 
 /* the grid: 2 columns on mobile, 3 on desktop */
@@ -719,7 +719,7 @@ body:has(.wallpaper-collection)::-webkit-scrollbar-thumb {
   flex: 0 0 auto;
   width: 16px;
   height: 16px;
-  background: url('/eds/icons/cart-icon.svg') center / contain no-repeat;
+  background: url('../../icons/add-to-cart.svg') center / contain no-repeat;
 }
 
 .wallpaper-collection .wallpaper-collection-add:hover {
@@ -834,7 +834,7 @@ body:has(.wallpaper-collection)::-webkit-scrollbar-thumb {
    the source's green and red, darkened for WCAG AA */
 .wallpaper-collection .wallpaper-collection-cart-message {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 5px);
   right: 0;
   left: 0;
   margin: 0;
@@ -842,7 +842,7 @@ body:has(.wallpaper-collection)::-webkit-scrollbar-thumb {
   font-size: 12px;
   font-weight: 500;
   line-height: 14px;
-  text-align: right;
+  text-align: left;
 }
 
 .wallpaper-collection .wallpaper-collection-cart-message.is-error {
@@ -1079,11 +1079,13 @@ body:has(.wallpaper-collection)::-webkit-scrollbar-thumb {
 
   .wallpaper-collection .wallpaper-collection-sort select:focus-visible {
     outline-offset: 2px;
+    outline-color: transparent;
   }
 
   .wallpaper-collection .wallpaper-collection-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     padding-left: 20px;
+    gap: 50px 20px;
   }
 
   .wallpaper-collection .wallpaper-collection-card-image {

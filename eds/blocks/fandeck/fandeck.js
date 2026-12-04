@@ -6,7 +6,7 @@ and every row is optional.
 "Main Title" → the fandeck's title, e.g. "Digital fandeck for wall paints".
 
 "API URL" → colourCatalogue.json endpoint with every shade, e.g.
-  /apcolourcatalogue/colourCatalogue.json?shadeFamilyName=all: the colour families and the fan.
+  /apcolourcatalogue/colourCatalogue.json?shadeFamilyName=all: the fan and what its chips filter.
   The same URL as catalogue-listing-v2's API URL is requested once for both blocks.
 
 "Quick view closest shade API" → shadelistingpalette.json endpoint: the shade drawer's "Shade
@@ -20,23 +20,27 @@ everywhere else). A full URL is used as authored.
 
 With catalogue-listing-v2 on the page ("Show Fandeck" = true), the fandeck is that block's
 Fandeck view: hidden until its toggle picks it, with the title, the search (right of the
-breadcrumb) and the colour family chips (beside the toggle) in that block's bar; the URL does not
+breadcrumb) and the top filter chips (beside the toggle) in that block's bar; the URL does not
 change. Put the fandeck block in its own section right after the catalogue-listing-v2 one. With no
 catalogue-listing-v2 on the page it shows on its own, with its title, search and chips above the
 fan.
 
-Not in DA yet, so hardcoded in TEMP_CONTENT below until it is: the colour families' order and dot
-colours, and every label. The shortlist is a temporary demo, as on the source: kept in this
-browser (localStorage), not the site wishlist.
+Not in DA yet, so hardcoded in TEMP_CONTENT below until it is: the top filter chips (the same as
+catalogue-listing-v2's) and every label. The shortlist is a temporary demo, as on the source: kept
+in this browser (localStorage), not the site wishlist.
 */
 
 /*
  * Fandeck
  * The digital fandeck (source: the "Fandeck View" of beta.asianpaints.com/colour-catalogue/
- * beige-wall-colours.html, the apcolourcatalogue "fandeck" component): colour family chips, a fan
- * of 14 shade leaves a page (each leaf: its shade's name and code, then the other shades of its
- * fandeck page), the shade drawer (palette, shortlist, full details, share), a search by name or
- * code and the shortlist screen (fandeck-panels.js, loaded on first use).
+ * beige-wall-colours.html, the apcolourcatalogue "fandeck" component): catalogue-listing-v2's top
+ * filter chips, a fan of 14 shade leaves a page (each leaf: its shade's name and code, then the
+ * other shades of its fandeck page), the shade drawer (palette, shortlist, full details, share), a
+ * search by name or code and the shortlist screen (fandeck-panels.js, loaded on first use).
+ *
+ * The chips filter as the catalogue's: All Shades (every shade, the first pick), a chip's
+ * shadeMapperFamily, or the trending shades by their rank. The fan keeps fandeck order (page, then
+ * position); a picked chip's shades are paged 14 at a time.
  */
 import { BETA_DOMAIN, PROD_DOMAIN, isProdDomain } from '../../scripts/environment.js';
 import { registerFandeck, sharedJson } from '../../scripts/catalogue-views.js';
@@ -49,7 +53,7 @@ const LEAF_WIDTH = 90;
 const FAN_EDGE_GAP = 12;
 // a fandeck page holds 8 shades: a leaf shows the other 7 of its 8
 const PAGE_SHADES = 8;
-const SKELETON_FAMILIES = 9;
+const TRENDING = 'trendingShades';
 const SEARCH_MIN = 2;
 const SEARCH_MAX = 8;
 const SEARCH_DELAY = 300;
@@ -65,31 +69,28 @@ const SITE_DOMAIN = window.location.hostname === BETA_DOMAIN ? BETA_DOMAIN : PRO
 const ASIAN_PAINTS_HOSTS = [PROD_DOMAIN, BETA_DOMAIN, 'asianpaints.com'];
 const AEM_CONTENT_ROOT = '/content/ap/en/home';
 
-// START TEMP CONTENT: not in DA yet. Copied from the source; move each part to a DA row, then
-// delete it here.
+// START TEMP CONTENT: not in DA yet. Copied from the source (the chips from catalogue-listing-v2's
+// TEMP_CONTENT: keep the two in step); move each part to a DA row, then delete it here. Images are
+// DAM paths: the domain comes from environment.js.
+const REVAMP_DAM = '/content/dam/asian_paints/cc-revamp/listing';
 const TEMP_CONTENT = {
-  // the API's shadeFamily → its dot colour, in the chips' order
-  families: {
-    'off whites': '#F5F0E8',
-    whites: '#FAFAFA',
-    pinks: '#F48FB1',
-    reds: '#C62828',
-    oranges: '#E65100',
-    yellows: '#F9A825',
-    greens: '#2E7D32',
-    blues: '#1565C0',
-    purples: '#6A1B9A',
-    browns: '#5D4037',
-    greys: '#9E9E9E',
-  },
-  familiesLabel: 'Colour family selector',
-  coloursLabel: 'colours',
+  // value: the API's shadeMapperFamily (TRENDING: the shades with a trendingShades rank; '': all
+  // shades, no chip filter). No image: the chip is drawn in CSS with its label as text.
+  chips: [
+    { value: '', label: 'All Shades', image: '' },
+    { value: 'Whites & Pastels', label: 'Whites & Pastels', image: `${REVAMP_DAM}/top-filter/whites-pastelss.png` },
+    { value: 'Soft Colours', label: 'Soft Colours', image: `${REVAMP_DAM}/top-filter/soft-colorss.png` },
+    { value: 'Earthen Mineral', label: 'Earthen Mineral', image: `${REVAMP_DAM}/top-filter/earthen-mineral.png` },
+    { value: 'Festive Shades', label: 'Festive Shades', image: `${REVAMP_DAM}/top-filter/festive-shadess.png` },
+    { value: 'Colour Pop', label: 'Colour Pop', image: `${REVAMP_DAM}/top-filter/colour-pops.png` },
+    { value: TRENDING, label: 'Trending Shades', image: `${REVAMP_DAM}/top-filter/trending-shadess.png` },
+  ],
   fanLabel: 'Paint Shades',
   hint: 'Click on any shade to view details',
   previous: 'Previous shades',
   next: 'Next shades',
   empty: 'No colours found',
-  emptyHint: 'Try selecting a different colour family',
+  emptyHint: 'Try selecting a different filter',
   search: {
     label: 'Search Paint Shades',
     placeholder: 'Search by name or code...',
@@ -179,6 +180,9 @@ function apiUrl(authored) {
   }
 }
 
+/** a DAM path on the environment's domain (prod on prod, beta elsewhere) */
+const envUrl = (path) => (path ? new URL(path, ENV_ORIGIN).href : '');
+
 /**
  * Public URL of an Asian Paints page: "/content/ap/en/home/x.html" and www/beta links map to
  * https://<site domain>/x.html (beta only when the page is served from beta); others are kept.
@@ -241,6 +245,12 @@ function readConfig(block) {
 
 /* ----------------------------------------------------------------- the data */
 
+/** A trendingShades rank as a number; null when unranked ('', 'NA' or not a number) */
+function trendingRank(value) {
+  const text = normal(value);
+  return text && text !== 'na' && !Number.isNaN(Number(text)) ? Number(text) : null;
+}
+
 /** An API shade as the fandeck's shade */
 function toShade(item) {
   const hex = hexOf(item.shadeHexCode);
@@ -254,13 +264,15 @@ function toShade(item) {
     position: Number.parseInt(item.positionNumber, 10) || 0,
     pageUrl: siteUrl(item.pageUrl),
     tags: [item.colourTemperature, item.colourTonality].map(normal).filter(Boolean),
+    // what the top filter chips match: shadeMapperFamily (each of its "a | b" parts), the rank
+    mappers: `${item.shadeMapperFamily ?? ''}`.split('|').map(normal).filter(Boolean),
+    trending: trendingRank(item.trendingShades),
   };
 }
 
 /**
  * The fandeck from the API's `data` (shades grouped by fandeck page): every shade in fandeck
- * order (page, then position, as the source's fan), the pages and the colour families (in
- * TEMP_CONTENT's order, then the rest).
+ * order (page, then position, as the source's fan) and the pages.
  */
 function buildModel(json) {
   const groups = json?.data && typeof json.data === 'object' ? Object.values(json.data) : [];
@@ -272,23 +284,25 @@ function buildModel(json) {
   });
   const shades = [...byCode.values()].sort((a, b) => a.page - b.page || a.position - b.position);
   const pages = new Map();
-  const familyShades = new Map();
   shades.forEach((shade) => {
     if (!pages.has(shade.page)) pages.set(shade.page, []);
     pages.get(shade.page).push(shade);
-    if (!familyShades.has(shade.family)) familyShades.set(shade.family, []);
-    familyShades.get(shade.family).push(shade);
   });
-  const order = Object.keys(TEMP_CONTENT.families);
-  const rank = (key) => (order.includes(key) ? order.indexOf(key) : order.length);
-  const families = [...familyShades.entries()]
-    .sort(([a], [b]) => rank(a) - rank(b))
-    .map(([key, list]) => ({
-      key, name: titleCase(key), hex: TEMP_CONTENT.families[key] || list[0].hex, shades: list,
-    }));
-  return {
-    shades, pages, families, byCode,
-  };
+  return { shades, pages, byCode };
+}
+
+/**
+ * A top filter chip's shades, as catalogue-listing-v2's chips filter: every shade (''), the
+ * trending ones by their rank, or those whose shadeMapperFamily has the chip's value (no case).
+ * In fandeck order, but trending by rank.
+ */
+function chipShades(model, chip) {
+  if (!chip) return model.shades;
+  if (chip === TRENDING) {
+    return model.shades.filter((shade) => shade.trending !== null)
+      .sort((a, b) => a.trending - b.trending);
+  }
+  return model.shades.filter((shade) => shade.mappers.includes(normal(chip)));
 }
 
 /** The other shades of a shade's fandeck page (its 8), in page order */
@@ -416,8 +430,8 @@ function buildLeaf(shade, index, siblings) {
 let instanceCount = 0;
 
 /**
- * Renders the fandeck's shell at once (family chips and fan as placeholders) and fills it when the
- * shade API arrives; not awaited.
+ * Renders the fandeck's shell at once (chips disabled, the fan as placeholders) and fills it
+ * when the shade API arrives; not awaited.
  * @param {Element} block The block element
  */
 export default function decorate(block) {
@@ -440,22 +454,43 @@ export default function decorate(block) {
   setShown(!paired);
   if (paired && container === section) section.classList.add('fd-paired');
 
-  let model = {
-    shades: [], pages: new Map(), families: [], byCode: new Map(),
-  };
+  let model = { shades: [], pages: new Map(), byCode: new Map() };
   const shortlist = shortlistStore();
   const loadPalette = paletteLoader(config, () => model);
+  // chip: the picked top filter chip's value ('' = All Shades); list: its shades
   const fan = {
-    family: null, page: 0, hover: null, tap: null, active: null, entering: 0,
+    chip: '', list: [], page: 0, hover: null, tap: null, active: null, entering: 0,
   };
 
-  /* ---- colour family chips */
-  const chips = el('div', {
-    className: 'fd-families',
-    role: 'group',
-    'aria-label': TEMP_CONTENT.familiesLabel,
-  }, ...Array.from({ length: SKELETON_FAMILIES }, () => el('span', { className: 'fd-family-skeleton' })));
-  const chipsNav = el('nav', { className: 'fd-families-nav' }, chips);
+  /* ---- top filter chips: catalogue-listing-v2's, enabled when the shades arrive */
+  let imageChips = 0;
+  const chipButtons = TEMP_CONTENT.chips.map((chip) => {
+    const attrs = {
+      type: 'button',
+      className: chip.value ? 'fd-chip' : 'fd-chip fd-chip-all',
+      'aria-pressed': 'false',
+      'data-value': chip.value,
+      disabled: true,
+    };
+    if (!chip.image) {
+      // drawn in CSS: the label in two lines, its first word bold, as the chip images' text
+      const [first, ...rest] = chip.label.split(' ');
+      return el('button', attrs, el('strong', {}, first), ' ', el('span', {}, rest.join(' ')));
+    }
+    // on its own the first chip image may be the LCP; paired, the chips show only with the
+    // Fandeck view (the catalogue's own chips have loaded the same images by then)
+    imageChips += 1;
+    const lcp = !paired && imageChips === 1;
+    return el('button', attrs, el('img', {
+      src: envUrl(chip.image),
+      alt: chip.label,
+      width: '132',
+      height: '70',
+      loading: lcp ? 'eager' : 'lazy',
+      fetchpriority: lcp ? 'high' : null,
+    }));
+  });
+  const chips = el('div', { className: 'fd-chips' }, ...chipButtons);
 
   /* ---- search (name or code) */
   const resultsId = `${uid}-results`;
@@ -544,11 +579,7 @@ export default function decorate(block) {
   block.replaceChildren(head, main, shortlistOpen);
 
   /* ---- fan rendering */
-  const familyOf = (key) => model.families.find((family) => family.key === key);
-  const pageCount = () => Math.max(
-    1,
-    Math.ceil((familyOf(fan.family)?.shades.length || 0) / FAN_SIZE),
-  );
+  const pageCount = () => Math.max(1, Math.ceil(fan.list.length / FAN_SIZE));
   const leafButtons = () => [...leaves.querySelectorAll('.fd-leaf')];
   const lifted = () => (MOBILE_MEDIA.matches ? fan.tap ?? fan.active : fan.hover ?? fan.active);
 
@@ -590,11 +621,9 @@ export default function decorate(block) {
   };
 
   const renderFan = ({ animate = true } = {}) => {
-    const family = familyOf(fan.family);
-    const shades = family?.shades || [];
     const pages = pageCount();
     fan.page = Math.min(Math.max(fan.page, 0), pages - 1);
-    const pageShades = shades.slice(fan.page * FAN_SIZE, (fan.page + 1) * FAN_SIZE);
+    const pageShades = fan.list.slice(fan.page * FAN_SIZE, (fan.page + 1) * FAN_SIZE);
     leaves.replaceChildren(...pageShades.map((shade, index) => {
       const leaf = buildLeaf(shade, index, pageSiblings(model, shade));
       leaf.tabIndex = index === 0 ? 0 : -1;
@@ -612,23 +641,22 @@ export default function decorate(block) {
   };
 
   const syncChips = () => {
-    chips.querySelectorAll('.fd-family').forEach((chip) => {
-      const picked = chip.dataset.family === fan.family;
-      chip.setAttribute('aria-pressed', `${picked}`);
-      chip.querySelector('.fd-family-count').hidden = !picked;
-    });
+    chipButtons.forEach((button) => button.setAttribute('aria-pressed', `${button.dataset.value === fan.chip}`));
   };
 
+  // a chip picked from elsewhere (search, palette → All Shades) is brought into the row's view
   const scrollChipIntoView = () => {
-    const chip = chips.querySelector(`[data-family="${CSS.escape(fan.family || '')}"]`);
+    const chip = chipButtons.find((button) => button.dataset.value === fan.chip);
     if (!chip || chips.scrollWidth <= chips.clientWidth) return;
-    const left = chip.offsetLeft - (chips.clientWidth - chip.offsetWidth) / 2;
+    const left = chip.offsetLeft - chips.offsetLeft - (chips.clientWidth - chip.offsetWidth) / 2;
     chips.scrollTo({ left, behavior: REDUCED_MOTION.matches ? 'auto' : 'smooth' });
   };
 
-  const setFamily = (key, page = 0) => {
-    const changed = key !== fan.family || page !== fan.page;
-    fan.family = key;
+  /** The fan of a chip's shades at a page */
+  const setFilter = (chip, page = 0) => {
+    const changed = chip !== fan.chip || page !== fan.page;
+    if (chip !== fan.chip) fan.list = chipShades(model, chip);
+    fan.chip = chip;
     fan.page = page;
     fan.hover = null;
     fan.tap = null;
@@ -673,12 +701,19 @@ export default function decorate(block) {
     else if (shade.pageUrl) window.open(shade.pageUrl, '_blank', 'noopener');
   };
 
-  /** A shade picked outside the fan (search, palette): its family and page, lifted */
+  /**
+   * A shade picked outside the fan (search, palette): its page in the picked chip's shades, else
+   * in All Shades, lifted
+   */
   const focusShade = (shade) => {
-    const family = familyOf(shade.family);
-    const index = family ? family.shades.indexOf(shade) : -1;
+    let { chip } = fan;
+    let index = fan.list.indexOf(shade);
+    if (index < 0) {
+      chip = '';
+      index = model.shades.indexOf(shade);
+    }
     if (index < 0) return;
-    setFamily(shade.family, Math.floor(index / FAN_SIZE));
+    setFilter(chip, Math.floor(index / FAN_SIZE));
     fan.active = index % FAN_SIZE;
     layout();
   };
@@ -687,7 +722,7 @@ export default function decorate(block) {
     const view = show ? await loadPanels() : await panels;
     if (show && !view) return;
     main.hidden = show;
-    chipsNav.hidden = show;
+    chips.hidden = show;
     search.hidden = show;
     shortlistOpen.hidden = show;
     view?.showShortlist(show);
@@ -701,7 +736,7 @@ export default function decorate(block) {
   /* ---- fan events */
   const leafOf = (target) => target?.closest?.('.fd-leaf');
   const indexOf = (leaf) => Number(leaf.dataset.index);
-  const shadeOfLeaf = (leaf) => familyOf(fan.family)?.shades[fan.page * FAN_SIZE + indexOf(leaf)];
+  const shadeOfLeaf = (leaf) => fan.list[fan.page * FAN_SIZE + indexOf(leaf)];
 
   leaves.addEventListener('click', (event) => {
     const leaf = leafOf(event.target);
@@ -795,8 +830,8 @@ export default function decorate(block) {
     layout();
   });
 
-  previous.addEventListener('click', () => setFamily(fan.family, fan.page - 1));
-  next.addEventListener('click', () => setFamily(fan.family, fan.page + 1));
+  previous.addEventListener('click', () => setFilter(fan.chip, fan.page - 1));
+  next.addEventListener('click', () => setFilter(fan.chip, fan.page + 1));
   new ResizeObserver(() => layout()).observe(stage);
   MOBILE_MEDIA.addEventListener('change', () => {
     fan.hover = null;
@@ -804,42 +839,12 @@ export default function decorate(block) {
     layout();
   });
 
-  /* ---- chips: drag or wheel to scroll, as the source */
-  chips.addEventListener('click', (event) => {
-    const chip = event.target.closest('.fd-family');
-    if (!chip || chips.dataset.dragged === 'true') return;
+  /* ---- chips: All Shades, or the picked chip again → all shades (as the catalogue's) */
+  chipButtons.forEach((button) => button.addEventListener('click', () => {
+    const { value } = button.dataset;
     if (main.hidden) showShortlist(false);
-    setFamily(chip.dataset.family);
-  });
-  // the wheel scrolls the chips sideways; at either end the page scrolls on
-  chips.addEventListener('wheel', (event) => {
-    const max = chips.scrollWidth - chips.clientWidth;
-    if (max <= 0 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    const left = Math.min(Math.max(chips.scrollLeft + event.deltaY, 0), max);
-    if (left === chips.scrollLeft) return;
-    event.preventDefault();
-    chips.scrollLeft = left;
-  }, { passive: false });
-  let drag = null;
-  chips.addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    drag = { x: event.clientX, left: chips.scrollLeft, moved: false };
-    chips.dataset.dragged = 'false';
-  });
-  chips.addEventListener('pointermove', (event) => {
-    if (!drag) return;
-    const distance = event.clientX - drag.x;
-    if (Math.abs(distance) > 4) drag.moved = true;
-    chips.scrollLeft = drag.left - 1.5 * distance;
-  });
-  const endDrag = () => {
-    if (drag?.moved) chips.dataset.dragged = 'true';
-    drag = null;
-    // the click that ends a drag is not a pick
-    setTimeout(() => { chips.dataset.dragged = 'false'; }, 0);
-  };
-  chips.addEventListener('pointerup', endDrag);
-  chips.addEventListener('pointerleave', endDrag);
+    setFilter(!value || value === fan.chip ? '' : value);
+  }));
 
   /* ---- search: up to 8 shades whose name or code has the text (2 characters or more) */
   let searchTimer = 0;
@@ -940,7 +945,7 @@ export default function decorate(block) {
         config.title ? el('h2', { className: 'fd-title' }, config.title) : null,
         search,
       ),
-      chipsNav,
+      chips,
     );
     head.hidden = false;
     setShown(true);
@@ -950,7 +955,7 @@ export default function decorate(block) {
   registerFandeck({
     title: config.title,
     search,
-    chips: chipsNav,
+    chips,
     show: () => {
       setShown(true);
       if (!shown) {
@@ -970,26 +975,9 @@ export default function decorate(block) {
   /* ---- data: not awaited (decorate() has returned by then) */
   dataReady.then((json) => {
     model = buildModel(json);
-    chips.replaceChildren(...model.families.map((family) => el(
-      'button',
-      {
-        type: 'button',
-        className: 'fd-family',
-        'data-family': family.key,
-        'aria-pressed': 'false',
-        'aria-label': `${family.name}, ${family.shades.length} ${TEMP_CONTENT.coloursLabel}`,
-      },
-      el('span', { className: 'fd-family-dot', style: `background-color: ${family.hex}` }),
-      el('span', { className: 'fd-family-name' }, family.name),
-      el('span', { className: 'fd-family-count', hidden: true }, `${family.shades.length}`),
-    )));
-    if (!model.families.length) {
-      leaves.removeAttribute('aria-busy');
-      stage.hidden = true;
-      empty.hidden = false;
-      return;
-    }
-    fan.family = model.families[0].key;
+    // no shades (failed request): "No colours found", the chips left disabled
+    chipButtons.forEach((button) => { button.disabled = !model.shades.length; });
+    fan.list = chipShades(model, fan.chip);
     syncChips();
     renderFan({ animate: shown });
   });

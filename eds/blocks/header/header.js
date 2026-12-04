@@ -1308,7 +1308,7 @@ const NLP_DEFAULTS = Object.freeze({
   contractorPromoText: 'Discover closed Asian Paints store',
   contractorPromoCtaLabel: 'Explore now',
   contractorPromoCtaLink: '/content/ap/en/home/store-locator.html?q={location}',
-  dealerExploreLabel: 'Explore more',
+  dealerExploreLabel: 'Explore more dealers',
   dealerEmptyText: 'Use Explore dealers to view nearby stores',
   dealerPromoMedia: '//static.asianpaints.com/content/dam/apcolourcatalogue/asset/ap-revamp/poc/dealer-contractor/dealer_video.mp4',
   dealerPromoAlt: 'Dealer video',
@@ -1353,9 +1353,16 @@ const NLP_MEDIA_KEYS = ['loader', 'contractorPromoMedia', 'dealerPromoMedia'];
 const NLP_CONFIG = new WeakMap();
 
 /* eslint-disable max-len */
-const NLP_ICON_PHONE = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
-const NLP_ICON_CHEVRON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>';
 const NLP_ICON_STAR = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#f9b91c" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></svg>';
+// the result card icons of asianpaints.com (the 32px buttons include their round border)
+const NLP_ICON_DIR = '/content/dam/apcolourcatalogue/asset/ap-revamp/poc/dealer-contractor';
+const NLP_ICON_IMG = Object.freeze({
+  call: [`${NLP_ICON_DIR}/Button-phone.png`, 32],
+  next: [`${NLP_ICON_DIR}/Button3.png`, 32],
+  directions: [`${NLP_ICON_DIR}/button1.png`, 32],
+  pin: [`${NLP_ICON_DIR}/location-symbol.png`, 16],
+  phone: [`${NLP_ICON_DIR}/phone.png`, 16],
+});
 const NLP_ICON_ARROW = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 /* eslint-enable max-len */
 
@@ -1415,6 +1422,18 @@ function readSearchNlpConfig(doc, navUrl) {
   });
   block.remove();
   return config;
+}
+
+/** one result card icon (decorative: the links carry the aria-label) */
+function nlpIconImg(name) {
+  const [path, size] = NLP_ICON_IMG[name];
+  const img = document.createElement('img');
+  img.className = 'sd-nlp-icon';
+  img.src = nlpMediaUrl(path);
+  img.alt = '';
+  img.width = size;
+  img.height = size;
+  return img;
 }
 
 function getNlpConfig(dialog) {
@@ -1546,12 +1565,15 @@ function setLocationResultState(dialog, state) {
   }
 }
 
+let nlpTooltipCount = 0;
+
 /**
  * One result card, as on asianpaints.com: photo, name, area / address, rating
  * (contractors) or details (dealers), and the call + profile / directions buttons.
  */
 function buildNlpCard({
-  image, name, line, rating, reviews, details, callHref, callLabel, nextHref, nextLabel, nextNewTab,
+  image, name, line, rating, reviews, details, callHref, callLabel, callTip, nextHref, nextLabel,
+  nextNewTab,
 }) {
   const card = document.createElement('div');
   card.className = 'sd-location-card sd-nlp-card';
@@ -1613,7 +1635,18 @@ function buildNlpCard({
     call.className = 'sd-nlp-action sd-nlp-call';
     call.href = callHref;
     call.setAttribute('aria-label', callLabel);
-    call.innerHTML = NLP_ICON_PHONE;
+    call.appendChild(nlpIconImg('call'));
+    // "1800-2669-700 Pin:32985" under the button on hover / focus, as on asianpaints.com
+    if (callTip) {
+      nlpTooltipCount += 1;
+      const tip = document.createElement('span');
+      tip.className = 'sd-nlp-tooltip';
+      tip.id = `sd-nlp-tooltip-${nlpTooltipCount}`;
+      tip.setAttribute('role', 'tooltip');
+      tip.textContent = callTip;
+      call.setAttribute('aria-describedby', tip.id);
+      call.appendChild(tip);
+    }
     actions.appendChild(call);
   }
   if (nextHref) {
@@ -1625,12 +1658,82 @@ function buildNlpCard({
       next.target = '_blank';
       next.rel = 'noopener noreferrer';
     }
-    next.innerHTML = NLP_ICON_CHEVRON;
+    next.appendChild(nlpIconImg('next'));
     actions.appendChild(next);
   }
   foot.append(info, actions);
   body.appendChild(foot);
   card.append(photo, body);
+  return card;
+}
+
+/**
+ * One dealer card, as on asianpaints.com: the name with the store type as a tag, the address and
+ * the phone number (with their icons), and the directions + store locator buttons.
+ */
+function buildDealerCard({
+  name, address, phone, phoneHref, type, directionsHref, directionsLabel, moreHref, moreLabel,
+}) {
+  const card = document.createElement('div');
+  card.className = 'sd-location-card sd-nlp-card sd-nlp-dealer';
+
+  const info = document.createElement('div');
+  info.className = 'sd-nlp-dealer-info';
+  const nameEl = document.createElement('p');
+  nameEl.className = 'sd-location-name sd-nlp-name';
+  nameEl.textContent = name;
+  info.appendChild(nameEl);
+  if (address) {
+    const addressEl = document.createElement('p');
+    addressEl.className = 'sd-nlp-dealer-line sd-nlp-address';
+    addressEl.appendChild(nlpIconImg('pin'));
+    const text = document.createElement('span');
+    text.textContent = address;
+    addressEl.appendChild(text);
+    info.appendChild(addressEl);
+  }
+  if (phone) {
+    const phoneEl = document.createElement('p');
+    phoneEl.className = 'sd-nlp-dealer-line sd-nlp-phone';
+    phoneEl.appendChild(nlpIconImg('phone'));
+    const link = document.createElement('a');
+    link.className = 'sd-nlp-phone-link';
+    link.href = phoneHref;
+    link.textContent = phone;
+    phoneEl.appendChild(link);
+    info.appendChild(phoneEl);
+  }
+
+  const side = document.createElement('div');
+  side.className = 'sd-nlp-dealer-side';
+  if (type) {
+    const tag = document.createElement('span');
+    tag.className = 'sd-nlp-tag';
+    tag.textContent = type;
+    side.appendChild(tag);
+  }
+  const actions = document.createElement('div');
+  actions.className = 'sd-nlp-actions';
+  if (directionsHref) {
+    const directions = document.createElement('a');
+    directions.className = 'sd-nlp-action sd-nlp-directions';
+    directions.href = directionsHref;
+    directions.target = '_blank';
+    directions.rel = 'noopener noreferrer';
+    directions.setAttribute('aria-label', directionsLabel);
+    directions.appendChild(nlpIconImg('directions'));
+    actions.appendChild(directions);
+  }
+  if (moreHref) {
+    const more = document.createElement('a');
+    more.className = 'sd-nlp-action sd-nlp-next';
+    more.href = moreHref;
+    more.setAttribute('aria-label', moreLabel);
+    more.appendChild(nlpIconImg('next'));
+    actions.appendChild(more);
+  }
+  side.appendChild(actions);
+  card.append(info, side);
   return card;
 }
 
@@ -1674,6 +1777,7 @@ function renderContractorLocationResults(dialog, query, location, contractors) {
       reviews: `${reviews} ${config.reviewsLabel}`,
       callHref: config.callNumber ? `tel:${config.callNumber}${pin ? `,,${pin}` : ''}` : '',
       callLabel: `${config.callLabel} ${name}`,
+      callTip: config.callNumber ? `${config.callNumber}${pin ? ` Pin:${pin}` : ''}` : '',
       nextHref: contractor.contractorId
         ? apUrl(`/content/ap/en/home/contractor-locator.${contractor.contractorId}.html`)
         : exploreHref,
@@ -1712,19 +1816,23 @@ function renderDealerLocationResults(dialog, query, location, dealers = []) {
 
   dealers.slice(0, 4).forEach((dealer) => {
     const name = dealer.contactname || 'Nearby Store';
-    const phone = String(dealer.mobileno || '').replace(/[^\d+]/g, '');
-    list.appendChild(buildNlpCard({
-      image: '',
+    // shown as given; the call link dials +91 and the number without its 0 / 91 prefix.
+    // No phone row for "null" / empty values (asianpaints.com shows "null")
+    const phoneText = String(dealer.mobileno || '').trim();
+    const phone = phoneText.replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
+    const hasMap = !!(dealer.latitude && dealer.longitude);
+    list.appendChild(buildDealerCard({
       name,
-      line: dealer.address || locationLabel,
-      details: dealer.typeofretailer || '',
-      callHref: phone ? `tel:+91${phone.replace(/^\+?91/, '')}` : '',
-      callLabel: `${config.callLabel} ${name}`,
-      nextHref: dealer.latitude && dealer.longitude
+      address: String(dealer.address || '').trim() || locationLabel,
+      phone: phone.length >= 6 ? phoneText : '',
+      phoneHref: `tel:+91${phone}`,
+      type: String(dealer.typeofretailer || '').trim(),
+      directionsHref: hasMap
         ? `https://www.google.com/maps/dir/,/${dealer.latitude},${dealer.longitude}`
-        : exploreHref,
-      nextLabel: `${config.directionsLabel}: ${name}`,
-      nextNewTab: !!(dealer.latitude && dealer.longitude),
+        : '',
+      directionsLabel: `${config.directionsLabel}: ${name}`,
+      moreHref: exploreHref,
+      moreLabel: `${config.dealerExploreLabel}: ${name}`,
     }));
   });
 }
@@ -5758,7 +5866,8 @@ function addInteractions(block) {
 
       try {
         const { openModal } = await import('../modal/modal.js');
-        await openModal(modalPath);
+        // sitewide: its lead counts on form removal's row 5 pages too (scripts/form-removal.js)
+        await openModal(modalPath, { sitewide: true });
       } catch {
         window.location.assign(ctaBtn.href);
       } finally {

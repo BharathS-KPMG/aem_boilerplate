@@ -5,50 +5,47 @@
  * button below. Mobile shows pagination dots instead of arrows.
  *
  * Authoring contract (DA, everything authored, nothing hard-coded).
- * Labelled rows: the first cell names the row (case-insensitive):
- *   | Price Carousel |                 |                         |
- *   | Title          | Browse by Price |                         |
- *   | Previous Label | Previous (optional, arrow button name)    |
- *   | Next Label     | Next (optional, arrow button name)        |
- *   | Slide Label    | Go to slide (optional, dot name prefix)   |
- *   | Link Target    | Same Tab / New Tab (optional, default same tab) |
- *   | New Tab Label  | opens in a new tab (optional, screen readers) |
- *   | Band Colour    | #232426 (optional)                        |
- *   | Bottom Colour  | #FFFFFF (optional)                        |
- *   | Desktop Image  | image (shown from 900px)                  |
- *   | Mobile Image   | image (optional, shown below 900px)       |
- *   | Button         | link "Shop now" (or text | URL) | New Tab (optional) |
- * A Desktop Image row starts a new card; the Mobile Image and Button rows after it belong to it.
- * (A "Card | desktop image | mobile image" row also still works.)
+ * Setting rows (label | value), then a header row naming the card columns,
+ * then one row per card:
+ *   | Price Carousel |                 |      |       |
+ *   | Title          | Browse by Price |      |       |
+ *   | Top colour     | #232426 (band behind the title, optional) |
+ *   | Bottom colour  | #FFF (behind the cards, optional)         |
+ *   | Open in new tab | true / false (optional, default false)   |
+ *   | Desktop image  | Mobile image    | CTA  | Price |
+ *   | image          | image           | Shop Now (linked) | <3000 |
+ * Desktop image shows from 900px, Mobile image below that (either one alone
+ * is used for both). CTA is the button: its text, linked in DA to where it
+ * goes; without a link it shows but is not clickable. Price (e.g. "<3000")
+ * is added to the CTA link as ?price=<3000, which the wallpaper-collection
+ * block reads to choose its Price filter; it also names the card for screen
+ * readers when the image has no alt text.
+ * Optional setting rows: Previous label, Next label (arrow names), Slide label
+ * (dot name prefix), New tab label (screen-reader hint on new-tab links).
  */
 
 const BLOCK = 'price-carousel';
 
-/* Row labels authors type in the first cell (case-insensitive) */
-const ROW_LABELS = {
+/* Setting rows: first cell (case-insensitive) → setting */
+const SETTING_LABELS = {
   title: 'title',
-  heading: 'title',
-  'previous label': 'previousLabel',
-  'prev label': 'previousLabel',
-  'next label': 'nextLabel',
-  'slide label': 'slideLabel',
-  'dot label': 'slideLabel',
-  'link target': 'linkTarget',
-  'open in new tab': 'linkTarget',
-  'new tab': 'linkTarget',
-  'new tab label': 'newTabLabel',
-  'band colour': 'bandColour',
-  'band color': 'bandColour',
-  'top colour': 'bandColour',
-  'top color': 'bandColour',
+  'top colour': 'topColour',
+  'top color': 'topColour',
   'bottom colour': 'bottomColour',
   'bottom color': 'bottomColour',
-  card: 'card',
-  'desktop image': 'desktopImage',
-  'mobile image': 'mobileImage',
-  button: 'button',
-  link: 'button',
-  cta: 'button',
+  'open in new tab': 'newTab',
+  'previous label': 'previousLabel',
+  'next label': 'nextLabel',
+  'slide label': 'slideLabel',
+  'new tab label': 'newTabLabel',
+};
+
+/* Header row: column names (case-insensitive) → card field */
+const COLUMN_LABELS = {
+  'desktop image': 'desktop',
+  'mobile image': 'mobile',
+  cta: 'cta',
+  price: 'price',
 };
 
 /* accessible names for the arrow buttons, used only when not authored */
@@ -59,48 +56,21 @@ const ICON_ARROW = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden=
 
 const DESKTOP_MEDIA = '(min-width: 900px)';
 
-/**
- * Reads an authored link-target setting.
- * @param {string} text e.g. "New Tab", "Yes", "Same Tab", "No"
- * @returns {boolean|null} true = new tab, false = same tab, null = not a target setting
- */
-function parseNewTab(text) {
-  const value = (text || '').trim().toLowerCase();
-  if (/^(yes|true|on|new|new tab|new window|_blank|blank)$/.test(value)) return true;
-  if (/^(no|false|off|same|same tab|same window|_self|self)$/.test(value)) return false;
-  return null;
-}
-
-/**
- * Returns the row type when the first cell is a known label, and removes that cell.
- * @param {Element} row
- * @returns {string|null}
- */
-function takeRowLabel(row) {
-  const [first, ...rest] = [...row.children];
-  if (!first || !rest.length || first.querySelector('img')) return null;
-  const type = ROW_LABELS[first.textContent.trim().toLowerCase().replace(/\s+/g, ' ')];
-  if (type) first.remove();
-  return type || null;
-}
+/** "Open in new tab" value: true / yes / new tab → true, anything else → false */
+const parseNewTab = (text) => /^(yes|true|on|new tab|_blank)$/i.test((text || '').trim());
 
 function cellText(cell) {
   return cell ? cell.textContent.trim().replace(/\s+/g, ' ') : '';
 }
 
-/** Text of all remaining cells of a row, joined. */
-function rowText(row) {
-  return [...row.children].map(cellText).filter(Boolean).join(' ');
-}
-
-const isUrl = (text) => /^https?:\/\/\S+$/i.test(text);
+const labelKey = (cell) => cellText(cell).toLowerCase();
 
 /** An authored colour when the browser understands it (#232426, black, rgb(...)), else null. */
 function parseColour(value) {
   const text = (value || '').trim();
   if (!text) return null;
   const hex = /^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(text) ? `#${text}` : text;
-  return window.CSS && CSS.supports('color', hex) ? hex : null;
+  return CSS.supports('color', hex) ? hex : null;
 }
 
 /**
@@ -121,30 +91,26 @@ function isLight(colour, host) {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) > 0.4;
 }
 
-/**
- * Reads a Button row: a link (text = button text), or button text | URL,
- * plus an optional "New Tab" / "Same Tab" cell for this card.
- */
-function readButton(row) {
-  const cells = [...row.children];
-  const anchor = row.querySelector('a[href]');
-  const targetIndex = cells.findIndex((cell) => parseNewTab(cellText(cell)) !== null);
-  const newTab = targetIndex >= 0 ? parseNewTab(cellText(cells[targetIndex])) : null;
-  const textCell = cells.find((cell, i) => i !== targetIndex
-    && !cell.querySelector('a[href]')
-    && cellText(cell)
-    && !isUrl(cellText(cell)));
-  let href = anchor ? anchor.getAttribute('href') : '';
-  let text = '';
-  if (anchor) {
-    const anchorText = cellText(anchor);
-    if (anchorText && anchorText !== href && !isUrl(anchorText)) text = anchorText;
-  } else {
-    const urlCell = cells.find((cell) => isUrl(cellText(cell)));
-    if (urlCell) href = cellText(urlCell);
+/** CTA cell: its text is the button text, its link (if any) where it goes. */
+function readCta(cell) {
+  const anchor = cell && cell.querySelector('a[href]');
+  return { text: cellText(cell), href: anchor ? anchor.getAttribute('href') : '' };
+}
+
+/* the query parameter the wallpaper-collection block reads to choose its Price filter */
+const PRICE_PARAM = 'price';
+
+/** The CTA link with the card's Price (as authored) as ?price=, e.g. ?price=%3C3000. */
+function withPrice(href, price) {
+  if (!price) return href;
+  try {
+    const url = new URL(href, window.location.href);
+    url.searchParams.set(PRICE_PARAM, price);
+    // a link on this site stays relative, as authored
+    return url.origin === window.location.origin ? `${url.pathname}${url.search}${url.hash}` : url.href;
+  } catch (e) {
+    return href;
   }
-  if (!text && textCell) text = cellText(textCell);
-  return { href, text: text || href, newTab };
 }
 
 function create(tag, className, html) {
@@ -208,62 +174,59 @@ function buildImage(desktopImg, mobileImg, fallbackAlt) {
   return picture;
 }
 
-function buildCard(data, settings) {
+/** The price is part of the image: its alt text, else the authored Price, names the card. */
+const cardName = ({ desktop, mobile, price }) => desktop?.getAttribute('alt')
+  || mobile?.getAttribute('alt') || price;
+
+function buildCard(data, name, settings) {
   const card = create('li', 'card');
-  const desktopImg = data.image || data.mobileImage;
-  const mobileImg = data.mobileImage || data.image;
-  // the price is part of the image: its alt text (e.g. "Under ₹3000") names the card
-  const name = (desktopImg && desktopImg.getAttribute('alt'))
-    || (mobileImg && mobileImg.getAttribute('alt')) || '';
+  const desktopImg = data.desktop || data.mobile;
+  const mobileImg = data.mobile || data.desktop;
 
   const media = create('div', 'card-media');
   if (desktopImg) media.append(buildImage(desktopImg, mobileImg, name));
   card.append(media);
 
-  const { button } = data;
-  if (button && button.href) {
-    const link = create('a', 'button');
-    link.href = button.href;
+  const { cta } = data;
+  if (cta.text) {
+    // a CTA without a link in DA still shows, as a plain (not clickable) label
+    const button = create(cta.href ? 'a' : 'span', 'button');
     const text = create('span', 'button-text');
-    text.textContent = button.text;
-    link.append(text, create('span', 'button-icon', ICON_ARROW));
-    // "Shop now" repeats on every card: screen readers also hear the image's alt text
-    if (name) {
-      const context = create('span', 'sr-only');
-      context.textContent = `, ${name}`;
-      link.append(context);
-    }
-    // same tab by default; new tab when the card or the block says so
-    const newTab = button.newTab ?? settings.newTab;
-    if (newTab) {
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      if (settings.newTabLabel) {
-        const hint = create('span', 'sr-only');
-        hint.textContent = ` (${settings.newTabLabel})`;
-        link.append(hint);
+    text.textContent = cta.text;
+    button.append(text, create('span', 'button-icon', ICON_ARROW));
+    if (cta.href) {
+      button.href = withPrice(cta.href, data.price);
+      // "Shop Now" repeats on every card: screen readers also hear the card's name
+      if (name) {
+        const context = create('span', 'sr-only');
+        context.textContent = `, ${name}`;
+        button.append(context);
+      }
+      if (settings.newTab) {
+        button.target = '_blank';
+        button.rel = 'noopener noreferrer';
+        if (settings.newTabLabel) {
+          const hint = create('span', 'sr-only');
+          hint.textContent = ` (${settings.newTabLabel})`;
+          button.append(hint);
+        }
       }
     }
-    card.append(link);
+    card.append(button);
   }
-  card.dataset.name = name;
   return card;
 }
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /** Arrows (desktop) and dots (mobile) share the track's scroll position. */
-function setupControls(track, previous, next, dots) {
-  const cards = [...track.querySelectorAll(`.${BLOCK}-card`)];
+function setupControls(track, cards, previous, next, dots) {
   const step = () => {
     if (!cards.length) return track.clientWidth;
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
     return cards[0].getBoundingClientRect().width + gap;
   };
   const maxScroll = () => track.scrollWidth - track.clientWidth;
-  const scrollToLeft = (left) => {
-    track.scrollTo({ left, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-  };
+  // smooth, or instant with reduced motion: the track's CSS scroll-behavior decides
+  const scrollToLeft = (left) => track.scrollTo({ left });
   const update = () => {
     const max = maxScroll();
     previous.disabled = track.scrollLeft <= 1;
@@ -282,24 +245,28 @@ function setupControls(track, previous, next, dots) {
   dots.forEach((dot, i) => {
     dot.addEventListener('click', () => scrollToLeft(Math.min(i * step(), maxScroll())));
   });
-  track.addEventListener('scroll', update, { passive: true });
-  if (window.ResizeObserver) new ResizeObserver(update).observe(track);
-  window.addEventListener('resize', update, { passive: true });
+  // at most once per frame while scrolling (update reads layout)
+  let frame = 0;
+  const schedule = () => {
+    if (!frame) {
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    }
+  };
+  track.addEventListener('scroll', schedule, { passive: true });
+  // also fires when the window resizes, since the track is full width
+  new ResizeObserver(schedule).observe(track);
   update();
 }
 
-/**
- * Passes the visible page width (without the vertical scrollbar, unlike 100vw)
- * to CSS, so the full-width block ends exactly at the screen edge.
- */
-let viewportTracked = false;
-function trackViewportWidth() {
-  if (viewportTracked) return; // once per page, however many carousels
-  viewportTracked = true;
-  const root = document.documentElement;
-  const update = () => root.style.setProperty(`--${BLOCK}-viewport`, `${root.clientWidth}px`);
-  update();
-  window.addEventListener('resize', update, { passive: true });
+function arrowButton(direction, label) {
+  const button = create('button', 'arrow', ICON_ARROW);
+  button.classList.add(`${BLOCK}-arrow-${direction}`);
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  return button;
 }
 
 /**
@@ -307,46 +274,34 @@ function trackViewportWidth() {
  * @param {Element} block The block element
  */
 export default function decorate(block) {
-  trackViewportWidth();
   const settings = {};
   const cards = [];
-  let current = null;
-  const currentCard = () => {
-    if (!current) {
-      current = { image: null, mobileImage: null };
-      cards.push(current);
-    }
-    return current;
-  };
+  let columns = null; // card field per column, from the header row
 
   [...block.children].forEach((row) => {
-    const type = takeRowLabel(row);
-    const [img, secondImg = null] = row.querySelectorAll('img');
-    if (type === 'desktopImage') {
-      // a Desktop Image row starts a new card (unless the card has only a mobile image so far)
-      if (!current || current.image) {
-        current = { image: null, mobileImage: null };
-        cards.push(current);
+    const cells = [...row.children];
+    if (!columns) {
+      // the header row names at least two card columns (Desktop image | Mobile image | CTA | Price)
+      const fields = cells.map((cell) => COLUMN_LABELS[labelKey(cell)]);
+      if (fields.filter(Boolean).length >= 2 && !row.querySelector('img')) {
+        columns = fields;
+        return;
       }
-      current.image = img || null;
-    } else if (type === 'mobileImage') {
-      if (!current || current.mobileImage) {
-        current = { image: null, mobileImage: null };
-        cards.push(current);
-      }
-      current.mobileImage = img || null;
-    } else if (type === 'card' || (!type && img)) {
-      // Card row: desktop image, then an optional separate mobile image
-      current = { image: img || null, mobileImage: secondImg };
-      cards.push(current);
-    } else if (type === 'button') {
-      currentCard().button = readButton(row);
-    } else if (type) {
-      settings[type] = rowText(row);
+      const setting = SETTING_LABELS[labelKey(cells[0])];
+      if (setting && cells.length > 1) settings[setting] = cellText(cells[1]);
+      return;
     }
+    const cell = (field) => cells[columns.indexOf(field)];
+    const data = {
+      desktop: cell('desktop')?.querySelector('img') || null,
+      mobile: cell('mobile')?.querySelector('img') || null,
+      cta: readCta(cell('cta')),
+      price: cellText(cell('price')),
+    };
+    if (data.desktop || data.mobile || data.cta.text) cards.push(data);
   });
 
-  const band = parseColour(settings.bandColour);
+  const band = parseColour(settings.topColour);
   const bottom = parseColour(settings.bottomColour);
   if (band) {
     block.style.setProperty(`--${BLOCK}-band`, band);
@@ -370,43 +325,34 @@ export default function decorate(block) {
   }
 
   const controls = create('div', 'controls');
-  const previous = create('button', 'arrow', ICON_ARROW);
-  previous.classList.add(`${BLOCK}-arrow-previous`);
-  previous.type = 'button';
-  previous.setAttribute('aria-label', settings.previousLabel || FALLBACK_PREVIOUS);
-  const next = create('button', 'arrow', ICON_ARROW);
-  next.classList.add(`${BLOCK}-arrow-next`);
-  next.type = 'button';
-  next.setAttribute('aria-label', settings.nextLabel || FALLBACK_NEXT);
+  const previous = arrowButton('previous', settings.previousLabel || FALLBACK_PREVIOUS);
+  const next = arrowButton('next', settings.nextLabel || FALLBACK_NEXT);
   controls.append(previous, next);
   header.append(controls);
 
   const cardSettings = {
-    newTab: parseNewTab(settings.linkTarget) === true,
+    newTab: parseNewTab(settings.newTab),
     newTabLabel: settings.newTabLabel,
   };
+  const names = cards.map(cardName);
   const track = create('ul', 'track');
   track.setAttribute('tabindex', '0');
   if (settings.title) track.setAttribute('aria-label', settings.title);
-  const cardNodes = cards.map((data) => buildCard(data, cardSettings));
+  const cardNodes = cards.map((data, i) => buildCard(data, names[i], cardSettings));
   track.append(...cardNodes);
 
   const dotList = create('div', 'dots');
   if (settings.title) dotList.setAttribute('aria-label', settings.title);
   dotList.setAttribute('role', 'group');
-  const dots = cardNodes.map((card, i) => {
+  const dots = names.map((name, i) => {
     const dot = create('button', 'dot');
     dot.type = 'button';
-    const label = settings.slideLabel
-      ? `${settings.slideLabel} ${i + 1}`
-      : card.dataset.name || `${i + 1}`;
-    dot.setAttribute('aria-label', label);
-    delete card.dataset.name;
-    dotList.append(dot);
+    dot.setAttribute('aria-label', settings.slideLabel ? `${settings.slideLabel} ${i + 1}` : name || `${i + 1}`);
     return dot;
   });
+  dotList.append(...dots);
   if (dots.length < 2) dotList.hidden = true;
 
   block.replaceChildren(header, track, dotList);
-  setupControls(track, previous, next, dots);
+  setupControls(track, cardNodes, previous, next, dots);
 }

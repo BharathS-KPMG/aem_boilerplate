@@ -4,8 +4,8 @@
  * catalogue-listing-v2 (its "Show Fandeck" row) hosts the shared top bar: breadcrumb (and the
  * fandeck's search on its right), title, the Catalogue | Fandeck toggle and the view's chips. It
  * switches the two views in place, without changing the URL. The fandeck block is the other view:
- * it hands the host its title, search and colour family chips. Either block can decorate first,
- * so they meet here.
+ * it hands the host its title, search and top filter chips (its own, the same as the catalogue's).
+ * Either block can decorate first, so they meet here.
  *
  * Both blocks also read the same shade API (~1 MB, sent with no-cache): sharedJson() makes one
  * request per URL for the page.

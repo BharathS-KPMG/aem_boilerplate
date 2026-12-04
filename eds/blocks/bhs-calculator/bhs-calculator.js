@@ -934,13 +934,14 @@ export default async function decorate(block) {
     try {
       const resp = await postFormUrlEncoded(v('salesforceEndpoint'), salesforcePayload(lead, x, campaignId, rowId));
       if (Number(resp?.statusCode) === 200) {
+        // the block: form removal's analytics form type
         markLeadFormFilled({
           name: `${lead.fName} ${lead.lName}`,
           email: lead.email,
           mobile: lead.mobileNo,
           pincode: lead.pinCode,
           campaignId,
-        });
+        }, block);
         pushAdobeFormEvents({
           event: 'form_submit',
           formName: s3.heading.textContent.trim(),

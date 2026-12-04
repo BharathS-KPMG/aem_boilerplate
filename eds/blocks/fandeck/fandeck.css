@@ -1,7 +1,8 @@
 /* Fandeck: the source's look (the "Fandeck View" of beta.asianpaints.com/colour-catalogue/
-   beige-wall-colours.html). Mobile first; its desktop layout starts at 768px, as the source's.
-   The colour family chips and the search are not scoped to the block (.fd-…): in the
-   Catalogue | Fandeck view they sit in catalogue-listing-v2's bar. */
+   beige-wall-colours.html). Mobile first; its desktop layout starts at 768px, as the source's
+   (the top filter chips' at 992px, as catalogue-listing-v2's). The chips and the search are not
+   scoped to the block (.fd-…): in the Catalogue | Fandeck view they sit in catalogue-listing-v2's
+   bar. */
 
 .fandeck {
   display: block;
@@ -9,13 +10,12 @@
 }
 
 .fandeck [hidden],
-.fd-families-nav [hidden],
 .fd-search [hidden] {
   display: none !important;
 }
 
 .fandeck :focus-visible,
-.fd-families-nav :focus-visible,
+.fd-chips :focus-visible,
 .fd-search :focus-visible {
   outline: 2px solid #2b2b2b;
   outline-offset: 2px;
@@ -47,123 +47,73 @@ html.fd-no-scroll {
   }
 }
 
-/* --------------------------------------------------------- colour families */
+/* -------------------------------------------------------- top filter chips */
 
-.fd-families-nav {
-  position: relative;
-  min-width: 0;
-}
-
-/* fades the chips out at the right edge */
-.fd-families-nav::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 48px;
-  background: linear-gradient(to left, #fff, rgb(255 255 255 / 80%) 50%, rgb(255 255 255 / 0%));
-  pointer-events: none;
-}
-
-.fd-families {
+/* catalogue-listing-v2's top filter chips, the same look (keep the two in step): in the
+   Catalogue | Fandeck view they take the catalogue chips' place in its bar */
+.fd-chips {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
+  gap: 5px;
+  padding: 10px;
   overflow-x: auto;
   scrollbar-width: none;
-  cursor: grab;
-  user-select: none;
 }
 
-.fd-families::-webkit-scrollbar {
+.fd-chips::-webkit-scrollbar {
   display: none;
 }
 
-.fd-families:active {
-  cursor: grabbing;
-}
-
-.fd-family {
+.fd-chip {
   position: relative;
-  display: flex;
   flex: none;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  border: 1px solid #ececec;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fff, #fafafa);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 12px rgb(0 0 0 / 8%);
-  color: #4b5563;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  border-radius: 6px;
+  box-shadow: 0 0 8px 0 rgb(159 157 157 / 25%);
+  cursor: pointer;
 }
 
-/* a thin line between the chips */
-.fd-family:not(:last-child)::after {
+.fd-chip:disabled {
+  cursor: default;
+}
+
+.fd-chip img {
+  display: block;
+  width: 132px;
+  height: 70px;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+/* the picked chip: a short line under it */
+.fd-chip[aria-pressed="true"]::after {
   content: "";
   position: absolute;
-  top: 50%;
-  right: -7px;
-  width: 1px;
-  height: 28px;
-  background: #e7e7e7;
-  transform: translateY(-50%);
+  bottom: -7px;
+  left: calc(50% - 10px);
+  width: 20px;
+  border: 1px solid #000;
+  border-radius: 10px;
 }
 
-.fd-family:hover {
-  box-shadow: 0 4px 8px rgb(0 0 0 / 8%), 0 8px 20px rgb(0 0 0 / 12%);
-  transform: translateY(-1px);
+/* All Shades has no image: the chip images' size and text (first word bold, 2 lines, 7px in)
+   over a pastel spectrum. Two classes: in the catalogue bar ".catalogue-listing-v2 button" would
+   reset its font. */
+.fd-chips .fd-chip-all {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 132px;
+  height: 70px;
+  padding-left: 7px;
+  background: linear-gradient(90deg, #ffe4d8 0%, #fff0dd 22%, #f8f9ec 42%, #dff9f7 62%, #d8e9fe 82%, #dde1ff 100%);
+  color: #000;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 13px;
+  text-align: left;
 }
 
-.fd-family[aria-pressed="true"] {
-  border-color: transparent;
-  background: linear-gradient(180deg, #3e3e3e, #222);
-  box-shadow: inset 0 1px rgb(255 255 255 / 15%), 0 4px 10px rgb(0 0 0 / 22%);
-  color: #fff;
-  transform: scale(1.05);
-}
-
-.fd-family-dot {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  border: 1px solid rgb(0 0 0 / 8%);
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 35%), 0 2px 6px rgb(0 0 0 / 18%);
-}
-
-.fd-family[aria-pressed="true"] .fd-family-dot {
-  border: 2px solid rgb(255 255 255 / 85%);
-  box-shadow: 0 0 0 2px rgb(255 255 255 / 10%), 0 4px 10px rgb(0 0 0 / 25%);
-}
-
-.fd-family-name {
-  white-space: nowrap;
-}
-
-.fd-family-count {
-  margin-left: 2px;
-  padding: 2px 4px;
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 18%);
-  font-size: 10px;
-  line-height: 12px;
-  backdrop-filter: blur(4px);
-}
-
-.fd-family-skeleton {
-  flex: none;
-  width: 80px;
-  height: 32px;
-  border-radius: 999px;
-  background: #f3f4f6;
-  animation: fd-pulse 1.4s ease-in-out infinite;
+.fd-chips .fd-chip-all strong {
+  font-weight: 700;
 }
 
 /* ------------------------------------------------------------------ search */
@@ -1136,33 +1086,6 @@ main > .section.fd-paired {
 /* ================================================================== 768px+ */
 
 @media (width >= 768px) {
-  .fd-families {
-    padding: 12px 16px;
-  }
-
-  .fd-family {
-    padding: 8px 16px;
-    font-size: 14px;
-    line-height: 20px;
-  }
-
-  .fd-family-dot {
-    width: 20px;
-    height: 20px;
-  }
-
-  .fd-family-count {
-    margin-left: 4px;
-    padding: 2px 6px;
-    font-size: 12px;
-    line-height: 16px;
-  }
-
-  .fd-family-skeleton {
-    width: 112px;
-    height: 48px;
-  }
-
   .fd-search .fd-search-input {
     width: 192px;
   }
@@ -1175,9 +1098,9 @@ main > .section.fd-paired {
     padding: 25px 5%;
   }
 
-  .fandeck .fd-head .fd-families {
-    padding-right: 5%;
-    padding-left: 5%;
+  /* on its own: the chips line up with the title */
+  .fandeck .fd-head .fd-chips {
+    padding: 10px 5%;
   }
 
   .fandeck .fd-title {
@@ -1252,12 +1175,22 @@ main > .section.fd-paired {
   }
 }
 
+/* ================================================================== 992px+ */
+
+/* catalogue-listing-v2's chips from 992px: all in one row, 10px apart */
+@media (width >= 992px) {
+  .fd-chips {
+    gap: 10px;
+    padding: 0 0 8px;
+    overflow: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fandeck *,
   .fandeck *::before,
   .fandeck *::after,
   .fandeck .fd-drawer::backdrop,
-  .fd-families-nav *,
   .fd-search * {
     animation: none !important;
     transition: none !important;

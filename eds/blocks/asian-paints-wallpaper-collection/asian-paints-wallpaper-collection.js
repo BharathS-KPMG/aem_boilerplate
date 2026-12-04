@@ -44,20 +44,9 @@ const PATHS = {
  * - colourCollections: filterTitle["Colour Collection"] (pastel | neutral | bold)
  * - shades: shadeFamily (blue, green, off white, ...)
  * - designStyles: filterTitle["design style"] (floral, plain textures, damask, ...)
- * - styles: finder style ids after mapping (floral, geometric, texture, stripes, classic, abstract)
+ * The Design style dropdown itself is built from the data's design styles (see styleOptions).
  */
 const TAGGING_RULES = {
-  // API design style -> finder style id
-  styles: {
-    floral: 'floral',
-    geometric: 'geometric',
-    'plain textures': 'texture',
-    'material imitation': 'texture',
-    stripes: 'stripes',
-    damask: 'classic',
-    traditional: 'classic',
-    abstract: 'abstract',
-  },
   // ordered moods per Colour Collection; the first mood is the product's primary mood
   moods: {
     pastel: ['calm', 'fresh'],
@@ -75,9 +64,9 @@ const TAGGING_RULES = {
   // rooms added when the rule matches
   rooms: [
     { rooms: ['bedroom', 'living', 'dining', 'explore'] },
-    { rooms: ['kids'], colourCollections: ['pastel', 'bold'], styles: ['floral', 'abstract', 'geometric', 'stripes'] },
+    { rooms: ['kids'], colourCollections: ['pastel', 'bold'], designStyles: ['floral', 'abstract', 'geometric', 'stripes'] },
     { rooms: ['study'], colourCollections: ['neutral'] },
-    { rooms: ['study'], styles: ['texture', 'geometric', 'stripes'] },
+    { rooms: ['study'], designStyles: ['plain textures', 'material imitation', 'geometric', 'stripes'] },
   ],
   // which product image is shown for which room (images: room | detail | alternate)
   roomImages: { living: 'room', bedroom: 'detail', dining: 'alternate' },
@@ -138,7 +127,11 @@ const TEXTS = {
   'continue label': 'Continue browsing',
 };
 
-/** Finder options; ids are fixed (ranking + storage), labels are authorable via "<Key> Options". */
+/**
+ * Finder options; ids are fixed (ranking + storage), labels are authorable via "<Key> Options".
+ * Room and Mood are fixed lists. Design style is built from the loaded data (styleOptions); the
+ * style list below is only used before the data has loaded.
+ */
 const OPTIONS = {
   room: [
     { id: 'bedroom', label: 'Bedroom' }, { id: 'living', label: 'Living room' },
@@ -150,10 +143,12 @@ const OPTIONS = {
     { id: 'fresh', label: 'Fresh & natural' }, { id: 'elegant', label: 'Elegant & luxurious' },
     { id: 'expressive', label: 'Bold & expressive' }, { id: 'open', label: 'Open to ideas' },
   ],
+  // the data's design styles (most common first); replaced by the loaded data's own list
   style: [
-    { id: 'floral', label: 'Floral & botanical' }, { id: 'geometric', label: 'Geometric' },
-    { id: 'texture', label: 'Soft & natural textures' }, { id: 'stripes', label: 'Stripes' },
-    { id: 'classic', label: 'Classic & ornate' }, { id: 'abstract', label: 'Abstract & artistic' },
+    { id: 'abstract', label: 'Abstract' }, { id: 'floral', label: 'Floral' },
+    { id: 'stripes', label: 'Stripes' }, { id: 'geometric', label: 'Geometric' },
+    { id: 'plain textures', label: 'Plain textures' }, { id: 'traditional', label: 'Traditional' },
+    { id: 'damask', label: 'Damask' }, { id: 'material imitation', label: 'Material imitation' },
   ],
 };
 
@@ -238,12 +233,15 @@ function readConfig(block) {
     imageHost: normaliseHost(url('image host'), DEFAULT_IMAGE_HOST),
     showHeader: !isHidden(text('header')),
     showFooter: !isHidden(text('footer note')),
+    // "Show Results": On submit (default, the form first) or On load (results straight away)
+    resultsOnLoad: /\bload\b/i.test(text('show results')),
     texts,
     options: {
       room: optionLabels('room', rows['room options']),
       mood: optionLabels('mood', rows['mood options']),
       style: optionLabels('style', rows['style options']),
     },
+    styleOptionsCell: rows['style options'],
   };
 }
 
@@ -302,7 +300,6 @@ function ruleMatches(rule, facts) {
     ['colourCollections', facts.colourCollections],
     ['shades', [facts.shade]],
     ['designStyles', facts.designStyles],
-    ['styles', facts.styles],
   ];
   return checks.every(([name, values]) => !rule[name]
     || rule[name].some((wanted) => values.includes(wanted)));
@@ -324,12 +321,9 @@ function mapProduct(item, config) {
   const designStyles = lower(filters['design style']);
   const colourCollections = lower(filters['Colour Collection']);
   const shade = String(item.shadeFamily || '').trim().toLowerCase();
-  const styles = [...new Set(designStyles
-    .map((style) => TAGGING_RULES.styles[style])
-    .filter(Boolean))];
-  const facts = {
-    designStyles, colourCollections, shade, styles,
-  };
+  // the product's own design styles from the data (these are the Design style dropdown's values)
+  const styles = [...new Set(designStyles)];
+  const facts = { designStyles, colourCollections, shade };
 
   const moods = colourCollections.flatMap((collection) => TAGGING_RULES.moods[collection] || []);
   if (!moods.length) moods.push(...TAGGING_RULES.moodFallback);
@@ -416,7 +410,29 @@ function markup(uid, config) {
   const header = config.showHeader ? `<a class="skip-link" href="#${uid}-wallpaper-finder">${esc(t['skip link'])}</a><div class="utility-bar"><span>${esc(t['utility text'])}</span><span>${esc(t['utility note'])}</span></div><div class="site-header" role="banner"><a class="brand" href="${site(PATHS.home)}" ${ext} aria-label="Asian Paints home"><img src="${esc(LOGO_URL)}" alt="asianpaints" width="111" height="29"></a><nav class="main-nav" aria-label="Main navigation"><a href="${site(PATHS.colours)}" ${ext}>${esc(t['nav colours'])}</a><a class="active" href="${site(PATHS.wallpapers)}" ${ext}>${esc(t['nav wallpapers'])}</a><a href="${site(PATHS.inspiration)}" ${ext}>${esc(t['nav inspiration'])}</a></nav><div class="header-actions"><button type="button" id="${uid}-wishlist-trigger" class="header-action" aria-haspopup="dialog" aria-label="Open wishlist"><span class="icon" data-icon="heart" aria-hidden="true"></span><span class="action-label">${esc(t['wishlist label'])}</span><span class="count" id="${uid}-wishlist-count">0</span></button><button type="button" id="${uid}-cart-trigger" class="header-action" aria-haspopup="dialog" aria-label="Open cart"><span class="icon" data-icon="bag" aria-hidden="true"></span><span class="action-label">${esc(t['cart label'])}</span><span class="count" id="${uid}-cart-count">0</span></button></div></div>` : '';
   // a <div>, not <footer>: EDS loads the site footer into the first <footer> element of the page
   const footer = config.showFooter ? `<div class="site-footer"><span>${esc(t['footer title'])}</span><p>${esc(t['footer note'])}</p></div>` : '';
-  return `${header}<div class="page-main"><div class="breadcrumbs"><a href="${site(PATHS.home)}" ${ext}>${esc(t['breadcrumb home'])}</a><span>/</span><span>${esc(t['breadcrumb section'])}</span><span>/</span><span>${esc(t['breadcrumb current'])}</span></div><div class="page-heading"><div><h1>${esc(t.title)}</h1><p>${esc(t.intro)}</p></div><a class="catalogue-link" href="${site(PATHS.wallpapers)}" ${ext}>${esc(t['explore link'])}</a></div><section class="wallpaper-module" id="${uid}-wallpaper-finder" aria-label="Find wallpaper by room, mood and design style"><div class="finder-scroll" tabindex="0" role="region" aria-label="Wallpaper preferences. Swipe horizontally on a small screen."><form class="finder-strip" id="${uid}-finder-form"><div class="strip-heading"><span class="strip-icon" data-icon="sparkle" aria-hidden="true"></span><div><h2>${esc(t['finder title'])}</h2><p>${esc(t['finder subtitle'])}</p></div></div>${selectField(uid, 'room', t['room label'], config.options.room)}${selectField(uid, 'mood', t['mood label'], config.options.mood)}${selectField(uid, 'style', t['style label'], config.options.style)}<button type="submit" id="${uid}-find-btn" class="btn btn-primary find-button">${esc(t['button label'])}</button></form></div><p class="mobile-hint">${esc(t['mobile hint'])}</p><section class="recommendations" id="${uid}-recommendations" aria-labelledby="${uid}-recommendation-title"><div class="recommendation-header"><div><p class="eyebrow">${esc(t.eyebrow)}</p><h2 id="${uid}-recommendation-title"></h2><p id="${uid}-recommendation-summary" class="recommendation-summary" aria-live="polite"></p></div><div class="carousel-controls"><span id="${uid}-result-count" class="result-count"></span><button id="${uid}-previous-products" class="carousel-arrow" type="button" aria-label="Previous wallpapers" aria-controls="${uid}-result-track"><span class="icon" data-icon="chevron-left" aria-hidden="true"></span></button><button id="${uid}-next-products" class="carousel-arrow" type="button" aria-label="Next wallpapers" aria-controls="${uid}-result-track"><span class="icon" data-icon="chevron-right" aria-hidden="true"></span></button></div></div><div id="${uid}-result-track" class="result-track" role="region" aria-roledescription="carousel" aria-label="Recommended wallpapers" tabindex="0"></div><div class="carousel-footer"><p>${esc(t['carousel note'])}</p><span id="${uid}-carousel-position" class="carousel-position" aria-live="polite"></span></div></section></section><div class="collection-footer"><p>${esc(t['collection footer'])}</p><a class="catalogue-link" href="${site(PATHS.wallpapers)}" ${ext}>${esc(t['browse link'])}</a></div></div>${footer}<dialog id="${uid}-product-dialog" class="product-dialog" aria-labelledby="${uid}-product-dialog-title"></dialog><dialog id="${uid}-wishlist-dialog" class="drawer-dialog" aria-labelledby="${uid}-wishlist-title"></dialog><dialog id="${uid}-cart-dialog" class="drawer-dialog" aria-labelledby="${uid}-cart-title"></dialog><div id="${uid}-toast" class="toast" role="status" aria-live="polite"></div>`;
+  return `${header}<div class="page-main"><div class="breadcrumbs"><a href="${site(PATHS.home)}" ${ext}>${esc(t['breadcrumb home'])}</a><span>/</span><span>${esc(t['breadcrumb section'])}</span><span>/</span><span>${esc(t['breadcrumb current'])}</span></div><div class="page-heading"><div><h1>${esc(t.title)}</h1><p>${esc(t.intro)}</p></div><a class="catalogue-link" href="${site(PATHS.wallpapers)}" ${ext}>${esc(t['explore link'])}</a></div><section class="wallpaper-module" id="${uid}-wallpaper-finder" aria-label="Find wallpaper by room, mood and design style"><div class="finder-scroll" tabindex="0" role="region" aria-label="Wallpaper preferences. Swipe horizontally on a small screen."><form class="finder-strip" id="${uid}-finder-form"><div class="strip-heading"><span class="strip-icon" data-icon="sparkle" aria-hidden="true"></span><div><h2>${esc(t['finder title'])}</h2><p>${esc(t['finder subtitle'])}</p></div></div>${selectField(uid, 'room', t['room label'], config.options.room)}${selectField(uid, 'mood', t['mood label'], config.options.mood)}${selectField(uid, 'style', t['style label'], config.options.style)}<button type="submit" id="${uid}-find-btn" class="btn btn-primary find-button">${esc(t['button label'])}</button></form></div><p class="mobile-hint">${esc(t['mobile hint'])}</p><section class="recommendations" id="${uid}-recommendations" aria-labelledby="${uid}-recommendation-title"${config.resultsOnLoad ? '' : ' hidden'}><div class="recommendation-header"><div><p class="eyebrow">${esc(t.eyebrow)}</p><h2 id="${uid}-recommendation-title" tabindex="-1"></h2><p id="${uid}-recommendation-summary" class="recommendation-summary" aria-live="polite"></p></div><div class="carousel-controls"><span id="${uid}-result-count" class="result-count"></span><button id="${uid}-previous-products" class="carousel-arrow" type="button" aria-label="Previous wallpapers" aria-controls="${uid}-result-track"><span class="icon" data-icon="chevron-left" aria-hidden="true"></span></button><button id="${uid}-next-products" class="carousel-arrow" type="button" aria-label="Next wallpapers" aria-controls="${uid}-result-track"><span class="icon" data-icon="chevron-right" aria-hidden="true"></span></button></div></div><div id="${uid}-result-track" class="result-track" role="region" aria-roledescription="carousel" aria-label="Recommended wallpapers" tabindex="0"></div><div class="carousel-footer"><p>${esc(t['carousel note'])}</p><span id="${uid}-carousel-position" class="carousel-position" aria-live="polite"></span></div></section></section><div class="collection-footer"><p>${esc(t['collection footer'])}</p><a class="catalogue-link" href="${site(PATHS.wallpapers)}" ${ext}>${esc(t['browse link'])}</a></div></div>${footer}<dialog id="${uid}-product-dialog" class="product-dialog" aria-labelledby="${uid}-product-dialog-title"></dialog><dialog id="${uid}-wishlist-dialog" class="drawer-dialog" aria-labelledby="${uid}-wishlist-title"></dialog><dialog id="${uid}-cart-dialog" class="drawer-dialog" aria-labelledby="${uid}-cart-title"></dialog><div id="${uid}-toast" class="toast" role="status" aria-live="polite"></div>`;
+}
+
+/**
+ * Design style options from the data: every design style the wallpapers have, most common first.
+ * Labels: "Style Options" row entries written as "<design style>: <label>" (e.g.
+ * "plain textures: Soft textures"), else the design style itself with a capital letter.
+ */
+function styleOptions(catalogue, cell) {
+  const counts = new Map();
+  catalogue.forEach((product) => product.styles.forEach((style) => {
+    counts.set(style, (counts.get(style) || 0) + 1);
+  }));
+  const authored = {};
+  if (cell) {
+    cellEntries(cell).filter(Boolean).forEach((entry) => {
+      const pair = entry.match(/^([^:=]+?)\s*[:=]\s*(.+)$/);
+      if (pair) authored[pair[1].trim().toLowerCase()] = pair[2].trim();
+    });
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([id]) => ({ id, label: authored[id] || capitalise(id) }));
 }
 
 /* ---------- shared journey helpers ---------- */
@@ -441,12 +457,17 @@ const storage = {
   },
 };
 
-const validAnswer = (key, value) => OPTIONS[key].some((option) => option.id === value);
+const validAnswer = (key, value, options = OPTIONS) => (options[key] || [])
+  .some((option) => option.id === value);
 
-function restoredAnswers() {
+/** The default answer for a key: the usual default when it is an option, else the first option. */
+const defaultAnswer = (key, options = OPTIONS) => (validAnswer(key, DEFAULT_ANSWERS[key], options)
+  ? DEFAULT_ANSWERS[key] : options[key]?.[0]?.id);
+
+function restoredAnswers(options = OPTIONS) {
   const restored = storage.get(JOURNEY_KEY, true)?.answers;
   return Object.fromEntries(KEYS.map((key) => [
-    key, validAnswer(key, restored?.[key]) ? restored[key] : DEFAULT_ANSWERS[key],
+    key, validAnswer(key, restored?.[key], options) ? restored[key] : defaultAnswer(key, options),
   ]));
 }
 
@@ -481,11 +502,11 @@ function startApp(block, uid, config, catalogue) {
   const byId = new Map(catalogue.map((product) => [product.id, product]));
   const $ = (id) => block.querySelector(`#${uid}-${id}`);
   const keys = KEYS;
-  const defaults = DEFAULT_ANSWERS;
+  const defaults = Object.fromEntries(KEYS.map((key) => [key, defaultAnswer(key, options)]));
   const journeyKey = JOURNEY_KEY;
   const wishlistKey = WISHLIST_KEY;
   const cartKey = CART_KEY;
-  let answers = restoredAnswers();
+  let answers = restoredAnswers(options);
   const cleanWishlist = (value) => new Set(Array.isArray(value)
     ? value.filter((id) => byId.has(id)) : []);
   function cleanCart(value) {
@@ -589,8 +610,10 @@ function startApp(block, uid, config, catalogue) {
       button.setAttribute('aria-label', quantity >= 99 ? `${product.name}: maximum quantity reached` : `Add ${product.name} to cart${quantity ? `, ${quantity} currently in cart` : ''}`);
     });
   }
+  let resultsShown = config.resultsOnLoad;
   function updatePending() {
-    const pending = keys.some((key) => $(`${key}-select`).value !== answers[key]);
+    // "Update results" only makes sense once results are on screen
+    const pending = resultsShown && keys.some((key) => $(`${key}-select`).value !== answers[key]);
     findButton.textContent = pending ? t['update label'] : defaultButtonLabel;
     findButton.classList.toggle('pending', pending);
   }
@@ -749,9 +772,19 @@ function startApp(block, uid, config, catalogue) {
     event.preventDefault();
     answers = Object.fromEntries(keys.map((key) => {
       const { value } = $(`${key}-select`);
-      return [key, validAnswer(key, value) ? value : defaults[key]];
+      return [key, validAnswer(key, value, options) ? value : defaults[key]];
     }));
+    const firstTime = !resultsShown;
+    resultsShown = true;
     renderResults(true);
+    if (firstTime) {
+      // the results appear only after the first submit: reveal them and bring them into view
+      const section = $('recommendations');
+      section.hidden = false;
+      scheduleCarouselUpdate();
+      section.scrollIntoView({ behavior: motion(), block: 'start' });
+      $('recommendation-title').focus({ preventScroll: true });
+    }
   });
   keys.forEach((key) => {
     $(`${key}-select`).value = answers[key];
@@ -811,7 +844,15 @@ function startApp(block, uid, config, catalogue) {
   });
   findButton.disabled = false;
   rail.removeAttribute('aria-busy');
-  renderResults();
+  if (resultsShown) renderResults();
+  else {
+    // form first: nothing is rendered (and no image loads) until the visitor submits
+    // (also hides the section again after a successful retry following a load error)
+    $('recommendations').hidden = true;
+    rail.innerHTML = '';
+    updatePending();
+    syncActions();
+  }
   // Pure ranking API for integration verification. These events make no network requests.
   window.WallpaperFinder = {
     recommend: (selectedAnswers) => rank(selectedAnswers).map((product) => product.id),
@@ -843,6 +884,8 @@ function showStatus(block, uid, config, state, onRetry) {
   block.querySelector(`#${uid}-previous-products`).disabled = true;
   block.querySelector(`#${uid}-next-products`).disabled = true;
   rail.querySelector('.status-retry')?.addEventListener('click', onRetry);
+  // a failed load is shown even before the first submit, so the visitor isn't left waiting
+  if (!loading) block.querySelector(`#${uid}-recommendations`).hidden = false;
 }
 
 /**
@@ -878,6 +921,11 @@ export default function decorate(block) {
           return;
         }
         form.removeEventListener('submit', blockSubmit);
+        // the Design style dropdown lists the design styles of the loaded wallpapers
+        config.options.style = styleOptions(catalogue, config.styleOptionsCell);
+        const styleSelect = block.querySelector(`#${uid}-style-select`);
+        styleSelect.innerHTML = config.options.style
+          .map((option) => `<option value="${esc(option.id)}">${esc(option.label)}</option>`).join('');
         startApp(block, uid, config, catalogue);
       })
       .catch(() => showStatus(block, uid, config, 'error', load));
